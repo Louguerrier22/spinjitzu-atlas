@@ -1,18 +1,15 @@
 import { api, isTauriRuntime } from "./api";
 import {
   getCharacterPortrait,
-  getEraBanner,
-  getEraBrickTheme,
   getMinifigUnlockLevel,
   getNinjaRank,
   getOwnedMinifigs,
-  getSeasonBackdrop,
   HERO_MONASTERY_ART,
   toggleOwnedMinifig,
 } from "./assets";
+import { renderCodexView, renderRealmsAndMapView } from "./codexView";
 import { buildEpisodeCover } from "./covers";
 import { createIcon, type IconName } from "./icons";
-import { renderQuestMapView } from "./mindmap";
 import { EpisodePlayer, formatDuration } from "./player";
 import type {
   CatalogPage,
@@ -22,18 +19,19 @@ import type {
   EpisodeCard,
   MindMapPayload,
   OrderMode,
+  UniverseCodex,
 } from "./types";
 
-type ViewId = "home" | "browse" | "mindmap" | "characters" | "arcs" | "import" | "settings";
+type ViewId = "home" | "browse" | "mindmap" | "characters" | "codex";
 
 const state = {
   view: "home" as ViewId,
   dashboard: null as DashboardPayload | null,
   mindMap: null as MindMapPayload | null,
+  codex: null as UniverseCodex | null,
   characters: [] as CharacterSummary[],
   charSearch: "",
   charFaction: "all",
-  timelineKindFilter: "all",
   showLockedPreview: false,
   query: {
     search: "",
@@ -60,14 +58,14 @@ const els = {
   charBadge: document.getElementById("char-dialog-badge")!,
   charTitle: document.getElementById("char-dialog-title")!,
   charBody: document.getElementById("character-dialog-body")!,
+  settingsDialog: document.getElementById("settings-dialog") as HTMLDialogElement,
+  settingsBody: document.getElementById("settings-dialog-body")!,
   views: {
     home: document.getElementById("view-home")!,
     browse: document.getElementById("view-browse")!,
     mindmap: document.getElementById("view-mindmap")!,
     characters: document.getElementById("view-characters")!,
-    arcs: document.getElementById("view-arcs")!,
-    import: document.getElementById("view-import")!,
-    settings: document.getElementById("view-settings")!,
+    codex: document.getElementById("view-codex")!,
   },
 };
 
@@ -514,94 +512,130 @@ function renderHome(): void {
   hero.append(bgImg, scrim, content);
   container.appendChild(hero);
 
-  // 2. Era Adventure Worlds (Concept 1 — 4 illustrated brick-bordered worlds)
-  const eraHead = document.createElement("div");
-  eraHead.className = "section-header";
-  const eraTitle = document.createElement("h2");
-  eraTitle.className = "section-heading";
-  eraTitle.textContent = "Era Adventure Worlds";
-  const eraMeta = document.createElement("span");
-  eraMeta.className = "section-meta";
-  eraMeta.textContent = `${dash.watched_episodes} / ${dash.total_episodes} Quests Done`;
-  eraHead.append(eraTitle, eraMeta);
+  // 2. Asymmetric 2-Column Home Activity Strip (Zero Repetition — Continue Watching + Active Ninja Team!)
+  const split = document.createElement("div");
+  split.className = "theater-columns";
 
-  const eraGrid = document.createElement("div");
-  eraGrid.className = "era-worlds-grid";
-  for (const era of dash.eras) {
-    const pct = era.total_episodes > 0 ? Math.round((era.watched_episodes / era.total_episodes) * 100) : 0;
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = `era-world-card ${getEraBrickTheme(era.id)}`;
-    card.addEventListener("click", () => {
-      state.query.era_id = era.id;
-      state.query.collection_id = "all";
-      state.query.page = 1;
-      switchView("browse");
-    });
+  // Left: Continue Watching OR Quick Start Era Jump
+  const leftPanel = document.createElement("section");
+  leftPanel.className = "game-panel";
+  const lTitle = document.createElement("h2");
+  lTitle.className = "section-heading";
+  lTitle.textContent =
+    dash.continue_watching.length > 0 ? "Continue Watching" : "Jump Into an Era";
+  leftPanel.appendChild(lTitle);
 
-    const art = document.createElement("div");
-    art.className = "era-world-art";
-    const img = document.createElement("img");
-    img.src = getEraBanner(era.id);
-    img.alt = era.name;
-    img.loading = "lazy";
-    art.appendChild(img);
-
-    const foot = document.createElement("div");
-    foot.className = "era-world-footer";
-    const top = document.createElement("div");
-    top.className = "era-world-top";
-    const name = document.createElement("span");
-    name.className = "era-world-name";
-    name.textContent = era.name.split("—")[0].trim();
-    const pill = document.createElement("span");
-    pill.className = pct === 100 ? "brick-pill pill-green" : "brick-pill pill-gold";
-    pill.textContent = pct > 0 ? `${pct}% DONE` : era.years;
-    top.append(name, pill);
-
-    const track = document.createElement("div");
-    track.className = "xp-track";
-    const fill = document.createElement("div");
-    fill.className = pct === 100 ? "xp-fill is-done" : "xp-fill";
-    fill.style.width = `${pct}%`;
-    track.appendChild(fill);
-
-    foot.append(top, track);
-    card.append(art, foot);
-    eraGrid.appendChild(card);
-  }
-  container.append(eraHead, eraGrid);
-
-  // 3. Interactive Minifigure Collector Shelf on Home (Concept 1 & 2)
-  if (state.characters.length > 0) {
-    const shelf = document.createElement("section");
-    shelf.className = "toybox-shelf";
-
-    const sHead = document.createElement("div");
-    sHead.className = "section-header";
-    const sTitle = document.createElement("h2");
-    sTitle.className = "section-heading";
-    sTitle.textContent = "Minifigure Collector Shelf";
-    const allBtn = document.createElement("button");
-    allBtn.type = "button";
-    allBtn.className = "game-btn btn-gold";
-    allBtn.textContent = `Open Full Toybox (${state.characters.length})`;
-    allBtn.addEventListener("click", () => switchView("characters"));
-    sHead.append(sTitle, allBtn);
-
-    const grid = document.createElement("div");
-    grid.className = "minifig-card-grid";
-    const featuredIds = ["kai", "jay", "lloyd", "zane", "cole", "nya", "wu", "riyu"];
-    const featured = featuredIds
-      .map((id) => state.characters.find((c) => c.character.id === id))
-      .filter((c): c is CharacterSummary => Boolean(c));
-    for (const item of (featured.length > 0 ? featured : state.characters.slice(0, 6))) {
-      grid.appendChild(renderBlisterCard(item));
+  if (dash.continue_watching.length > 0) {
+    for (const ep of dash.continue_watching.slice(0, 4)) {
+      const row = document.createElement("div");
+      row.className = "cast-mini-card";
+      const info = document.createElement("div");
+      info.style.flex = "1";
+      const t = document.createElement("strong");
+      t.textContent = `${ep.code} ${ep.title}`;
+      const sub = document.createElement("div");
+      sub.className = "blister-va";
+      sub.textContent = `${ep.collection_title} · Resume at ${formatDuration(ep.position_sec)}`;
+      info.append(t, sub);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "game-btn btn-gold";
+      btn.textContent = "Resume";
+      btn.addEventListener("click", () => openEpisode(ep.id));
+      row.append(info, btn);
+      leftPanel.appendChild(row);
     }
-
-    shelf.append(sHead, grid);
-    container.appendChild(shelf);
+  } else {
+    for (const era of dash.eras) {
+      const pct = era.total_episodes > 0 ? Math.round((era.watched_episodes / era.total_episodes) * 100) : 0;
+      const row = document.createElement("div");
+      row.className = "cast-mini-card";
+      const info = document.createElement("div");
+      info.style.flex = "1";
+      const t = document.createElement("strong");
+      t.textContent = `${era.name.split("—")[0].trim()} (${era.years})`;
+      const sub = document.createElement("div");
+      sub.className = "blister-va";
+      sub.textContent = `${era.watched_episodes} / ${era.total_episodes} watched (${pct}%)`;
+      info.append(t, sub);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "game-btn btn-blue";
+      btn.textContent = "Browse";
+      btn.addEventListener("click", () => {
+        state.query.era_id = era.id;
+        state.query.collection_id = "all";
+        state.query.page = 1;
+        switchView("browse");
+      });
+      row.append(info, btn);
+      leftPanel.appendChild(row);
+    }
   }
+
+  // Right: Your Active Ninja Squad (Top unlocked heroes + next unlock quest!)
+  const rightPanel = document.createElement("section");
+  rightPanel.className = "game-panel";
+  const rHead = document.createElement("div");
+  rHead.className = "section-header";
+  const rTitle = document.createElement("h2");
+  rTitle.className = "section-heading";
+  rTitle.textContent = "Your Ninja Squad";
+  const rBtn = document.createElement("button");
+  rBtn.type = "button";
+  rBtn.className = "game-btn btn-gold";
+  rBtn.style.minHeight = "34px";
+  rBtn.style.padding = "4px 12px";
+  rBtn.textContent = "Toybox";
+  rBtn.addEventListener("click", () => switchView("characters"));
+  rHead.append(rTitle, rBtn);
+  rightPanel.appendChild(rHead);
+
+  const unlockedChars = state.characters.filter((c) => c.unlocked);
+  const nextLocked = state.characters.find((c) => !c.unlocked);
+
+  if (unlockedChars.length > 0) {
+    for (const item of unlockedChars.slice(0, 4)) {
+      const ch = item.character;
+      const row = document.createElement("div");
+      row.className = "cast-mini-card";
+      const av = document.createElement("img");
+      av.className = "cast-mini-avatar";
+      av.src = getCharacterPortrait(ch.id, ch.faction, ch.element);
+      av.alt = ch.name;
+      const info = document.createElement("div");
+      info.style.flex = "1";
+      const name = document.createElement("strong");
+      name.textContent = `${ch.name} · LVL ${item.level}`;
+      const sub = document.createElement("div");
+      sub.className = "blister-va";
+      sub.textContent = `${ch.element} · ${item.watched_appearances} quests · VA: ${ch.voice_actor.split("/")[0].trim()}`;
+      info.append(name, sub);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "game-btn btn-white";
+      btn.textContent = "Dossier";
+      btn.addEventListener("click", () => openCharacter(ch.id));
+      row.append(av, info, btn);
+      rightPanel.appendChild(row);
+    }
+  } else {
+    const hint = document.createElement("p");
+    hint.className = "section-meta";
+    hint.textContent =
+      "Mark your first episode watched (like PE01: Way of the Ninja) to unlock Kai, Jay, Zane, Cole, Nya, Master Wu, and Lord Garmadon!";
+    rightPanel.appendChild(hint);
+  }
+
+  if (nextLocked) {
+    const tip = document.createElement("div");
+    tip.className = "brick-pill pill-blue";
+    tip.textContent = `Next Unlock: Watch ${nextLocked.character.first_appearance.split("—")[0].trim()} for ${nextLocked.character.name}`;
+    rightPanel.appendChild(tip);
+  }
+
+  split.append(leftPanel, rightPanel);
+  container.appendChild(split);
 }
 
 function renderBrowse(): void {
@@ -792,16 +826,24 @@ function renderBrowse(): void {
   container.appendChild(pag);
 }
 
+async function ensureCodex(): Promise<UniverseCodex> {
+  if (state.codex) return state.codex;
+  state.codex = await api.getUniverseCodex();
+  return state.codex;
+}
+
 async function loadMindMap(): Promise<void> {
   try {
-    const [payload, characters] = await Promise.all([
+    const [codex, payload, characters] = await Promise.all([
+      ensureCodex(),
       api.getMindMap(),
       state.characters.length > 0 ? Promise.resolve(state.characters) : api.listCharacters(null, null),
     ]);
     state.mindMap = payload;
     state.characters = characters;
-    renderQuestMapView(
+    renderRealmsAndMapView(
       els.views.mindmap,
+      codex,
       {
         payload,
         eras: state.dashboard?.eras ?? [],
@@ -817,7 +859,27 @@ async function loadMindMap(): Promise<void> {
       (characterId) => openCharacter(characterId),
     );
   } catch (err) {
-    showNotice(`Failed to load Quest Map: ${String(err)}`, true);
+    showNotice(`Failed to load Realms Map: ${String(err)}`, true);
+  }
+}
+
+async function loadCodexView(): Promise<void> {
+  try {
+    const codex = await ensureCodex();
+    renderCodexView(
+      els.views.codex,
+      codex,
+      state.dashboard?.eras ?? [],
+      state.dashboard?.collections ?? [],
+      (collectionId) => {
+        state.query.collection_id = collectionId;
+        state.query.era_id = "all";
+        state.query.page = 1;
+        switchView("browse");
+      },
+    );
+  } catch (err) {
+    showNotice(`Failed to load Codex: ${String(err)}`, true);
   }
 }
 
@@ -907,140 +969,12 @@ function renderCharacters(): void {
   container.appendChild(shelf);
 }
 
-function renderArcs(): void {
-  const dash = state.dashboard;
-  const container = els.views.arcs;
-  container.replaceChildren();
-  if (!dash) return;
-
-  // Format filter bar for clean Timeline organization
-  const filterRow = document.createElement("div");
-  filterRow.className = "world-tab-bar";
-  for (const [label, val, cls] of [
-    ["All Timeline Entries", "all", "btn-gold"],
-    ["Main Seasons", "season", "btn-red"],
-    ["Specials & Miniseries", "special_mini", "btn-blue"],
-    ["Shorts", "short", "btn-green"],
-  ] as const) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `game-btn ${state.timelineKindFilter === val ? cls : "btn-white"}`;
-    btn.textContent = label;
-    btn.addEventListener("click", () => {
-      state.timelineKindFilter = val;
-      renderArcs();
-    });
-    filterRow.appendChild(btn);
-  }
-  container.appendChild(filterRow);
-
-  let stepCounter = 1;
-  for (const era of dash.eras) {
-    const eraCols = dash.collections.filter((col) => {
-      if (col.era_id !== era.id) return false;
-      if (state.timelineKindFilter === "season") return col.kind === "season";
-      if (state.timelineKindFilter === "special_mini") {
-        return col.kind === "special" || col.kind === "miniseries";
-      }
-      if (state.timelineKindFilter === "short") return col.kind === "short";
-      return true;
-    });
-    if (eraCols.length === 0) continue;
-
-    const section = document.createElement("section");
-    section.className = "timeline-era-section";
-
-    const banner = document.createElement("div");
-    banner.className = "timeline-era-banner";
-    const bg = document.createElement("img");
-    bg.src = getEraBanner(era.id);
-    bg.alt = "";
-    const content = document.createElement("div");
-    content.className = "timeline-era-banner-content";
-    const h = document.createElement("h2");
-    h.className = "section-heading";
-    h.style.color = "#FFFFFF";
-    h.textContent = `${era.name} (${era.years})`;
-    const desc = document.createElement("div");
-    desc.style.fontSize = "13px";
-    desc.style.color = "#FEF3C7";
-    desc.textContent = era.description;
-    content.append(h, desc);
-
-    const progBadge = document.createElement("span");
-    progBadge.className = "brick-pill pill-gold";
-    progBadge.style.position = "relative";
-    progBadge.style.zIndex = "1";
-    progBadge.textContent = `${era.watched_episodes} / ${era.total_episodes} Watched`;
-    banner.append(bg, content, progBadge);
-
-    const track = document.createElement("div");
-    track.className = "timeline-track";
-
-    for (const col of eraCols) {
-      const row = document.createElement("div");
-      row.className = "timeline-row";
-
-      const thumb = document.createElement("img");
-      thumb.className = "timeline-row-thumb";
-      thumb.src = getSeasonBackdrop(col.id, col.era_id);
-      thumb.alt = col.title;
-      thumb.loading = "lazy";
-
-      const info = document.createElement("div");
-      info.style.display = "flex";
-      info.style.flexDirection = "column";
-      info.style.gap = "4px";
-
-      const pills = document.createElement("div");
-      pills.className = "inline-actions";
-      const step = document.createElement("span");
-      step.className = "brick-pill pill-gold";
-      step.textContent = `#${stepCounter} · ${col.code} · ${col.release_year}`;
-      const kind = document.createElement("span");
-      kind.className = "brick-pill pill-blue";
-      kind.textContent = `${col.kind} · ${col.canon_status.replace("_", " ")}`;
-      const done = col.total_episodes > 0 && col.watched_episodes >= col.total_episodes;
-      const count = document.createElement("span");
-      count.className = done ? "brick-pill pill-green" : "brick-pill pill-gold";
-      count.textContent = done ? "CLEARED ★" : `${col.watched_episodes}/${col.total_episodes} eps`;
-      pills.append(step, kind, count);
-
-      const title = document.createElement("h3");
-      title.className = "quest-card-title";
-      title.textContent = col.title;
-
-      const syn = document.createElement("div");
-      syn.className = "section-meta";
-      syn.textContent = col.synopsis;
-      info.append(pills, title, syn);
-
-      const openBtn = document.createElement("button");
-      openBtn.type = "button";
-      openBtn.className = "game-btn btn-gold";
-      openBtn.textContent = "Open Chapter";
-      openBtn.addEventListener("click", () => {
-        state.query.collection_id = col.id;
-        state.query.era_id = "all";
-        state.query.page = 1;
-        switchView("browse");
-      });
-
-      row.append(thumb, info, openBtn);
-      track.appendChild(row);
-      stepCounter += 1;
-    }
-
-    section.append(banner, track);
-    container.appendChild(section);
-  }
-}
-
 async function refreshAfterWatchChange(): Promise<void> {
   const prevMap = new Map(state.characters.map((c) => [c.character.id, c]));
   await Promise.all([refreshDashboard(), loadCharacters()]);
   if (state.view === "browse") await loadCatalog();
   if (state.view === "mindmap") await loadMindMap();
+  if (state.view === "codex") await loadCodexView();
 
   const newlyUnlocked: string[] = [];
   const leveledUp: string[] = [];
@@ -1061,126 +995,20 @@ async function refreshAfterWatchChange(): Promise<void> {
   }
 }
 
-function renderImportAndHealth(): void {
+function openSettingsModal(): void {
   const dash = state.dashboard;
-  const container = els.views.import;
-  container.replaceChildren();
   if (!dash) return;
-
-  const healthCard = document.createElement("section");
-  healthCard.className = "game-panel";
-  const hTitle = document.createElement("h2");
-  hTitle.className = "section-heading";
-  hTitle.textContent = "Daily Catalog Sync & Official YouTube Checker";
-  const hMeta = document.createElement("p");
-  hMeta.className = "section-meta";
-  hMeta.textContent = `Last checked: ${dash.last_verified_at ?? "Never"} · Playable episodes: ${dash.available_episodes} of ${dash.total_episodes}`;
-  const runBtn = document.createElement("button");
-  runBtn.type = "button";
-  runBtn.className = "game-btn btn-gold";
-  runBtn.textContent = "Check Official Links Now";
-  const healthOut = document.createElement("div");
-  healthOut.className = "section-meta";
-  runBtn.addEventListener("click", async () => {
-    runBtn.disabled = true;
-    runBtn.textContent = "Checking official sources…";
-    try {
-      const report = await api.runCatalogMaintenance();
-      healthOut.textContent = `Checked ${report.checked_sources} sources (${report.healthy_sources} healthy, ${report.broken_sources} broken), synced ${report.catalog_updated_count} updates. ${report.notes.join(" ")}`;
-      await refreshDashboard();
-    } catch (err) {
-      showNotice(String(err), true);
-    } finally {
-      runBtn.disabled = false;
-      runBtn.textContent = "Check Official Links Now";
-    }
-  });
-  healthCard.append(hTitle, hMeta, runBtn, healthOut);
-
-  const impCard = document.createElement("section");
-  impCard.className = "game-panel";
-  const iTitle = document.createElement("h2");
-  iTitle.className = "section-heading";
-  iTitle.textContent = "Import Progress from Ninjago Timeline";
-  const iDesc = document.createElement("p");
-  iDesc.className = "section-meta";
-  iDesc.textContent = "Paste JSON, localStorage map, CSV rows, or load from an HTTPS URL.";
-
-  const urlRow = document.createElement("div");
-  urlRow.className = "inline-actions";
-  const urlInput = document.createElement("input");
-  urlInput.type = "url";
-  urlInput.className = "input";
-  urlInput.style.flex = "1";
-  urlInput.placeholder = "https://example.com/ninjago-timeline.json";
-  const urlBtn = document.createElement("button");
-  urlBtn.type = "button";
-  urlBtn.className = "game-btn btn-blue";
-  urlBtn.textContent = "Import URL";
-  urlRow.append(urlInput, urlBtn);
-
-  const area = document.createElement("textarea");
-  area.className = "textarea";
-  area.placeholder = '{"watched": ["PE01", "S01E01"]} or CSV: S01E01,true,1320';
-
-  const impActions = document.createElement("div");
-  impActions.className = "inline-actions";
-  const impBtn = document.createElement("button");
-  impBtn.type = "button";
-  impBtn.className = "game-btn btn-green";
-  impBtn.textContent = "Import Data";
-  const expBtn = document.createElement("button");
-  expBtn.type = "button";
-  expBtn.className = "game-btn btn-white";
-  expBtn.textContent = "Export Backup JSON";
-  impActions.append(impBtn, expBtn);
-
-  const impOut = document.createElement("div");
-  impOut.className = "section-meta";
-
-  impBtn.addEventListener("click", async () => {
-    try {
-      const report = await api.importTimelineText(area.value);
-      impOut.textContent = `Imported (${report.format_detected}): ${report.episodes_matched} matched, ${report.progress_updated} updated, ${report.sources_added} official sources added.`;
-      await refreshDashboard();
-    } catch (err) {
-      showNotice(String(err), true);
-    }
-  });
-
-  urlBtn.addEventListener("click", async () => {
-    try {
-      const report = await api.importTimelineUrl(urlInput.value);
-      impOut.textContent = `Imported URL (${report.format_detected}): ${report.episodes_matched} matched, ${report.progress_updated} updated.`;
-      await refreshDashboard();
-    } catch (err) {
-      showNotice(String(err), true);
-    }
-  });
-
-  expBtn.addEventListener("click", async () => {
-    try {
-      const json = await api.exportProgressJson();
-      area.value = json;
-      impOut.textContent = "Watch history exported above";
-    } catch (err) {
-      showNotice(String(err), true);
-    }
-  });
-
-  impCard.append(iTitle, iDesc, urlRow, area, impActions, impOut);
-  container.append(healthCard, impCard);
-}
-
-function renderSettings(): void {
-  const dash = state.dashboard;
-  const container = els.views.settings;
+  const container = els.settingsBody;
   container.replaceChildren();
-  if (!dash) return;
 
+  // Preferences panel
   const prefs = { ...dash.preferences };
-  const card = document.createElement("section");
-  card.className = "game-panel";
+  const prefCard = document.createElement("section");
+  prefCard.className = "game-panel";
+  const pTitle = document.createElement("h3");
+  pTitle.className = "section-heading";
+  pTitle.textContent = "Preferences";
+  prefCard.appendChild(pTitle);
 
   const makeToggle = (label: string, checked: boolean, onChange: (val: boolean) => void) => {
     const row = document.createElement("label");
@@ -1195,7 +1023,7 @@ function renderSettings(): void {
     return row;
   };
 
-  card.append(
+  prefCard.append(
     makeToggle("Auto-play next episode when a quest finishes", prefs.autoplay_next, (v) => {
       prefs.autoplay_next = v;
     }),
@@ -1235,9 +1063,119 @@ function renderSettings(): void {
       showNotice(String(err), true);
     }
   });
+  prefCard.append(feedField, saveBtn);
 
-  card.append(feedField, saveBtn);
-  container.appendChild(card);
+  // Catalog Health & Daily Verification
+  const healthCard = document.createElement("section");
+  healthCard.className = "game-panel";
+  const hTitle = document.createElement("h3");
+  hTitle.className = "section-heading";
+  hTitle.textContent = "Official YouTube Sync & Link Health";
+  const hMeta = document.createElement("p");
+  hMeta.className = "section-meta";
+  hMeta.textContent = `Last checked: ${dash.last_verified_at ?? "Never"} · Playable episodes: ${dash.available_episodes} of ${dash.total_episodes}`;
+  const runBtn = document.createElement("button");
+  runBtn.type = "button";
+  runBtn.className = "game-btn btn-blue";
+  runBtn.textContent = "Verify Official Links Now";
+  const healthOut = document.createElement("div");
+  healthOut.className = "section-meta";
+  runBtn.addEventListener("click", async () => {
+    runBtn.disabled = true;
+    runBtn.textContent = "Checking official sources…";
+    try {
+      const report = await api.runCatalogMaintenance();
+      healthOut.textContent = `Checked ${report.checked_sources} sources (${report.healthy_sources} healthy, ${report.broken_sources} broken), synced ${report.catalog_updated_count} updates.`;
+      await refreshDashboard();
+    } catch (err) {
+      showNotice(String(err), true);
+    } finally {
+      runBtn.disabled = false;
+      runBtn.textContent = "Verify Official Links Now";
+    }
+  });
+  healthCard.append(hTitle, hMeta, runBtn, healthOut);
+
+  // Timeline Importer & Backup
+  const impCard = document.createElement("section");
+  impCard.className = "game-panel";
+  const iTitle = document.createElement("h3");
+  iTitle.className = "section-heading";
+  iTitle.textContent = "Import / Export Watch Progress";
+  const urlRow = document.createElement("div");
+  urlRow.className = "inline-actions";
+  const urlInput = document.createElement("input");
+  urlInput.type = "url";
+  urlInput.className = "input";
+  urlInput.style.flex = "1";
+  urlInput.placeholder = "https://example.com/ninjago-timeline.json";
+  const urlBtn = document.createElement("button");
+  urlBtn.type = "button";
+  urlBtn.className = "game-btn btn-blue";
+  urlBtn.textContent = "Import URL";
+  urlRow.append(urlInput, urlBtn);
+
+  const area = document.createElement("textarea");
+  area.className = "textarea";
+  area.placeholder = '{"watched": ["PE01", "S01E01"]} or CSV: S01E01,true,1320';
+
+  const impActions = document.createElement("div");
+  impActions.className = "inline-actions";
+  const impBtn = document.createElement("button");
+  impBtn.type = "button";
+  impBtn.className = "game-btn btn-green";
+  impBtn.textContent = "Import Data";
+  const expBtn = document.createElement("button");
+  expBtn.type = "button";
+  expBtn.className = "game-btn btn-white";
+  expBtn.textContent = "Export Backup JSON";
+  impActions.append(impBtn, expBtn);
+
+  const impOut = document.createElement("div");
+  impOut.className = "section-meta";
+  impBtn.addEventListener("click", async () => {
+    try {
+      const report = await api.importTimelineText(area.value);
+      impOut.textContent = `Imported (${report.format_detected}): ${report.episodes_matched} matched, ${report.progress_updated} updated.`;
+      await refreshAfterWatchChange();
+    } catch (err) {
+      showNotice(String(err), true);
+    }
+  });
+  urlBtn.addEventListener("click", async () => {
+    try {
+      const report = await api.importTimelineUrl(urlInput.value);
+      impOut.textContent = `Imported URL (${report.format_detected}): ${report.episodes_matched} matched.`;
+      await refreshAfterWatchChange();
+    } catch (err) {
+      showNotice(String(err), true);
+    }
+  });
+  expBtn.addEventListener("click", async () => {
+    try {
+      area.value = await api.exportProgressJson();
+      impOut.textContent = "Watch history exported above";
+    } catch (err) {
+      showNotice(String(err), true);
+    }
+  });
+  impCard.append(iTitle, urlRow, area, impActions, impOut);
+
+  const legalCard = document.createElement("section");
+  legalCard.className = "game-panel";
+  const lTitle = document.createElement("h3");
+  lTitle.className = "section-heading";
+  lTitle.textContent = "Open-Source & Fair Play Legal Notice";
+  const lText = document.createElement("p");
+  lText.className = "section-meta";
+  lText.textContent =
+    "Spinjitzu Atlas is an unofficial, non-commercial, MIT open-source fan companion. LEGO®, NINJAGO®, the Minifigure, and SPINJITZU® are trademarks of The LEGO Group, which does not sponsor, authorize, or endorse this app. Zero copyrighted videos or official logos are hosted or downloaded.";
+  legalCard.append(lTitle, lText);
+
+  container.append(prefCard, healthCard, impCard, legalCard);
+  if (!els.settingsDialog.open) {
+    els.settingsDialog.showModal();
+  }
 }
 
 async function loadCatalog(): Promise<void> {
@@ -1257,9 +1195,7 @@ async function refreshDashboard(): Promise<void> {
     const rank = getNinjaRank(dash.watched_episodes);
     els.railProgress.textContent = `★ ${rank.studCoins.toLocaleString()} Studs · ${rank.title}`;
     if (state.view === "home") renderHome();
-    if (state.view === "arcs") renderArcs();
-    if (state.view === "import") renderImportAndHealth();
-    if (state.view === "settings") renderSettings();
+    if (state.view === "codex") loadCodexView();
   } catch (err) {
     showNotice(`Failed to load hub: ${String(err)}`, true);
   }
@@ -1279,11 +1215,9 @@ function switchView(view: ViewId): void {
   const titles: Record<ViewId, string> = {
     home: "Adventure Hub",
     browse: "All Episodes & Quests",
-    mindmap: "Ninjago Quest Map",
+    mindmap: "The 16 Realms & Quest Map",
     characters: "Minifigure Toybox & Voices",
-    arcs: "Timeline Chapters",
-    import: "Sync & Import",
-    settings: "Settings",
+    codex: "Ninjago Universe Codex",
   };
   els.pageTitle.textContent = titles[view];
   els.pageHeadRow.hidden = view === "home";
@@ -1306,13 +1240,15 @@ function switchView(view: ViewId): void {
   if (view === "browse") loadCatalog();
   if (view === "mindmap") loadMindMap();
   if (view === "characters") loadCharacters();
-  if (view === "arcs") renderArcs();
-  if (view === "import") renderImportAndHealth();
-  if (view === "settings") renderSettings();
+  if (view === "codex") loadCodexView();
 }
 
 function bindGlobalEvents(): void {
   document.getElementById("btn-brand-home")?.addEventListener("click", () => switchView("home"));
+  document.getElementById("btn-open-settings")?.addEventListener("click", () => openSettingsModal());
+  document.getElementById("btn-close-settings")?.addEventListener("click", () => {
+    if (els.settingsDialog.open) els.settingsDialog.close();
+  });
   document.querySelectorAll<HTMLButtonElement>(".brick-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.view as ViewId | undefined;

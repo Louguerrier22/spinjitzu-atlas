@@ -13,6 +13,7 @@ import type {
   OrderMode,
   Preferences,
   ProgressUpdateResult,
+  UniverseCodex,
 } from "./types";
 
 declare global {
@@ -234,5 +235,11 @@ export const api = {
       });
     }
     return invoke<MindMapPayload>("get_mind_map");
+  },
+  getUniverseCodex(): Promise<UniverseCodex> {
+    if (!isTauriRuntime()) {
+      return Promise.resolve({ realms: [], artifacts: [], powers: [], factions: [] });
+    }
+    return invoke<UniverseCodex>("get_universe_codex");
   },
 };

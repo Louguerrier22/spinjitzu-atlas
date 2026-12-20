@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Spinjitzu Atlas — LEGO Ninjago Adventure Hub</title>
+    <title>Spinjitzu Atlas — Complete LEGO Ninjago Universe</title>
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
@@ -13,16 +13,10 @@
       <header class="brick-header" aria-label="Primary navigation">
         <div class="brick-header-inner">
           <button type="button" class="brand-crest" id="btn-brand-home" aria-label="Go to Home">
-            <span class="brand-emblem" aria-hidden="true">
-              <svg viewBox="0 0 36 36" width="34" height="34">
-                <circle cx="18" cy="18" r="16" fill="#F9B71B" stroke="#8C3300" stroke-width="2.5" />
-                <path d="M10 18a8 8 0 0 1 15-3.5M26 18a8 8 0 0 1-15 3.5" fill="none" stroke="#C81E1E" stroke-width="2.6" stroke-linecap="round" />
-                <polygon points="15,12.5 23.5,18 15,23.5" fill="#C81E1E" />
-              </svg>
-            </span>
+            <img class="brand-emblem" src="/assets/brand/logo-mark.png" width="36" height="36" alt="" style="border-radius:8px;border:2px solid #FEF08A" />
             <span class="brand-stack">
               <span class="brand-title">Spinjitzu Atlas</span>
-              <span class="brand-tag">Ninjago Adventure Hub</span>
+              <span class="brand-tag">Unofficial Fan Companion</span>
             </span>
           </button>
 
@@ -37,23 +31,15 @@
             </button>
             <button type="button" class="brick-tab tab-green" data-view="mindmap">
               <span class="tab-icon" data-icon="mindmap"></span>
-              <span>Quest Map</span>
+              <span>Realms Map</span>
             </button>
             <button type="button" class="brick-tab tab-gold" data-view="characters">
               <span class="tab-icon" data-icon="characters"></span>
               <span>Toybox</span>
             </button>
-            <button type="button" class="brick-tab tab-purple" data-view="arcs">
+            <button type="button" class="brick-tab tab-purple" data-view="codex">
               <span class="tab-icon" data-icon="arcs"></span>
-              <span>Timeline</span>
-            </button>
-            <button type="button" class="brick-tab tab-slate" data-view="import">
-              <span class="tab-icon" data-icon="sync"></span>
-              <span>Sync</span>
-            </button>
-            <button type="button" class="brick-tab tab-slate" data-view="settings">
-              <span class="tab-icon" data-icon="settings"></span>
-              <span>Settings</span>
+              <span>Codex</span>
             </button>
           </nav>
 
@@ -63,12 +49,15 @@
               <button type="button" id="btn-order-chrono" class="order-btn is-active" aria-pressed="true">Story</button>
               <button type="button" id="btn-order-release" class="order-btn" aria-pressed="false">Release</button>
             </div>
+            <button type="button" id="btn-open-settings" class="game-btn btn-white" style="min-height:38px;padding:6px 10px" title="Sync, Import & Settings" aria-label="Open Sync, Import and Settings">
+              <span class="tab-icon" data-icon="settings"></span>
+            </button>
           </div>
         </div>
       </header>
 
       <main id="main-content" class="game-stage" tabindex="-1">
-        <div class="page-head-row" id="page-head-row">
+        <div class="page-head-row" id="page-head-row" hidden>
           <h1 id="page-title" class="page-title">Home</h1>
         </div>
 
@@ -78,9 +67,7 @@
         <section id="view-browse" class="game-view" hidden></section>
         <section id="view-mindmap" class="game-view" hidden></section>
         <section id="view-characters" class="game-view" hidden></section>
-        <section id="view-arcs" class="game-view" hidden></section>
-        <section id="view-import" class="game-view" hidden></section>
-        <section id="view-settings" class="game-view" hidden></section>
+        <section id="view-codex" class="game-view" hidden></section>
       </main>
     </div>
 
@@ -123,6 +110,21 @@
           </div>
         </header>
         <div id="character-dialog-body" class="quest-dialog-body"></div>
+      </div>
+    </dialog>
+
+    <dialog id="settings-dialog" class="quest-dialog" aria-labelledby="settings-dialog-title">
+      <div class="quest-dialog-shell">
+        <header class="quest-dialog-bar">
+          <div class="quest-title-wrap">
+            <span class="brick-pill pill-gold">ATLAS TOOLS</span>
+            <h2 id="settings-dialog-title" class="quest-dialog-title">Sync, Import &amp; Settings</h2>
+          </div>
+          <div class="inline-actions">
+            <button type="button" id="btn-close-settings" class="game-btn btn-red" aria-label="Close settings">Close</button>
+          </div>
+        </header>
+        <div id="settings-dialog-body" class="quest-dialog-body"></div>
       </div>
     </dialog>
 

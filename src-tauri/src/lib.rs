@@ -1,4 +1,5 @@
 pub mod catalog;
+pub mod codex;
 pub mod commands;
 pub mod db;
 pub mod encyclopedia;
@@ -83,6 +84,7 @@ pub fn run() {
             commands::list_characters,
             commands::get_character_detail,
             commands::get_mind_map,
+            commands::get_universe_codex,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Spinjitzu Atlas");

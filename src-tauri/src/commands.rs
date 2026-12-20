@@ -1,11 +1,13 @@
 use std::sync::{Arc, Mutex};
 use tauri::State;
 
+use crate::codex::build_universe_codex;
 use crate::db::Database;
 use crate::importer::import_payload;
 use crate::models::{
     CatalogPage, CatalogQuery, CharacterDetail, CharacterSummary, DashboardPayload, EpisodeDetail,
     ImportReport, MaintenanceReport, MindMapPayload, OrderMode, Preferences, ProgressUpdateResult,
+    UniverseCodex,
 };
 use crate::verifier::{
     build_safe_http_client, fetch_capped_text, run_maintenance, validate_https_public_url,
@@ -199,4 +201,9 @@ pub async fn get_character_detail(
 #[tauri::command]
 pub async fn get_mind_map(state: State<'_, AppState>) -> Result<MindMapPayload, String> {
     run_db(&state, |db| db.get_mind_map().map_err(|e| e.to_string())).await
+}
+
+#[tauri::command]
+pub async fn get_universe_codex() -> Result<UniverseCodex, String> {
+    Ok(build_universe_codex())
 }

@@ -270,4 +270,11 @@ fn encyclopedia_provides_episode_cast_voice_actors_minifigures_and_mind_map() {
     assert!(lloyd_after.unlocked);
     assert_eq!(lloyd_after.watched_appearances, 3);
     assert_eq!(lloyd_after.level, 2);
+
+    // Universe Codex provides all 16 Realms, Artifacts, Elemental Powers, and Factions
+    let codex = spinjitzu_atlas_lib::codex::build_universe_codex();
+    assert_eq!(codex.realms.len(), 16);
+    assert!(codex.artifacts.len() >= 12);
+    assert!(codex.powers.len() >= 15);
+    assert!(codex.factions.len() >= 10);
 }

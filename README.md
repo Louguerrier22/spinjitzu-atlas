@@ -72,6 +72,6 @@ npm run tauri build
 - [Design DNA & Threat Model](docs/design-dna.md)
 - [Contributing Guide](CONTRIBUTING.md)
 
-## Disclaimer
+## Disclaimer & Legal Notice
 
-Spinjitzu Atlas is an independent, open-source, fan-made local platform under the MIT License. LEGO and NINJAGO are trademarks of The LEGO Group. This application does not host, bundle, or download copyrighted video files.
+Spinjitzu Atlas is an independent, unofficial, non-commercial open-source fan companion licensed under the MIT License. **LEGO®, NINJAGO®, the Minifigure, and SPINJITZU® are trademarks of The LEGO Group, which does not sponsor, authorize, or endorse this application.** This application does not host, bundle, or download copyrighted video files or official LEGO imagery. See [LEGAL.md](LEGAL.md) for the full copyright and trademark notice.

@@ -922,10 +922,32 @@ pub fn build_seed_catalog() -> SeedCatalog {
         });
 
         let links = default_official_links(def.era_id);
+        let total_in_col = def.episodes.len();
         for (idx, (title, release_date)) in def.episodes.iter().enumerate() {
             let ep_num = (idx + 1) as i32;
             let code = format!("{}E{:02}", def.code, ep_num);
             let id = format!("{}-e{:02}", def.id, ep_num);
+            let chapter_role = if total_in_col == 1 {
+                "Standalone Special"
+            } else if idx == 0 {
+                "Opening Chapter"
+            } else if idx + 1 == total_in_col {
+                "Climactic Finale"
+            } else if idx + 1 == total_in_col / 2 {
+                "Mid-Arc Turning Point"
+            } else {
+                "Story Chapter"
+            };
+            let ep_synopsis = format!(
+                "{} ({} of {} in {}, aired {}): \"{}\" — {}",
+                chapter_role,
+                ep_num,
+                total_in_col,
+                def.title,
+                release_date,
+                title,
+                def.synopsis
+            );
             episodes.push(EpisodeSeed {
                 id,
                 collection_id: def.id.to_string(),
@@ -933,7 +955,7 @@ pub fn build_seed_catalog() -> SeedCatalog {
                 episode_number: ep_num,
                 code,
                 title: (*title).to_string(),
-                synopsis: def.synopsis.to_string(),
+                synopsis: ep_synopsis,
                 kind: def.kind.to_string(),
                 canon_status: def.canon_status.to_string(),
                 release_date: (*release_date).to_string(),
