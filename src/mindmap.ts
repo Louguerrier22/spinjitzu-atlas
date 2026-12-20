@@ -1,3 +1,4 @@
+import { getCharacterPortrait, getEraBanner, HERO_MONASTERY_ART } from "./assets";
 import type { MindMapEdge, MindMapNode, MindMapPayload } from "./types";
 
 export type MindMapMode = "timeline" | "characters";
@@ -21,22 +22,22 @@ export function computeMindMapLayout(
     const cols = payload.nodes.filter((n) => n.kind === "collection");
 
     if (root) {
-      positioned.push({ node: root, x: 560, y: 74, r: 32 });
+      positioned.push({ node: root, x: 560, y: 74, r: 34 });
     }
 
     const eraSpacing = 270;
     const startX = 155;
     eras.forEach((era, idx) => {
       const ex = startX + idx * eraSpacing;
-      const ey = 196;
-      positioned.push({ node: era, x: ex, y: ey, r: 24 });
+      const ey = 198;
+      positioned.push({ node: era, x: ex, y: ey, r: 26 });
 
       const eraCols = cols.filter((c) => c.group === era.ref_id);
       eraCols.forEach((col, cIdx) => {
-        const colOffset = cIdx % 2 === 0 ? -54 : 54;
+        const colOffset = cIdx % 2 === 0 ? -56 : 56;
         const cx = ex + colOffset;
-        const cy = 304 + cIdx * 72;
-        positioned.push({ node: col, x: cx, y: cy, r: 17 });
+        const cy = 308 + cIdx * 74;
+        positioned.push({ node: col, x: cx, y: cy, r: 19 });
       });
     });
 
@@ -57,7 +58,7 @@ export function computeMindMapLayout(
       node: ch,
       x: Math.round(centerX + Math.cos(angle) * 165),
       y: Math.round(centerY + Math.sin(angle) * 145),
-      r: 22,
+      r: 24,
     });
   });
 
@@ -67,7 +68,7 @@ export function computeMindMapLayout(
       node: ch,
       x: Math.round(centerX + Math.cos(angle) * 340),
       y: Math.round(centerY + Math.sin(angle) * 290),
-      r: 19,
+      r: 20,
     });
   });
 
@@ -94,65 +95,68 @@ export function renderMindMapView(
   let selected: MindMapNode | null = null;
 
   const controls = document.createElement("div");
-  controls.className = "mindmap-controls";
+  controls.className = "section-header";
 
   const modeGroup = document.createElement("div");
   modeGroup.className = "order-switch";
   const btnTimeline = document.createElement("button");
   btnTimeline.type = "button";
   btnTimeline.className = "order-btn is-active";
-  btnTimeline.textContent = "Timeline & Arcs";
+  btnTimeline.textContent = "Adventure Islands";
   const btnChars = document.createElement("button");
   btnChars.type = "button";
   btnChars.className = "order-btn";
-  btnChars.textContent = "Character Web";
+  btnChars.textContent = "Hero & Villain Web";
   modeGroup.append(btnTimeline, btnChars);
 
   const searchInput = document.createElement("input");
   searchInput.type = "search";
-  searchInput.className = "input mindmap-search";
-  searchInput.placeholder = "Highlight node";
-  searchInput.setAttribute("aria-label", "Highlight mind map node");
+  searchInput.className = "input";
+  searchInput.style.maxWidth = "280px";
+  searchInput.placeholder = "Find island or ninja...";
+  searchInput.setAttribute("aria-label", "Find mind map node");
 
   const zoomGroup = document.createElement("div");
   zoomGroup.className = "inline-actions";
   const btnZoomOut = document.createElement("button");
   btnZoomOut.type = "button";
-  btnZoomOut.className = "btn-subtle";
-  btnZoomOut.textContent = "Zoom out";
+  btnZoomOut.className = "game-btn btn-white";
+  btnZoomOut.textContent = "-";
+  btnZoomOut.setAttribute("aria-label", "Zoom out");
   const btnZoomIn = document.createElement("button");
   btnZoomIn.type = "button";
-  btnZoomIn.className = "btn-subtle";
-  btnZoomIn.textContent = "Zoom in";
+  btnZoomIn.className = "game-btn btn-white";
+  btnZoomIn.textContent = "+";
+  btnZoomIn.setAttribute("aria-label", "Zoom in");
   const btnReset = document.createElement("button");
   btnReset.type = "button";
-  btnReset.className = "btn-subtle";
-  btnReset.textContent = "Reset";
+  btnReset.className = "game-btn btn-blue";
+  btnReset.textContent = "Reset Map";
   zoomGroup.append(btnZoomOut, btnZoomIn, btnReset);
 
   controls.append(modeGroup, searchInput, zoomGroup);
 
-  const workspace = document.createElement("div");
-  workspace.className = "mindmap-workspace";
+  const layout = document.createElement("div");
+  layout.className = "quest-map-layout";
 
-  const stageWrap = document.createElement("div");
-  stageWrap.className = "mindmap-canvas-wrap";
+  const canvasWrap = document.createElement("div");
+  canvasWrap.className = "quest-map-canvas";
 
   const inspector = document.createElement("aside");
-  inspector.className = "panel-surface";
-  inspector.setAttribute("aria-label", "Selected node inspector");
+  inspector.className = "inspector-card";
+  inspector.setAttribute("aria-label", "Adventure Inspector");
 
   const svgNS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(svgNS, "svg");
   svg.setAttribute("class", "mindmap-svg");
   svg.setAttribute("viewBox", "0 0 1120 780");
   svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", "Interactive Ninjago Universe Mind Map");
+  svg.setAttribute("aria-label", "Interactive Ninjago Quest Map");
 
   const viewport = document.createElementNS(svgNS, "g");
   svg.appendChild(viewport);
-  stageWrap.appendChild(svg);
-  workspace.append(stageWrap, inspector);
+  canvasWrap.appendChild(svg);
+  layout.append(canvasWrap, inspector);
 
   function applyTransform(): void {
     viewport.setAttribute("transform", `translate(${panX}, ${panY}) scale(${zoom})`);
@@ -160,55 +164,55 @@ export function renderMindMapView(
 
   function renderInspector(): void {
     inspector.replaceChildren();
-    const heading = document.createElement("h2");
-    heading.className = "section-heading";
-    heading.textContent = selected ? selected.label : "Map Inspector";
-    inspector.appendChild(heading);
+    const hdr = document.createElement("div");
+    hdr.className = "inspector-header";
+    hdr.textContent = selected ? selected.kind.toUpperCase() : "QUEST MAP INSPECTOR";
 
-    if (!selected) {
-      const hint = document.createElement("p");
-      hint.className = "section-meta";
-      hint.textContent =
-        "Drag to pan, scroll or use Zoom controls, and select any node with click or Enter to inspect its story arc or character dossier.";
-      inspector.appendChild(hint);
+    const body = document.createElement("div");
+    body.className = "inspector-body";
 
-      const legend = document.createElement("div");
-      legend.className = "connection-row";
-      const l1 = document.createElement("div");
-      l1.className = "status-label";
-      l1.textContent = "Dashed gold lines: story arc bridges";
-      const l2 = document.createElement("div");
-      l2.className = "status-label is-official";
-      l2.textContent = "Blue lines: character relationships";
-      legend.append(l1, l2);
-      inspector.appendChild(legend);
-      return;
+    const img = document.createElement("img");
+    img.className = "inspector-art";
+    img.alt = "";
+    if (!selected || selected.kind === "root") {
+      img.src = HERO_MONASTERY_ART;
+    } else if (selected.kind === "era") {
+      img.src = getEraBanner(selected.ref_id);
+    } else if (selected.kind === "collection") {
+      img.src = getEraBanner(selected.group);
+    } else {
+      img.src = getCharacterPortrait(selected.ref_id, selected.group, selected.subtitle);
     }
+    body.appendChild(img);
 
-    const kind = document.createElement("div");
-    kind.className = "code-tag";
-    kind.textContent = selected.kind;
+    const title = document.createElement("h3");
+    title.className = "section-heading";
+    title.textContent = selected ? selected.label : "Explore Ninjago!";
 
-    const sub = document.createElement("p");
-    sub.className = "section-meta";
-    sub.textContent = selected.subtitle;
-    inspector.append(kind, sub);
+    const desc = document.createElement("p");
+    desc.className = "section-meta";
+    desc.textContent = selected
+      ? selected.subtitle
+      : "Drag to fly across the map, scroll to zoom, and tap any island or ninja medallion to inspect its quests!";
+    body.append(title, desc);
 
-    if (selected.kind === "collection") {
+    if (selected?.kind === "collection") {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "btn-gold";
-      btn.textContent = "Open collection episodes";
+      btn.className = "game-btn btn-green";
+      btn.textContent = "Explore Episodes!";
       btn.addEventListener("click", () => onSelectCollection(selected!.ref_id));
-      inspector.appendChild(btn);
-    } else if (selected.kind === "character") {
+      body.appendChild(btn);
+    } else if (selected?.kind === "character") {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "btn-gold";
-      btn.textContent = "Open character & minifigures";
+      btn.className = "game-btn btn-gold";
+      btn.textContent = "Open Minifigure Card!";
       btn.addEventListener("click", () => onSelectCharacter(selected!.ref_id));
-      inspector.appendChild(btn);
+      body.appendChild(btn);
     }
+
+    inspector.append(hdr, body);
   }
 
   function draw(): void {
@@ -217,9 +221,10 @@ export function renderMindMapView(
     const byId = new Map(nodes.map((p) => [p.node.id, p]));
     const needle = filterText.trim().toLowerCase();
 
-    const maxY = nodes.reduce((acc, p) => Math.max(acc, p.y + p.r + 44), 780);
+    const maxY = nodes.reduce((acc, p) => Math.max(acc, p.y + p.r + 48), 780);
     svg.setAttribute("viewBox", `0 0 1120 ${maxY}`);
 
+    // Dotted golden adventure trails & relationship paths
     for (const edge of edges) {
       const a = byId.get(edge.from);
       const b = byId.get(edge.to);
@@ -233,15 +238,15 @@ export function renderMindMapView(
       line.setAttribute(
         "stroke",
         edge.kind === "story_bridge"
-          ? "#E5A93B"
+          ? "#F59E0B"
           : edge.kind === "character_relation"
-            ? "#4DA8DA"
-            : "#3B342C",
+            ? "#1D4ED8"
+            : "#FFFFFF",
       );
-      line.setAttribute("stroke-width", edge.kind === "story_bridge" ? "1.9" : "1.3");
-      line.setAttribute("stroke-opacity", edge.kind === "hierarchy" ? "0.6" : "0.75");
-      if (edge.kind === "story_bridge") {
-        line.setAttribute("stroke-dasharray", "5 4");
+      line.setAttribute("stroke-width", edge.kind === "story_bridge" ? "3.2" : "2.4");
+      line.setAttribute("stroke-opacity", "0.85");
+      if (edge.kind === "story_bridge" || edge.kind === "hierarchy") {
+        line.setAttribute("stroke-dasharray", "7 5");
       }
       viewport.appendChild(line);
 
@@ -252,13 +257,15 @@ export function renderMindMapView(
         lbl.setAttribute("x", String(midX));
         lbl.setAttribute("y", String(midY - 5));
         lbl.setAttribute("text-anchor", "middle");
-        lbl.setAttribute("fill", "#A59A8B");
-        lbl.setAttribute("font-size", "10");
+        lbl.setAttribute("fill", "#1E3A8A");
+        lbl.setAttribute("font-size", "11");
+        lbl.setAttribute("font-weight", "700");
         lbl.textContent = edge.label;
         viewport.appendChild(lbl);
       }
     }
 
+    // Playful medallion nodes with crisp dark-ink game outlines
     for (const p of nodes) {
       const matches =
         needle.length === 0 ||
@@ -268,7 +275,7 @@ export function renderMindMapView(
       const g = document.createElementNS(svgNS, "g");
       g.setAttribute("class", "mindmap-node");
       g.setAttribute("transform", `translate(${p.x}, ${p.y})`);
-      g.setAttribute("opacity", matches ? "1" : "0.22");
+      g.setAttribute("opacity", matches ? "1" : "0.25");
       g.setAttribute("tabindex", "0");
       g.setAttribute("role", "button");
       g.setAttribute("aria-label", `${p.node.label} (${p.node.subtitle})`);
@@ -280,29 +287,46 @@ export function renderMindMapView(
         draw();
       };
 
+      const shadow = document.createElementNS(svgNS, "circle");
+      shadow.setAttribute("cy", "4");
+      shadow.setAttribute("r", String(p.r));
+      shadow.setAttribute("fill", "rgba(35, 24, 17, 0.28)");
+
       const circle = document.createElementNS(svgNS, "circle");
       circle.setAttribute("r", String(p.r));
-      circle.setAttribute("fill", "var(--monastery-wood)");
-      circle.setAttribute("stroke", p.node.accent || "var(--spinjitzu-gold)");
-      circle.setAttribute("stroke-width", selected?.id === p.node.id ? "3" : "1.7");
-
-      const text = document.createElementNS(svgNS, "text");
-      text.setAttribute("y", String(p.r + 15));
-      text.setAttribute("text-anchor", "middle");
-      text.setAttribute("fill", "var(--parchment-ink)");
-      text.setAttribute("font-size", p.node.kind === "root" ? "13" : "11");
-      text.setAttribute("font-weight", p.node.kind === "collection" ? "400" : "600");
-      text.textContent = p.node.label.length > 26 ? `${p.node.label.slice(0, 24)}…` : p.node.label;
+      circle.setAttribute("fill", p.node.kind === "root" ? "#F59E0B" : "#FFF8EA");
+      circle.setAttribute("stroke", selected?.id === p.node.id ? "#DC2626" : p.node.accent || "#231811");
+      circle.setAttribute("stroke-width", selected?.id === p.node.id ? "4.5" : "3");
 
       const badge = document.createElementNS(svgNS, "text");
       badge.setAttribute("y", "4");
       badge.setAttribute("text-anchor", "middle");
-      badge.setAttribute("fill", p.node.accent || "var(--spinjitzu-gold)");
-      badge.setAttribute("font-size", "10");
-      badge.setAttribute("font-weight", "600");
+      badge.setAttribute("fill", "#231811");
+      badge.setAttribute("font-size", "11");
+      badge.setAttribute("font-weight", "800");
       badge.textContent = p.node.label.slice(0, 3).toUpperCase();
 
-      g.append(circle, badge, text);
+      const pillBg = document.createElementNS(svgNS, "rect");
+      const labelStr = p.node.label.length > 24 ? `${p.node.label.slice(0, 22)}…` : p.node.label;
+      const pillW = Math.max(66, labelStr.length * 6.8 + 14);
+      pillBg.setAttribute("x", String(-pillW / 2));
+      pillBg.setAttribute("y", String(p.r + 5));
+      pillBg.setAttribute("width", String(pillW));
+      pillBg.setAttribute("height", "20");
+      pillBg.setAttribute("rx", "8");
+      pillBg.setAttribute("fill", "#FFFFFF");
+      pillBg.setAttribute("stroke", "#3A2618");
+      pillBg.setAttribute("stroke-width", "1.5");
+
+      const text = document.createElementNS(svgNS, "text");
+      text.setAttribute("y", String(p.r + 19));
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("fill", "#231811");
+      text.setAttribute("font-size", "11");
+      text.setAttribute("font-weight", "700");
+      text.textContent = labelStr;
+
+      g.append(shadow, circle, badge, pillBg, text);
       g.addEventListener("click", selectNode);
       g.addEventListener("keydown", (ev) => {
         if (ev.key === "Enter" || ev.key === " ") {
@@ -393,5 +417,5 @@ export function renderMindMapView(
 
   renderInspector();
   draw();
-  container.append(controls, workspace);
+  container.append(controls, layout);
 }

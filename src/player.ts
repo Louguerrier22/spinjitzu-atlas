@@ -1,4 +1,5 @@
 import { api, resolveLocalMediaSrc, toggleWindowFullscreen } from "./api";
+import { getCharacterPortrait } from "./assets";
 import type { EpisodeDetail, Preferences } from "./types";
 
 const YT_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
@@ -204,7 +205,7 @@ export class EpisodePlayer {
       try {
         this.activeYtPlayer.destroy();
       } catch {
-        // Ignore teardown errors when iframe is already detached
+        // Ignore teardown errors
       }
       this.activeYtPlayer = null;
     }
@@ -226,7 +227,7 @@ export class EpisodePlayer {
     if (!nextId || !this.preferences?.autoplay_next) return;
     this.cancelUpNext();
     let remaining = 5;
-    this.upNextText.textContent = `Episode completed. Playing next episode in ${remaining}s`;
+    this.upNextText.textContent = `Quest Complete! +100 Studs! Next episode starts in ${remaining}s`;
     this.upNextBar.hidden = false;
     this.countdownTimer = window.setInterval(() => {
       remaining -= 1;
@@ -234,7 +235,7 @@ export class EpisodePlayer {
         this.cancelUpNext();
         this.callbacks.onNavigateEpisode(nextId);
       } else {
-        this.upNextText.textContent = `Episode completed. Playing next episode in ${remaining}s`;
+        this.upNextText.textContent = `Quest Complete! +100 Studs! Next episode starts in ${remaining}s`;
       }
     }, 1000);
   }
@@ -357,17 +358,17 @@ export class EpisodePlayer {
     }
 
     const box = document.createElement("div");
-    box.className = "unavailable-panel";
+    box.className = "unavailable-stage-card";
 
-    const status = document.createElement("div");
-    status.className = "status-label is-unavailable";
-    status.textContent =
+    const badge = document.createElement("span");
+    badge.className = "brick-pill pill-red";
+    badge.textContent =
       ep.availability_status === "broken"
-        ? "Official YouTube link broken"
-        : "Unavailable on official YouTube";
+        ? "Official YouTube Link Broken"
+        : "Not on Official YouTube Yet";
 
     const msg = document.createElement("p");
-    msg.className = "hero-synopsis";
+    msg.className = "section-meta";
     msg.textContent = ep.availability_note;
 
     const linksRow = document.createElement("div");
@@ -375,8 +376,8 @@ export class EpisodePlayer {
     for (const link of detail.official_links) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "btn-gold";
-      btn.textContent = `Open on ${link.provider}`;
+      btn.className = "game-btn btn-gold";
+      btn.textContent = `Watch on ${link.provider}`;
       btn.addEventListener("click", () => {
         api.openOfficialSource(link.url).catch((err) => {
           this.callbacks.onNotice(String(err), true);
@@ -387,8 +388,8 @@ export class EpisodePlayer {
 
     const markBtn = document.createElement("button");
     markBtn.type = "button";
-    markBtn.className = "btn-subtle";
-    markBtn.textContent = ep.watched ? "Mark unwatched" : "Mark watched elsewhere";
+    markBtn.className = "game-btn btn-green";
+    markBtn.textContent = ep.watched ? "Mark Unwatched" : "I Watched It Elsewhere (+100 Studs!)";
     markBtn.addEventListener("click", () => {
       api
         .setWatched(ep.id, !ep.watched)
@@ -399,7 +400,7 @@ export class EpisodePlayer {
         .catch((err) => this.callbacks.onNotice(String(err), true));
     });
 
-    box.append(status, msg, linksRow, markBtn);
+    box.append(badge, msg, linksRow, markBtn);
     this.stageEl.appendChild(box);
   }
 
@@ -441,18 +442,14 @@ export class EpisodePlayer {
     const columns = document.createElement("div");
     columns.className = "theater-columns";
 
-    // Left column: episode info, navigation, local file linker, timeline bridges
     const left = document.createElement("div");
-    left.style.display = "flex";
-    left.style.flexDirection = "column";
-    left.style.gap = "14px";
+    left.className = "game-panel";
 
     const meta = document.createElement("div");
     meta.className = "section-meta";
-    meta.textContent = `Chronology #${ep.chronological_order} · Release #${ep.release_order} · ${ep.release_date} · ${formatDuration(ep.duration_sec)} · ${ep.canon_status.replace("_", " ")}`;
+    meta.textContent = `Story #${ep.chronological_order} · Release #${ep.release_order} · ${ep.release_date} · ${formatDuration(ep.duration_sec)}`;
 
     const synopsis = document.createElement("p");
-    synopsis.className = "hero-synopsis";
     synopsis.textContent = ep.synopsis;
 
     const navRow = document.createElement("div");
@@ -461,7 +458,7 @@ export class EpisodePlayer {
     if (detail.prev_episode_id) {
       const prevBtn = document.createElement("button");
       prevBtn.type = "button";
-      prevBtn.className = "btn-subtle";
+      prevBtn.className = "game-btn btn-white";
       prevBtn.textContent = "Previous";
       prevBtn.addEventListener("click", () => this.callbacks.onNavigateEpisode(detail.prev_episode_id!));
       navRow.appendChild(prevBtn);
@@ -469,8 +466,8 @@ export class EpisodePlayer {
 
     const watchedBtn = document.createElement("button");
     watchedBtn.type = "button";
-    watchedBtn.className = "btn-subtle";
-    watchedBtn.textContent = ep.watched ? "Mark unwatched" : "Mark watched";
+    watchedBtn.className = ep.watched ? "game-btn btn-white" : "game-btn btn-green";
+    watchedBtn.textContent = ep.watched ? "Watched ★ (Undo)" : "Mark Watched (+100 Studs)";
     watchedBtn.addEventListener("click", () => {
       api
         .setWatched(ep.id, !ep.watched)
@@ -485,18 +482,17 @@ export class EpisodePlayer {
     if (detail.next_episode_id) {
       const nextBtn = document.createElement("button");
       nextBtn.type = "button";
-      nextBtn.className = "btn-gold";
-      nextBtn.textContent = "Next episode (N)";
+      nextBtn.className = "game-btn btn-gold";
+      nextBtn.textContent = "Next Quest (N)";
       nextBtn.addEventListener("click", () => this.callbacks.onNavigateEpisode(detail.next_episode_id!));
       navRow.appendChild(nextBtn);
     }
 
-    const localCard = document.createElement("div");
-    localCard.className = "connection-row";
+    const localField = document.createElement("div");
+    localField.className = "field";
     const localLabel = document.createElement("label");
     localLabel.setAttribute("for", "local-file-input");
-    localLabel.className = "section-meta";
-    localLabel.textContent = "Optional local video file for offline playback";
+    localLabel.textContent = "Optional local video file (offline playback)";
     const localRow = document.createElement("div");
     localRow.className = "inline-actions";
     const localInput = document.createElement("input");
@@ -508,108 +504,105 @@ export class EpisodePlayer {
     localInput.value = ep.local_file_path ?? "";
     const saveLocalBtn = document.createElement("button");
     saveLocalBtn.type = "button";
-    saveLocalBtn.className = "btn-subtle";
-    saveLocalBtn.textContent = "Save path";
+    saveLocalBtn.className = "game-btn btn-blue";
+    saveLocalBtn.textContent = "Save File";
     saveLocalBtn.addEventListener("click", () => {
       const val = localInput.value.trim();
       api
         .setLocalFilePath(ep.id, val.length > 0 ? val : null)
         .then(() => {
-          this.callbacks.onNotice(val ? "Local file linked for playback" : "Local file unlinked");
+          this.callbacks.onNotice(val ? "Local video linked!" : "Local video unlinked");
           this.callbacks.onProgressChanged();
           this.callbacks.onNavigateEpisode(ep.id);
         })
         .catch((err) => this.callbacks.onNotice(String(err), true));
     });
     localRow.append(localInput, saveLocalBtn);
-    localCard.append(localLabel, localRow);
+    localField.append(localLabel, localRow);
 
-    left.append(meta, synopsis, navRow, localCard);
+    left.append(meta, synopsis, navRow, localField);
 
     if (detail.connections.length > 0) {
       const connHeading = document.createElement("h3");
       connHeading.className = "section-heading";
-      connHeading.textContent = "Related story arcs";
+      connHeading.textContent = "Connected Story Arcs";
       left.appendChild(connHeading);
 
       for (const c of detail.connections) {
         const row = document.createElement("div");
-        row.className = "connection-row";
-        const top = document.createElement("div");
-        top.className = "episode-top-line";
+        row.className = "inline-actions";
         const targetBtn = document.createElement("button");
         targetBtn.type = "button";
-        targetBtn.className = "btn-subtle";
+        targetBtn.className = "game-btn btn-white";
         targetBtn.textContent = c.target_collection_title;
         targetBtn.addEventListener("click", () => {
           this.close();
           this.callbacks.onSelectCollection(c.target_collection_id);
         });
-        const rel = document.createElement("span");
-        rel.className = "code-tag";
-        rel.textContent = c.relation.replace(/_/g, " ");
-        top.append(targetBtn, rel);
-        const desc = document.createElement("div");
+        const desc = document.createElement("span");
         desc.className = "section-meta";
         desc.textContent = c.summary;
-        row.append(top, desc);
+        row.append(targetBtn, desc);
         left.appendChild(row);
       }
     }
 
-    // Right column: Episode Cast, Voice Actors & Era Minifigures
+    // Right column: Illustrated Cast Toybox with real Minifigure Portraits & Voice Actors!
     const right = document.createElement("aside");
-    right.style.display = "flex";
-    right.style.flexDirection = "column";
-    right.style.gap = "10px";
+    right.className = "game-panel";
 
     const castHead = document.createElement("h3");
     castHead.className = "section-heading";
-    castHead.textContent = "Cast, voice actors & minifigures";
+    castHead.textContent = "Episode Cast, Voices & Minifigs";
     right.appendChild(castHead);
 
     for (const member of detail.cast) {
       const ch = member.character;
       const card = document.createElement("div");
-      card.className = "minifig-row";
+      card.className = "cast-mini-card";
 
-      const top = document.createElement("div");
-      top.className = "episode-top-line";
-      const nameWrap = document.createElement("div");
-      nameWrap.className = "inline-actions";
-      const dot = document.createElement("span");
-      dot.className = "element-dot";
-      dot.style.background = ch.accent_color;
+      const avatar = document.createElement("img");
+      avatar.className = "cast-mini-avatar";
+      avatar.src = getCharacterPortrait(ch.id, ch.faction, ch.element);
+      avatar.alt = ch.name;
+
+      const info = document.createElement("div");
+      info.style.flex = "1";
+      info.style.minWidth = "0";
+
+      const nameRow = document.createElement("div");
+      nameRow.className = "inline-actions";
       const nameBtn = document.createElement("button");
       nameBtn.type = "button";
-      nameBtn.className = "btn-subtle";
+      nameBtn.className = "game-btn btn-gold";
       nameBtn.style.minHeight = "30px";
-      nameBtn.style.padding = "4px 10px";
+      nameBtn.style.padding = "2px 10px";
+      nameBtn.style.fontSize = "12.5px";
       nameBtn.textContent = ch.name;
       nameBtn.addEventListener("click", () => {
         this.close();
         this.callbacks.onSelectCharacter(ch.id);
       });
-      nameWrap.append(dot, nameBtn);
-
       const role = document.createElement("span");
-      role.className = "code-tag";
+      role.className = "brick-pill pill-blue";
       role.textContent = member.role;
-      top.append(nameWrap, role);
+      nameRow.append(nameBtn, role);
 
       const va = document.createElement("div");
-      va.className = "section-meta";
-      va.textContent = `${ch.voice_actor} · ${ch.element}`;
-      card.append(top, va);
+      va.className = "blister-va";
+      va.textContent = `Voice: ${ch.voice_actor}`;
+
+      info.append(nameRow, va);
 
       if (member.minifigures.length > 0) {
         const fig = member.minifigures[0];
         const figLine = document.createElement("div");
-        figLine.className = "status-label";
+        figLine.className = "blister-va";
         figLine.textContent = `Minifig: ${fig.variant_name} (${fig.catalog_code} · ${fig.set_reference})`;
-        card.appendChild(figLine);
+        info.appendChild(figLine);
       }
 
+      card.append(avatar, info);
       right.appendChild(card);
     }
 
