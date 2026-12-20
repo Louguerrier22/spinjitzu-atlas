@@ -276,6 +276,7 @@ body.reduced-motion * {
 
 .page-head-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -481,6 +482,7 @@ body.reduced-motion * {
 /* Section Headers */
 .section-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -561,6 +563,7 @@ body.reduced-motion * {
 
 .era-world-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -817,6 +820,7 @@ body.reduced-motion * {
 
 .pagination-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -910,6 +914,7 @@ body.reduced-motion * {
 
 .quest-dialog-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -974,6 +979,7 @@ body.reduced-motion * {
 
 .up-next-banner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -1019,6 +1025,7 @@ body.reduced-motion * {
 
 .setting-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
@@ -1119,6 +1126,7 @@ body.reduced-motion * {
 
 .island-board-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -1235,6 +1243,7 @@ body.reduced-motion * {
   background: #1e293b;
   overflow: hidden;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
@@ -1317,6 +1326,10 @@ body.reduced-motion * {
   .quest-map-layout {
     grid-template-columns: 1fr 310px;
     align-items: start;
+  }
+  .inspector-card {
+    position: sticky;
+    top: 88px;
   }
   .theater-columns {
     grid-template-columns: 1.25fr 1fr;
@@ -1460,4 +1473,165 @@ body.reduced-motion * {
   font-size: 13px;
   font-weight: 700;
   color: #78350f;
+}
+
+/* Interactive Official Timeline Tree (Main Story Trunk + Optional Side-Quest Branches) */
+.timeline-tree-board {
+  background: var(--card-paper);
+  border: 4px solid var(--border-ink);
+  border-radius: var(--radius-card);
+  padding: 18px;
+  box-shadow: 0 6px 0 var(--border-brick);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.timeline-tree-era-pill {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 3px solid var(--border-ink);
+  background: #1e293b;
+  color: #ffffff;
+  padding: 10px 14px;
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 900;
+}
+
+.timeline-tree-era-pill img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.35;
+}
+
+.timeline-tree-era-pill > span {
+  position: relative;
+  z-index: 1;
+}
+
+.timeline-tree-stop-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.timeline-trunk-node {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 3px solid var(--brick-gold-dark);
+  background: var(--baseplate-cream);
+  color: var(--ink-dojo);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(58, 38, 24, 0.2);
+  transition: transform 0.12s ease;
+}
+
+.timeline-trunk-node:hover {
+  transform: translateY(-2px);
+}
+
+.timeline-trunk-node.is-done {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+
+.timeline-trunk-node.is-next {
+  border-color: #ea580c;
+  background: #fffbeb;
+}
+
+.timeline-trunk-node.is-selected {
+  border-color: var(--brick-red);
+  background: #fef9c3;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22), 0 4px 0 var(--brick-red);
+}
+
+.trunk-step-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--brick-gold);
+  border: 2px solid var(--border-ink);
+  color: var(--ink-dojo);
+  font-weight: 900;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.trunk-step-circle.is-done {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.trunk-node-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.timeline-side-branches {
+  margin-left: 24px;
+  padding-left: 14px;
+  border-left: 3px dashed #16a34a;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.timeline-side-node {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2px dashed #16a34a;
+  background: #f0fdf4;
+  color: var(--ink-dojo);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.timeline-side-node:hover {
+  transform: translateY(-1px);
+}
+
+.timeline-side-node.is-done {
+  border-style: solid;
+  border-color: #16a34a;
+  background: #dcfce7;
+}
+
+.timeline-side-node.is-selected {
+  border-style: solid;
+  border-color: var(--brick-red);
+  background: #fef9c3;
+}
+
+.timeline-trunk-connector {
+  margin-left: 24px;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--brick-gold-dark);
+  line-height: 1;
 }

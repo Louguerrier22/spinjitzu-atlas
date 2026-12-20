@@ -1,5 +1,6 @@
 import { getEraBanner, getSeasonBackdrop } from "./assets";
 import { renderQuestMapView, type QuestMapData } from "./mindmap";
+import { renderTimelineTreeView } from "./timelineTree";
 import type { Collection, EraSummary, RealmEntry, UniverseCodex } from "./types";
 
 export function renderRealmsAndMapView(
@@ -11,7 +12,7 @@ export function renderRealmsAndMapView(
 ): void {
   container.replaceChildren();
 
-  let subMode: "realms" | "islands" = "realms";
+  let subMode: "timeline_tree" | "realms" | "islands" = "timeline_tree";
   let selectedRealm: RealmEntry | null = codex.realms[0] ?? null;
 
   const switcher = document.createElement("div");
@@ -23,10 +24,20 @@ export function renderRealmsAndMapView(
 
   function renderSwitcher(): void {
     switcher.replaceChildren();
+    const b0 = document.createElement("button");
+    b0.type = "button";
+    b0.className = `game-btn ${subMode === "timeline_tree" ? "btn-gold" : "btn-white"}`;
+    b0.textContent = "🌳 Official Timeline Tree";
+    b0.addEventListener("click", () => {
+      subMode = "timeline_tree";
+      renderSwitcher();
+      renderBody();
+    });
+
     const b1 = document.createElement("button");
     b1.type = "button";
     b1.className = `game-btn ${subMode === "realms" ? "btn-green" : "btn-white"}`;
-    b1.textContent = `The 16 Realms Atlas (${codex.realms.length})`;
+    b1.textContent = `🗺️ The 16 Realms (${codex.realms.length})`;
     b1.addEventListener("click", () => {
       subMode = "realms";
       renderSwitcher();
@@ -36,18 +47,22 @@ export function renderRealmsAndMapView(
     const b2 = document.createElement("button");
     b2.type = "button";
     b2.className = `game-btn ${subMode === "islands" ? "btn-blue" : "btn-white"}`;
-    b2.textContent = "Season Quest Paths & Hero Web";
+    b2.textContent = "🕸️ Hero Connections";
     b2.addEventListener("click", () => {
       subMode = "islands";
       renderSwitcher();
       renderBody();
     });
 
-    switcher.append(b1, b2);
+    switcher.append(b0, b1, b2);
   }
 
   function renderBody(): void {
     bodyHost.replaceChildren();
+    if (subMode === "timeline_tree") {
+      renderTimelineTreeView(bodyHost, questData.eras, questData.collections, onSelectCollection);
+      return;
+    }
     if (subMode === "islands") {
       renderQuestMapView(bodyHost, questData, onSelectCollection, onSelectCharacter);
       return;
@@ -517,7 +532,7 @@ export function renderCodexView(
       ["powers", `⚡ Powers (${codex.powers.length})`, "btn-blue"],
       ["places", `🗺️ Places (${codex.realms.length})`, "btn-purple"],
       ["gear", `🗡️ Gear & Teams`, "btn-red"],
-      ["timeline", `📅 Timeline`, "btn-white"],
+      ["timeline", `🌳 Timeline Tree`, "btn-gold"],
     ];
     for (const [id, label, cls] of defs) {
       const b = document.createElement("button");
@@ -526,13 +541,13 @@ export function renderCodexView(
       b.textContent = label;
       b.addEventListener("click", () => {
         tab = id;
-        searchInput.hidden = id === "tree" || id === "ideas";
+        searchInput.hidden = id === "tree" || id === "ideas" || id === "timeline";
         renderTabs();
         renderContent();
       });
       tabRow.appendChild(b);
     }
-    searchInput.hidden = tab === "tree" || tab === "ideas";
+    searchInput.hidden = tab === "tree" || tab === "ideas" || tab === "timeline";
   }
 
   function renderContent(): void {
@@ -879,80 +894,8 @@ export function renderCodexView(
       return;
     }
 
-    // 6. MASTER TIMELINE grouped cleanly by Era
-    let step = 1;
-    for (const era of eras) {
-      const eraCols = collections.filter(
-        (c) =>
-          c.era_id === era.id &&
-          (!search ||
-            c.title.toLowerCase().includes(search) ||
-            c.code.toLowerCase().includes(search) ||
-            c.synopsis.toLowerCase().includes(search)),
-      );
-      if (eraCols.length === 0) continue;
-
-      const sec = document.createElement("section");
-      sec.className = "timeline-era-section";
-
-      const banner = document.createElement("div");
-      banner.className = "timeline-era-banner";
-      const bg = document.createElement("img");
-      bg.src = getEraBanner(era.id);
-      bg.alt = "";
-      const bContent = document.createElement("div");
-      bContent.className = "timeline-era-banner-content";
-      const h = document.createElement("h2");
-      h.className = "section-heading";
-      h.style.color = "#FFFFFF";
-      h.textContent = `${era.name} (${era.years})`;
-      bContent.appendChild(h);
-      const badge = document.createElement("span");
-      badge.className = "brick-pill pill-gold";
-      badge.style.position = "relative";
-      badge.style.zIndex = "1";
-      badge.textContent = `${era.watched_episodes} / ${era.total_episodes} Watched`;
-      banner.append(bg, bContent, badge);
-
-      const track = document.createElement("div");
-      track.className = "timeline-track";
-      for (const col of eraCols) {
-        const row = document.createElement("div");
-        row.className = "timeline-row";
-        const thumb = document.createElement("img");
-        thumb.className = "timeline-row-thumb";
-        thumb.src = getSeasonBackdrop(col.id, col.era_id);
-        thumb.alt = col.title;
-        thumb.loading = "lazy";
-
-        const info = document.createElement("div");
-        info.style.display = "flex";
-        info.style.flexDirection = "column";
-        info.style.gap = "4px";
-
-        const title = document.createElement("h3");
-        title.className = "quest-card-title";
-        title.textContent = `${step}. ${col.title} (${col.release_year})`;
-
-        const syn = document.createElement("div");
-        syn.className = "section-meta";
-        syn.textContent = col.synopsis;
-        info.append(title, syn);
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "game-btn btn-gold";
-        btn.textContent = `${col.watched_episodes}/${col.total_episodes} Watch`;
-        btn.addEventListener("click", () => onSelectCollection(col.id));
-
-        row.append(thumb, info, btn);
-        track.appendChild(row);
-        step += 1;
-      }
-
-      sec.append(banner, track);
-      contentHost.appendChild(sec);
-    }
+    // 6. INTERACTIVE OFFICIAL TIMELINE TREE (Main Story Trunk + Optional Side-Quest Branches)
+    renderTimelineTreeView(contentHost, eras, collections, onSelectCollection);
   }
 
   renderTabs();
