@@ -80,6 +80,8 @@ declare global {
 interface YoutubePlayerInstance {
   getCurrentTime(): number;
   getPlayerState(): number;
+  seekTo?(seconds: number, allowSeekAhead?: boolean): void;
+  pauseVideo?(): void;
   destroy(): void;
 }
 
@@ -123,6 +125,8 @@ export class EpisodePlayer {
   private activeVideoEl: HTMLVideoElement | null = null;
   private activeYtPlayer: YoutubePlayerInstance | null = null;
   private activeSegmentBounds: { start: number; end: number; duration: number } | null = null;
+  private nativeChapterBarEl: HTMLElement | null = null;
+  private renderNonce = 0;
 
   constructor(callbacks: PlayerCallbacks) {
     this.callbacks = callbacks;
@@ -188,14 +192,16 @@ export class EpisodePlayer {
   }
 
   close(): void {
-    this.flushVideoProgress();
     if (this.dialog.open) {
       this.dialog.close();
+    } else {
+      this.flushVideoProgress();
+      this.cleanup();
     }
-    this.cleanup();
   }
 
   private cleanup(): void {
+    this.renderNonce += 1;
     if (this.saveTimer !== null) {
       window.clearInterval(this.saveTimer);
       this.saveTimer = null;
@@ -208,6 +214,10 @@ export class EpisodePlayer {
         // Ignore teardown errors
       }
       this.activeYtPlayer = null;
+    }
+    if (this.nativeChapterBarEl) {
+      this.nativeChapterBarEl.remove();
+      this.nativeChapterBarEl = null;
     }
     this.activeSegmentBounds = null;
     this.activeVideoEl = null;
@@ -255,38 +265,85 @@ export class EpisodePlayer {
       mount.style.height = "100%";
       this.stageEl.appendChild(mount);
 
+      // Native-feeling episode scrubber bar rendered BELOW the video stage (never covering YouTube controls!)
+      const nativeBar = document.createElement("div");
+      nativeBar.className = "native-chapter-bar";
+      const timeLabel = document.createElement("span");
+      timeLabel.className = "native-chapter-time";
+      timeLabel.textContent = `${formatDuration(resumeOffset)} / ${formatDuration(bounds.duration)}`;
+      const slider = document.createElement("input");
+      slider.type = "range";
+      slider.className = "native-chapter-slider";
+      slider.min = "0";
+      slider.max = String(Math.max(1, bounds.duration));
+      slider.value = String(resumeOffset);
+      slider.setAttribute("aria-label", `Episode timeline for ${ep.title}`);
+      slider.addEventListener("input", () => {
+        const rel = Number(slider.value) || 0;
+        timeLabel.textContent = `${formatDuration(rel)} / ${formatDuration(bounds.duration)}`;
+        if (this.activeYtPlayer?.seekTo) {
+          this.activeYtPlayer.seekTo(bounds.start + rel, true);
+        }
+      });
+      nativeBar.append(timeLabel, slider);
+      this.stageEl.insertAdjacentElement("afterend", nativeBar);
+      this.nativeChapterBarEl = nativeBar;
+
       const videoId = ep.primary_youtube_id;
       const episodeId = ep.id;
+      const nonce = this.renderNonce;
+      let chapterCompleted = false;
+
+      const markChapterDoneOnce = () => {
+        if (chapterCompleted || nonce !== this.renderNonce) return;
+        chapterCompleted = true;
+        if (this.saveTimer !== null) {
+          window.clearInterval(this.saveTimer);
+          this.saveTimer = null;
+        }
+        try {
+          this.activeYtPlayer?.pauseVideo?.();
+        } catch {
+          // Ignore pause errors
+        }
+        api
+          .saveWatchProgress(episodeId, bounds.duration, bounds.duration)
+          .then(() => {
+            if (nonce !== this.renderNonce) return;
+            this.callbacks.onProgressChanged();
+            this.startUpNextCountdown();
+          })
+          .catch(() => {});
+      };
 
       ensureYouTubeIframeApi()
         .then(() => {
-          if (this.currentDetail?.episode.id !== episodeId || !window.YT?.Player) return;
+          if (nonce !== this.renderNonce || !this.dialog.open || !window.YT?.Player) return;
           const playerVars: Record<string, string | number> = {
             rel: 0,
             modestbranding: 1,
+            iv_load_policy: 3,
+            playsinline: 1,
+            autoplay: 1,
             start: startAt,
           };
           if (ep.primary_end_sec && ep.primary_end_sec > bounds.start) {
             playerVars.end = ep.primary_end_sec;
           }
+          let tickCount = 0;
           const ytPlayer = new window.YT.Player(mount, {
             host: "https://www.youtube-nocookie.com",
             videoId,
             playerVars,
             events: {
               onStateChange: (ev) => {
+                if (nonce !== this.renderNonce) return;
                 const states = window.YT?.PlayerState;
                 if (!states) return;
                 if (ev.data === states.PAUSED) {
                   this.flushVideoProgress();
                 } else if (ev.data === states.ENDED) {
-                  api
-                    .saveWatchProgress(episodeId, bounds.duration, bounds.duration)
-                    .then(() => {
-                      this.callbacks.onProgressChanged();
-                      this.startUpNextCountdown();
-                    })
-                    .catch(() => {});
+                  markChapterDoneOnce();
                 }
               },
             },
@@ -294,28 +351,47 @@ export class EpisodePlayer {
           this.activeYtPlayer = ytPlayer;
 
           this.saveTimer = window.setInterval(() => {
+            if (nonce !== this.renderNonce || chapterCompleted) return;
             const states = window.YT?.PlayerState;
             if (!states || !this.activeYtPlayer) return;
             if (this.activeYtPlayer.getPlayerState() !== states.PLAYING) return;
             const current = this.activeYtPlayer.getCurrentTime();
             if (!Number.isFinite(current)) return;
-            const relPos = Math.max(0, Math.min(bounds.duration, Math.floor(current - bounds.start)));
-            api
-              .saveWatchProgress(episodeId, relPos, bounds.duration)
-              .then((res) => {
-                if (res.auto_marked_watched) {
-                  this.callbacks.onProgressChanged();
-                }
-              })
-              .catch(() => {});
-            if (ep.primary_end_sec && current >= ep.primary_end_sec - 1) {
-              this.startUpNextCountdown();
+
+            // Keep split episodes strictly inside their own chapter bounds
+            if (ep.is_compilation && current < bounds.start - 2 && this.activeYtPlayer.seekTo) {
+              this.activeYtPlayer.seekTo(bounds.start, true);
+              return;
             }
-          }, 5000);
+            if (ep.is_compilation && ep.primary_end_sec && current > ep.primary_end_sec + 3 && this.activeYtPlayer.seekTo) {
+              this.activeYtPlayer.seekTo(Math.max(bounds.start, ep.primary_end_sec - 5), true);
+              return;
+            }
+
+            const relPos = Math.max(0, Math.min(bounds.duration, Math.floor(current - bounds.start)));
+            timeLabel.textContent = `${formatDuration(relPos)} / ${formatDuration(bounds.duration)}`;
+            slider.value = String(relPos);
+
+            tickCount += 1;
+            if (tickCount % 5 === 0) {
+              api
+                .saveWatchProgress(episodeId, relPos, bounds.duration)
+                .then((res) => {
+                  if (res.auto_marked_watched) {
+                    this.callbacks.onProgressChanged();
+                  }
+                })
+                .catch(() => {});
+            }
+            if (ep.primary_end_sec && current >= ep.primary_end_sec - 1) {
+              markChapterDoneOnce();
+            }
+          }, 1000);
         })
         .catch(() => {
+          if (nonce !== this.renderNonce || !this.dialog.open) return;
           const embedUrl = buildOfficialYoutubeEmbedUrl(videoId, startAt, ep.primary_end_sec);
-          if (!embedUrl || this.currentDetail?.episode.id !== episodeId) return;
+          if (!embedUrl) return;
           const iframe = document.createElement("iframe");
           iframe.src = embedUrl;
           iframe.title = `${ep.code} ${ep.title}`;
@@ -361,15 +437,16 @@ export class EpisodePlayer {
     box.className = "unavailable-stage-card";
 
     const badge = document.createElement("span");
-    badge.className = "brick-pill pill-red";
+    badge.className = "brick-pill pill-blue";
     badge.textContent =
       ep.availability_status === "broken"
-        ? "Official YouTube Link Broken"
-        : "Not on Official YouTube Yet";
+        ? "Video Link Needs Refresh"
+        : "Watch on Official Streaming";
 
     const msg = document.createElement("p");
     msg.className = "section-meta";
-    msg.textContent = ep.availability_note;
+    msg.textContent =
+      "LEGO hasn't posted this full episode free on YouTube yet — you can watch it on Netflix, Tubi, or LEGO.com, or link your own video file below!";
 
     const linksRow = document.createElement("div");
     linksRow.className = "inline-actions";

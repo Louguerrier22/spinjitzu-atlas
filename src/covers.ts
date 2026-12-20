@@ -43,11 +43,13 @@ function hashString(input: string): number {
   return h >>> 0;
 }
 
+const YT_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
+
 /**
- * Renders a visually unique 16:9 episode cover for every single episode:
- * uses real YouTube thumbnail when an official YouTube source exists,
- * otherwise composes a unique illustrated cover using the season's backdrop art,
- * unique crop/color wash, elemental crest emblem, episode number banner, and title plate.
+ * Renders a clean, kid-friendly 16:9 episode cover with zero duplicated text:
+ * - Standalone official YouTube episodes show their real YouTube thumbnail.
+ * - Split compilation & unindexed episodes get a unique illustrated cover using the
+ *   season backdrop, unique crop/wash, and elemental crest so every episode looks distinct.
  */
 export function buildEpisodeCover(ep: EpisodeCard, durationLabel: string): HTMLElement {
   const wrap = document.createElement("div");
@@ -57,7 +59,7 @@ export function buildEpisodeCover(ep: EpisodeCard, durationLabel: string): HTMLE
   img.loading = "lazy";
   img.alt = "";
 
-  if (ep.primary_youtube_id) {
+  if (ep.primary_youtube_id && !ep.is_compilation && YT_ID_PATTERN.test(ep.primary_youtube_id)) {
     img.src = `https://i.ytimg.com/vi/${ep.primary_youtube_id}/hqdefault.jpg`;
     img.className = "episode-cover-img";
     wrap.appendChild(img);
@@ -85,27 +87,25 @@ export function buildEpisodeCover(ep: EpisodeCard, durationLabel: string): HTMLE
     path.setAttribute("stroke-linejoin", "round");
     motif.appendChild(path);
 
-    const epRibbon = document.createElement("div");
-    epRibbon.className = "episode-cover-plate";
-    const numSpan = document.createElement("span");
-    numSpan.className = "episode-cover-num";
-    numSpan.textContent = `EP ${String(ep.episode_number).padStart(2, "0")}`;
-    const titleSpan = document.createElement("span");
-    titleSpan.className = "episode-cover-title";
-    titleSpan.textContent = ep.title;
-    epRibbon.append(numSpan, titleSpan);
-
-    wrap.append(img, wash, motif, epRibbon);
+    wrap.append(img, wash, motif);
   }
 
-  const codeBadge = document.createElement("span");
-  codeBadge.className = "thumb-code-badge";
-  codeBadge.textContent = ep.code;
+  const epBadge = document.createElement("span");
+  epBadge.className = "thumb-code-badge";
+  epBadge.textContent = `EP ${ep.episode_number}`;
 
   const durBadge = document.createElement("span");
   durBadge.className = "thumb-dur-badge";
   durBadge.textContent = durationLabel;
 
-  wrap.append(codeBadge, durBadge);
+  wrap.append(epBadge, durBadge);
+
+  if (ep.watched) {
+    const doneBadge = document.createElement("span");
+    doneBadge.className = "thumb-watched-badge";
+    doneBadge.textContent = "★ DONE";
+    wrap.appendChild(doneBadge);
+  }
+
   return wrap;
 }

@@ -356,34 +356,12 @@ function renderQuestCard(ep: EpisodeCard): HTMLElement {
   const thumbBtn = document.createElement("button");
   thumbBtn.type = "button";
   thumbBtn.className = "quest-thumb-btn";
-  thumbBtn.setAttribute("aria-label", `Open ${ep.code} ${ep.title}`);
+  thumbBtn.setAttribute("aria-label", `Watch ${ep.title}`);
   thumbBtn.addEventListener("click", () => openEpisode(ep.id));
   thumbBtn.appendChild(buildEpisodeCover(ep, formatDuration(ep.duration_sec)));
 
   const body = document.createElement("div");
   body.className = "quest-card-body";
-
-  const topLine = document.createElement("div");
-  topLine.className = "section-header";
-  const statusPill = document.createElement("span");
-  if (ep.watched) {
-    statusPill.className = "brick-pill pill-green";
-    statusPill.textContent = "WATCHED ★";
-  } else if (ep.availability_status === "available") {
-    statusPill.className = "brick-pill pill-blue";
-    statusPill.textContent = ep.is_compilation ? "Official YT (Split)" : "Official YT";
-  } else if (ep.availability_status === "local_only") {
-    statusPill.className = "brick-pill pill-blue";
-    statusPill.textContent = "Local Video";
-  } else {
-    statusPill.className = "brick-pill pill-red";
-    statusPill.textContent = "Not on YT";
-  }
-  const rankSpan = document.createElement("span");
-  rankSpan.className = "section-meta";
-  rankSpan.textContent =
-    state.query.order_mode === "chronological" ? `Story #${ep.chronological_order}` : `Release #${ep.release_order}`;
-  topLine.append(statusPill, rankSpan);
 
   const title = document.createElement("h3");
   title.className = "quest-card-title";
@@ -391,27 +369,30 @@ function renderQuestCard(ep: EpisodeCard): HTMLElement {
 
   const sub = document.createElement("div");
   sub.className = "section-meta";
-  sub.textContent = ep.collection_title;
+  const shortSeason = ep.collection_title.replace(/^Season \d+:\s*/i, "");
+  sub.textContent = shortSeason;
 
   const actions = document.createElement("div");
   actions.className = "quest-card-actions";
 
+  const isPlayable = ep.availability_status === "available" || ep.availability_status === "local_only";
   const playBtn = document.createElement("button");
   playBtn.type = "button";
-  playBtn.className = "game-btn btn-gold";
+  playBtn.className = isPlayable ? "game-btn btn-gold" : "game-btn btn-blue";
   playBtn.style.flex = "1";
   playBtn.textContent =
     ep.position_sec > 0 && !ep.watched
-      ? `Resume ${formatDuration(ep.position_sec)}`
-      : ep.availability_status === "available" || ep.availability_status === "local_only"
-        ? "Play Quest!"
-        : "Open Quest";
+      ? `▶ Resume ${formatDuration(ep.position_sec)}`
+      : isPlayable
+        ? "▶ Play"
+        : "Watch Options";
   playBtn.addEventListener("click", () => openEpisode(ep.id));
 
   const watchBtn = document.createElement("button");
   watchBtn.type = "button";
   watchBtn.className = ep.watched ? "game-btn btn-white" : "game-btn btn-green";
-  watchBtn.textContent = ep.watched ? "Undo" : "Done ★";
+  watchBtn.setAttribute("aria-label", ep.watched ? `Mark ${ep.title} unwatched` : `Mark ${ep.title} watched`);
+  watchBtn.textContent = ep.watched ? "Undo" : "✓";
   watchBtn.addEventListener("click", async () => {
     try {
       await api.setWatched(ep.id, !ep.watched);
@@ -422,7 +403,7 @@ function renderQuestCard(ep: EpisodeCard): HTMLElement {
   });
 
   actions.append(playBtn, watchBtn);
-  body.append(topLine, title, sub, actions);
+  body.append(title, sub, actions);
   card.append(thumbBtn, body);
   return card;
 }
@@ -877,6 +858,7 @@ async function loadCodexView(): Promise<void> {
         state.query.page = 1;
         switchView("browse");
       },
+      (characterId) => openCharacter(characterId),
     );
   } catch (err) {
     showNotice(`Failed to load Codex: ${String(err)}`, true);

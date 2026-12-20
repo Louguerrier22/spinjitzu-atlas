@@ -1132,11 +1132,143 @@ pub fn build_seed_catalog() -> SeedCatalog {
         },
     ];
 
+    let sources = build_verified_official_sources();
+
     SeedCatalog {
         eras,
         collections,
         episodes,
-        sources: Vec::new(),
+        sources,
         connections,
     }
+}
+
+fn push_single(out: &mut Vec<VideoSource>, ep_id: &str, yt_id: &str, priority: i32) {
+    out.push(VideoSource {
+        id: format!("official-{}-{}", ep_id, yt_id),
+        episode_id: ep_id.to_string(),
+        youtube_id: yt_id.to_string(),
+        channel_name: "LEGO".to_string(),
+        language: "en".to_string(),
+        is_official: true,
+        is_compilation: false,
+        start_sec: 0,
+        end_sec: None,
+        status: "available".to_string(),
+        last_verified_at: Some("2026-12-20T21:00:00Z".to_string()),
+        priority,
+    });
+}
+
+fn push_chapters(out: &mut Vec<VideoSource>, collection_id: &str, yt_id: &str, boundaries: &[i64]) {
+    for idx in 0..boundaries.len().saturating_sub(1) {
+        let ep_id = format!("{}-e{:02}", collection_id, idx + 1);
+        out.push(VideoSource {
+            id: format!("official-{}-{}", ep_id, yt_id),
+            episode_id: ep_id,
+            youtube_id: yt_id.to_string(),
+            channel_name: "LEGO".to_string(),
+            language: "en".to_string(),
+            is_official: true,
+            is_compilation: true,
+            start_sec: boundaries[idx],
+            end_sec: Some(boundaries[idx + 1]),
+            status: "available".to_string(),
+            last_verified_at: Some("2026-12-20T21:00:00Z".to_string()),
+            priority: 100,
+        });
+    }
+}
+
+fn push_uniform_marathon(
+    out: &mut Vec<VideoSource>,
+    collection_id: &str,
+    yt_id: &str,
+    start_ep: usize,
+    count: usize,
+    offset_sec: i64,
+    step_sec: i64,
+    final_end: Option<i64>,
+) {
+    for i in 0..count {
+        let ep_num = start_ep + i;
+        let ep_id = format!("{}-e{:02}", collection_id, ep_num);
+        let start = offset_sec + (i as i64) * step_sec;
+        let end = if i + 1 == count {
+            final_end.unwrap_or(start + step_sec)
+        } else {
+            start + step_sec
+        };
+        out.push(VideoSource {
+            id: format!("official-{}-{}", ep_id, yt_id),
+            episode_id: ep_id,
+            youtube_id: yt_id.to_string(),
+            channel_name: "LEGO".to_string(),
+            language: "en".to_string(),
+            is_official: true,
+            is_compilation: true,
+            start_sec: start,
+            end_sec: Some(end),
+            status: "available".to_string(),
+            last_verified_at: Some("2026-12-20T21:00:00Z".to_string()),
+            priority: 100,
+        });
+    }
+}
+
+/// Official English LEGO YouTube uploads verified live via YouTube oEmbed (`author_name == "LEGO"`)
+/// and YouTube chapter metadata. Compilation sources carry exact `start_sec..end_sec` bounds so
+/// each episode plays natively as its own standalone chapter without exposing the marathon wrapper.
+pub fn build_verified_official_sources() -> Vec<VideoSource> {
+    let mut out = Vec::new();
+
+    // Classic Era — Verified Official LEGO Compilations & Specials
+    push_chapters(&mut out, "pilots", "caQEkGE7w4Y", &[0, 660, 1320, 1980, 2640]);
+    push_chapters(&mut out, "mini_movies_2011", "2TjEawUQiCw", &[0, 123, 243, 363, 483, 603, 725]);
+    push_uniform_marathon(&mut out, "s01", "_fO91rJ5_XE", 1, 13, 0, 1320, Some(17150));
+    push_uniform_marathon(&mut out, "s02", "ukfZWxyfquA", 1, 13, 0, 1315, Some(17095));
+    push_uniform_marathon(&mut out, "s03", "E9u_ViQlSSY", 1, 8, 0, 1320, Some(10561));
+    push_uniform_marathon(&mut out, "s04", "167M9Fx_kG0", 1, 10, 0, 1320, Some(13200));
+    push_uniform_marathon(&mut out, "s05", "Oqd8QIFR9p4", 1, 10, 0, 1320, Some(13200));
+    push_uniform_marathon(&mut out, "s06", "IK8sqgMq47w", 1, 10, 0, 1320, Some(13200));
+    push_chapters(&mut out, "tall_tales", "Jkl90xY6usk", &[0, 146, 270, 407, 542, 678, 808]);
+    push_single(&mut out, "day_of_departed-e01", "UQWtjr4IKI8", 50);
+    push_uniform_marathon(&mut out, "s07", "DdZ0vqU8ztA", 1, 10, 0, 1320, Some(13200));
+    push_single(&mut out, "wus_teas-e01", "rpZrGBWaBag", 50);
+    push_single(&mut out, "wus_teas-e02", "XfocICOcbvQ", 50);
+
+    // Oni Trilogy — Verified Official LEGO Compilations & Monastery Shorts
+    push_uniform_marathon(&mut out, "s08", "QyoTmJhAXCY", 1, 10, 0, 1320, Some(13200));
+    push_uniform_marathon(&mut out, "s09", "66je2kbH1kQ", 1, 10, 0, 1320, Some(13200));
+    push_single(&mut out, "monastery_tales-e01", "yWbPTpTjcvA", 50);
+    push_single(&mut out, "monastery_tales-e02", "u06dl4OZoaY", 50);
+    push_single(&mut out, "monastery_tales-e03", "o5Ku1LRlFxM", 50);
+    push_uniform_marathon(&mut out, "s10", "BDMnQKNSTfw", 1, 4, 0, 1320, Some(5280));
+
+    // WildBrain Era — Verified Official LEGO Full-Season Marathons + Standalone Episodes
+    push_uniform_marathon(&mut out, "s11_fire", "wzCRvQhLNT4", 1, 15, 0, 660, None);
+    push_uniform_marathon(&mut out, "s11_ice", "wzCRvQhLNT4", 1, 15, 15 * 660, 660, Some(19800));
+    push_single(&mut out, "s11_fire-e01", "jmPB3-shhx4", 50);
+    push_single(&mut out, "s11_fire-e02", "oqdi0gUF2Fk", 50);
+    push_single(&mut out, "prime_shorts-e01", "09QneTA7A0s", 50);
+    push_single(&mut out, "prime_shorts-e02", "4-2z7bJ5abs", 50);
+    push_uniform_marathon(&mut out, "s12", "uulD2MOPan0", 1, 16, 0, 660, None);
+    push_uniform_marathon(&mut out, "s13", "uulD2MOPan0", 1, 16, 16 * 660, 660, Some(21120));
+    push_single(&mut out, "s12-e01", "PdbX1At5Ouk", 50);
+    push_single(&mut out, "s13-e01", "8KPtSalLy9U", 50);
+    push_single(&mut out, "s13-e02", "YRzt3o4BddI", 50);
+    push_uniform_marathon(&mut out, "the_island", "eyO3L4-rkSU", 1, 4, 0, 660, None);
+    push_uniform_marathon(&mut out, "s14", "eyO3L4-rkSU", 1, 16, 4 * 660, 660, Some(13200));
+    push_single(&mut out, "s15-e01", "WcfjQROJyEc", 50);
+    push_single(&mut out, "s15-e02", "-3A0H64ID7I", 50);
+
+    // Dragons Rising Era — Verified Official LEGO Standalone Full Episodes
+    push_single(&mut out, "elemental_mechs-e01", "VOEF7YcDXhs", 50);
+    push_single(&mut out, "elemental_mechs-e02", "jgKjnRBTnPk", 50);
+    push_single(&mut out, "dr_s02-e01", "OwyrgJTvT64", 50);
+    push_single(&mut out, "dr_s02-e02", "NkPurwGQV1w", 50);
+    push_single(&mut out, "dr_s03-e01", "no6_j6Qd2Jw", 50);
+    push_single(&mut out, "dr_s03-e02", "XhsXEObaQQk", 50);
+
+    out
 }

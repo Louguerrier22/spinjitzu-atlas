@@ -1323,3 +1323,141 @@ body.reduced-motion * {
     align-items: start;
   }
 }
+
+/* Native Episode Chapter Bar (rendered cleanly BELOW the video stage, never blocking controls) */
+.native-chapter-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: #111827;
+  border-top: 2px solid var(--brick-gold);
+}
+
+.native-chapter-time {
+  font-size: 12px;
+  font-weight: 800;
+  color: #fef08a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.native-chapter-slider {
+  flex: 1;
+  accent-color: #facc15;
+  cursor: pointer;
+}
+
+.thumb-watched-badge {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Kid-Friendly Interactive "How Ninjago Works" Lore Tree */
+.lore-tree-shell {
+  background: var(--card-paper);
+  border: 4px solid var(--border-ink);
+  border-radius: var(--radius-card);
+  padding: 18px;
+  box-shadow: 0 6px 0 var(--border-brick);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lore-tree-tier {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.lore-tree-tier-label {
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.lore-tree-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.lore-tree-node {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--baseplate-cream);
+  border: 3px solid var(--border-brick);
+  border-radius: 14px;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 4px 0 rgba(58, 38, 24, 0.18);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  font-family: inherit;
+  color: var(--ink-dojo);
+}
+
+.lore-tree-node:hover {
+  transform: translateY(-2px);
+}
+
+.lore-tree-node.is-selected {
+  background: #fef9c3;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25), 0 4px 0 var(--brick-red);
+}
+
+.lore-tree-emoji {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.lore-tree-node-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lore-tree-connector {
+  text-align: center;
+  font-size: 16px;
+  color: var(--brick-gold-dark);
+  line-height: 1;
+}
+
+.big-idea-card {
+  background: var(--card-paper);
+  border: 3px solid var(--border-ink);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  box-shadow: 0 5px 0 var(--border-brick);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.big-idea-example {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fef9c3;
+  border: 2px dashed var(--brick-gold-dark);
+  font-size: 13px;
+  font-weight: 700;
+  color: #78350f;
+}

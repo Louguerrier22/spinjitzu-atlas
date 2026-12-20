@@ -3,7 +3,7 @@ use chrono::Utc;
 use rusqlite::{params, Connection, OptionalExtension};
 use thiserror::Error;
 
-use crate::catalog::{build_seed_catalog, SeedCatalog};
+use crate::catalog::{build_seed_catalog, build_verified_official_sources, SeedCatalog};
 use crate::encyclopedia::{build_seed_encyclopedia, SeedEncyclopedia};
 use crate::models::{
     ArcConnectionView, CatalogPage, CatalogQuery, Character, CharacterDetail,
@@ -193,8 +193,50 @@ impl Database {
 
         let mut db = Self { conn };
         db.seed_if_needed()?;
+        db.seed_verified_sources_if_needed()?;
         db.seed_encyclopedia_if_needed()?;
         Ok(db)
+    }
+
+    fn seed_verified_sources_if_needed(&mut self) -> DbResult<()> {
+        let applied: i64 = self.conn.query_row(
+            "SELECT COUNT(*) FROM schema_migrations WHERE version = 2",
+            [],
+            |r| r.get(0),
+        )?;
+        if applied > 0 {
+            return Ok(());
+        }
+        let sources = build_verified_official_sources();
+        let tx = self.conn.transaction()?;
+        for src in &sources {
+            tx.execute(
+                "INSERT OR IGNORE INTO video_sources
+                 (id, episode_id, youtube_id, channel_name, language, is_official, is_compilation,
+                  start_sec, end_sec, status, last_verified_at, priority)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+                params![
+                    src.id,
+                    src.episode_id,
+                    src.youtube_id,
+                    src.channel_name,
+                    src.language,
+                    src.is_official as i32,
+                    src.is_compilation as i32,
+                    src.start_sec,
+                    src.end_sec,
+                    src.status,
+                    src.last_verified_at,
+                    src.priority
+                ],
+            )?;
+        }
+        tx.execute(
+            "INSERT OR IGNORE INTO schema_migrations (version, applied_at) VALUES (2, ?1)",
+            params![Utc::now().to_rfc3339()],
+        )?;
+        tx.commit()?;
+        Ok(())
     }
 
     fn seed_encyclopedia_if_needed(&mut self) -> DbResult<()> {

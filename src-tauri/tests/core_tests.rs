@@ -7,7 +7,7 @@ use spinjitzu_atlas_lib::verifier::{
 };
 
 #[test]
-fn seeds_complete_universe_without_invented_sources() {
+fn seeds_complete_universe_with_verified_official_sources() {
     let db = Database::open_in_memory().expect("open in-memory db");
     let dash = db.get_dashboard().expect("dashboard");
 
@@ -15,11 +15,22 @@ fn seeds_complete_universe_without_invented_sources() {
     assert!(dash.collections.len() >= 25);
     assert!(dash.total_episodes >= 300);
     assert_eq!(dash.watched_episodes, 0);
-    assert_eq!(dash.available_episodes, 0, "no fake YouTube IDs should be seeded");
+    assert!(
+        dash.available_episodes >= 200,
+        "verified official LEGO YouTube sources should make 200+ episodes playable out of the box"
+    );
     assert_eq!(
         dash.next_unwatched.as_ref().map(|e| e.code.as_str()),
         Some("PE01")
     );
+
+    // Every seeded source must be a valid 11-char YouTube ID from an official channel
+    let sources = spinjitzu_atlas_lib::catalog::build_verified_official_sources();
+    assert!(!sources.is_empty());
+    for s in &sources {
+        assert!(is_valid_youtube_id(&s.youtube_id), "invalid id {}", s.youtube_id);
+        assert!(is_official_channel(&s.channel_name), "unofficial channel {}", s.channel_name);
+    }
 }
 
 #[test]
@@ -69,7 +80,7 @@ fn english_official_source_prioritized_and_compilation_bounds_preserved() {
 
     let fr_src = VideoSource {
         id: "src-fr".to_string(),
-        episode_id: "pilots-e01".to_string(),
+        episode_id: "dr_s01-e01".to_string(),
         youtube_id: "abcdefghijk".to_string(),
         channel_name: "LEGO".to_string(),
         language: "fr".to_string(),
@@ -83,7 +94,7 @@ fn english_official_source_prioritized_and_compilation_bounds_preserved() {
     };
     let en_comp = VideoSource {
         id: "src-en-comp".to_string(),
-        episode_id: "pilots-e01".to_string(),
+        episode_id: "dr_s01-e01".to_string(),
         youtube_id: "1234567890A".to_string(),
         channel_name: "LEGO".to_string(),
         language: "en".to_string(),
@@ -100,7 +111,7 @@ fn english_official_source_prioritized_and_compilation_bounds_preserved() {
     db.upsert_video_source(&en_comp).expect("insert en");
 
     let detail = db
-        .get_episode_detail("pilots-e01", OrderMode::Chronological)
+        .get_episode_detail("dr_s01-e01", OrderMode::Chronological)
         .expect("detail");
     assert_eq!(
         detail.episode.primary_youtube_id.as_deref(),
@@ -117,13 +128,13 @@ fn english_official_source_prioritized_and_compilation_bounds_preserved() {
 #[test]
 fn filtered_paginated_query_and_local_file_support() {
     let db = Database::open_in_memory().expect("open in-memory db");
-    db.set_local_file_path("s02-e01", Some("D:\\Videos\\Ninjago\\S02E01.mp4"))
+    db.set_local_file_path("dr_s01-e01", Some("D:\\Videos\\Ninjago\\DRS01E01.mp4"))
         .expect("set local file");
 
     let page = db
         .query_episodes(&CatalogQuery {
-            search: Some("Darkness".to_string()),
-            era_id: Some("classic".to_string()),
+            search: Some("Merge: Part 1".to_string()),
+            era_id: Some("dragons_rising".to_string()),
             collection_id: None,
             kind: Some("season".to_string()),
             watched_filter: Some("available".to_string()),
@@ -134,7 +145,7 @@ fn filtered_paginated_query_and_local_file_support() {
         .expect("query");
 
     assert_eq!(page.total, 1);
-    assert_eq!(page.items[0].id, "s02-e01");
+    assert_eq!(page.items[0].id, "dr_s01-e01");
     assert_eq!(page.items[0].availability_status, "local_only");
 }
 
