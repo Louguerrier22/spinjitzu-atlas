@@ -838,6 +838,7 @@ async function loadMindMap(): Promise<void> {
         switchView("browse");
       },
       (characterId) => openCharacter(characterId),
+      (episodeId) => openEpisode(episodeId),
     );
   } catch (err) {
     showNotice(`Failed to load Realms Map: ${String(err)}`, true);

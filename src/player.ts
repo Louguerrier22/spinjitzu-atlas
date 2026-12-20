@@ -80,8 +80,14 @@ declare global {
 interface YoutubePlayerInstance {
   getCurrentTime(): number;
   getPlayerState(): number;
-  seekTo?(seconds: number, allowSeekAhead?: boolean): void;
+  playVideo?(): void;
   pauseVideo?(): void;
+  seekTo?(seconds: number, allowSeekAhead?: boolean): void;
+  mute?(): void;
+  unMute?(): void;
+  isMuted?(): boolean;
+  setVolume?(volume: number): void;
+  getVolume?(): number;
   destroy(): void;
 }
 
@@ -100,7 +106,10 @@ function ensureYouTubeIframeApi(): Promise<void> {
     const script = document.createElement("script");
     script.src = "https://www.youtube.com/iframe_api";
     script.async = true;
-    script.onerror = () => reject(new Error("Failed to load YouTube IFrame API"));
+    script.onerror = () => {
+      ytApiPromise = null;
+      reject(new Error("Failed to load YouTube IFrame API"));
+    };
     document.head.appendChild(script);
   });
   return ytApiPromise;
@@ -161,10 +170,42 @@ export class EpisodePlayer {
     window.addEventListener("keydown", (e) => {
       if (!this.dialog.open) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement
+      ) {
+        return;
+      }
       if (e.key === "f" || e.key === "F") {
         e.preventDefault();
         toggleWindowFullscreen().catch(() => {});
+      } else if (e.key === " " || e.key === "k" || e.key === "K") {
+        if (e.key === " " && e.target instanceof HTMLButtonElement) return;
+        if (this.activeYtPlayer) {
+          e.preventDefault();
+          this.toggleYtPlayPause();
+        }
+      } else if (e.key === "ArrowLeft" && this.activeYtPlayer && this.activeSegmentBounds) {
+        e.preventDefault();
+        try {
+          const cur = this.activeYtPlayer.getCurrentTime?.();
+          if (typeof cur === "number" && Number.isFinite(cur)) {
+            this.activeYtPlayer.seekTo?.(Math.max(this.activeSegmentBounds.start, cur - 10), true);
+          }
+        } catch {
+          // Player not ready yet
+        }
+      } else if (e.key === "ArrowRight" && this.activeYtPlayer && this.activeSegmentBounds) {
+        e.preventDefault();
+        try {
+          const cur = this.activeYtPlayer.getCurrentTime?.();
+          if (typeof cur === "number" && Number.isFinite(cur)) {
+            this.activeYtPlayer.seekTo?.(Math.min(this.activeSegmentBounds.end - 2, cur + 10), true);
+          }
+        } catch {
+          // Player not ready yet
+        }
       } else if (e.key === "n" || e.key === "N") {
         if (this.currentDetail?.next_episode_id) {
           e.preventDefault();
@@ -172,6 +213,20 @@ export class EpisodePlayer {
         }
       }
     });
+  }
+
+  private toggleYtPlayPause(): void {
+    const states = window.YT?.PlayerState;
+    if (!this.activeYtPlayer || !states) return;
+    try {
+      if (this.activeYtPlayer.getPlayerState?.() === states.PLAYING) {
+        this.activeYtPlayer.pauseVideo?.();
+      } else {
+        this.activeYtPlayer.playVideo?.();
+      }
+    } catch {
+      // Player not ready yet
+    }
   }
 
   open(detail: EpisodeDetail, preferences: Preferences): void {
@@ -260,17 +315,99 @@ export class EpisodePlayer {
       const resumeOffset = ep.watched ? 0 : Math.min(ep.position_sec, Math.max(0, bounds.duration - 10));
       const startAt = bounds.start + resumeOffset;
 
+      const mountWrap = document.createElement("div");
+      mountWrap.className = "yt-shield-wrap";
       const mount = document.createElement("div");
       mount.style.width = "100%";
       mount.style.height = "100%";
-      this.stageEl.appendChild(mount);
+      mountWrap.appendChild(mount);
 
-      // Native-feeling episode scrubber bar rendered BELOW the video stage (never covering YouTube controls!)
+      // Transparent interaction shield: stops hover from showing YouTube chrome; click toggles Play/Pause!
+      const clickShield = document.createElement("button");
+      clickShield.type = "button";
+      clickShield.className = "yt-click-shield";
+      clickShield.setAttribute("aria-label", "Play or pause episode");
+      clickShield.addEventListener("click", () => this.toggleYtPlayPause());
+
+      // Clean native Pause Curtain (covers YouTube's pause/related overlay completely!)
+      const pauseCurtain = document.createElement("div");
+      pauseCurtain.className = "native-pause-curtain";
+      pauseCurtain.hidden = true;
+      const pauseTitle = document.createElement("div");
+      pauseTitle.className = "native-pause-title";
+      pauseTitle.textContent = ep.title;
+      const pauseSub = document.createElement("div");
+      pauseSub.className = "native-pause-sub";
+      pauseSub.textContent = ep.collection_title;
+      const resumeBtn = document.createElement("button");
+      resumeBtn.type = "button";
+      resumeBtn.className = "game-btn btn-gold";
+      resumeBtn.textContent = "▶ Resume Episode";
+      resumeBtn.addEventListener("click", () => {
+        pauseCurtain.hidden = true;
+        this.activeYtPlayer?.playVideo?.();
+      });
+      pauseCurtain.append(pauseTitle, pauseSub, resumeBtn);
+
+      this.stageEl.append(mountWrap, clickShield, pauseCurtain);
+
+      // Full Native App Control Deck below the video stage (zero YouTube controls needed!)
       const nativeBar = document.createElement("div");
       nativeBar.className = "native-chapter-bar";
+
+      const playPauseBtn = document.createElement("button");
+      playPauseBtn.type = "button";
+      playPauseBtn.className = "native-ctrl-btn";
+      playPauseBtn.setAttribute("aria-label", "Play or pause");
+      playPauseBtn.textContent = "⏸";
+      playPauseBtn.addEventListener("click", () => this.toggleYtPlayPause());
+
+      const back10Btn = document.createElement("button");
+      back10Btn.type = "button";
+      back10Btn.className = "native-ctrl-btn";
+      back10Btn.setAttribute("aria-label", "Rewind 10 seconds");
+      back10Btn.textContent = "⏪ 10s";
+      back10Btn.addEventListener("click", () => {
+        try {
+          if (!this.activeYtPlayer?.seekTo) return;
+          const cur = this.activeYtPlayer.getCurrentTime?.();
+          if (typeof cur === "number" && Number.isFinite(cur)) {
+            const target = Math.max(bounds.start, cur - 10);
+            this.activeYtPlayer.seekTo(target, true);
+            const rel = Math.max(0, Math.floor(target - bounds.start));
+            timeLabel.textContent = `${formatDuration(rel)} / ${formatDuration(bounds.duration)}`;
+            slider.value = String(rel);
+          }
+        } catch {
+          // Player not ready yet
+        }
+      });
+
+      const fwd10Btn = document.createElement("button");
+      fwd10Btn.type = "button";
+      fwd10Btn.className = "native-ctrl-btn";
+      fwd10Btn.setAttribute("aria-label", "Forward 10 seconds");
+      fwd10Btn.textContent = "10s ⏩";
+      fwd10Btn.addEventListener("click", () => {
+        try {
+          if (!this.activeYtPlayer?.seekTo) return;
+          const cur = this.activeYtPlayer.getCurrentTime?.();
+          if (typeof cur === "number" && Number.isFinite(cur)) {
+            const target = Math.min(bounds.end - 2, cur + 10);
+            this.activeYtPlayer.seekTo(target, true);
+            const rel = Math.max(0, Math.floor(target - bounds.start));
+            timeLabel.textContent = `${formatDuration(rel)} / ${formatDuration(bounds.duration)}`;
+            slider.value = String(rel);
+          }
+        } catch {
+          // Player not ready yet
+        }
+      });
+
       const timeLabel = document.createElement("span");
       timeLabel.className = "native-chapter-time";
       timeLabel.textContent = `${formatDuration(resumeOffset)} / ${formatDuration(bounds.duration)}`;
+
       const slider = document.createElement("input");
       slider.type = "range";
       slider.className = "native-chapter-slider";
@@ -285,7 +422,47 @@ export class EpisodePlayer {
           this.activeYtPlayer.seekTo(bounds.start + rel, true);
         }
       });
-      nativeBar.append(timeLabel, slider);
+
+      const muteBtn = document.createElement("button");
+      muteBtn.type = "button";
+      muteBtn.className = "native-ctrl-btn";
+      muteBtn.setAttribute("aria-label", "Mute or unmute");
+      muteBtn.textContent = "🔊";
+      muteBtn.addEventListener("click", () => {
+        if (!this.activeYtPlayer) return;
+        if (this.activeYtPlayer.isMuted?.()) {
+          this.activeYtPlayer.unMute?.();
+          muteBtn.textContent = "🔊";
+        } else {
+          this.activeYtPlayer.mute?.();
+          muteBtn.textContent = "🔇";
+        }
+      });
+
+      const volSlider = document.createElement("input");
+      volSlider.type = "range";
+      volSlider.className = "native-vol-slider";
+      volSlider.min = "0";
+      volSlider.max = "100";
+      volSlider.value = "100";
+      volSlider.setAttribute("aria-label", "Volume");
+      volSlider.addEventListener("input", () => {
+        const vol = Number(volSlider.value);
+        this.activeYtPlayer?.unMute?.();
+        this.activeYtPlayer?.setVolume?.(vol);
+        muteBtn.textContent = vol === 0 ? "🔇" : "🔊";
+      });
+
+      const fsBtn = document.createElement("button");
+      fsBtn.type = "button";
+      fsBtn.className = "native-ctrl-btn";
+      fsBtn.setAttribute("aria-label", "Toggle fullscreen");
+      fsBtn.textContent = "⛶";
+      fsBtn.addEventListener("click", () => {
+        toggleWindowFullscreen().catch(() => {});
+      });
+
+      nativeBar.append(playPauseBtn, back10Btn, fwd10Btn, timeLabel, slider, muteBtn, volSlider, fsBtn);
       this.stageEl.insertAdjacentElement("afterend", nativeBar);
       this.nativeChapterBarEl = nativeBar;
 
@@ -306,6 +483,8 @@ export class EpisodePlayer {
         } catch {
           // Ignore pause errors
         }
+        pauseCurtain.hidden = false;
+        playPauseBtn.textContent = "▶";
         api
           .saveWatchProgress(episodeId, bounds.duration, bounds.duration)
           .then(() => {
@@ -320,6 +499,9 @@ export class EpisodePlayer {
         .then(() => {
           if (nonce !== this.renderNonce || !this.dialog.open || !window.YT?.Player) return;
           const playerVars: Record<string, string | number> = {
+            controls: 0,
+            disablekb: 1,
+            fs: 0,
             rel: 0,
             modestbranding: 1,
             iv_load_policy: 3,
@@ -340,7 +522,12 @@ export class EpisodePlayer {
                 if (nonce !== this.renderNonce) return;
                 const states = window.YT?.PlayerState;
                 if (!states) return;
-                if (ev.data === states.PAUSED) {
+                if (ev.data === states.PLAYING) {
+                  pauseCurtain.hidden = true;
+                  playPauseBtn.textContent = "⏸";
+                } else if (ev.data === states.PAUSED) {
+                  pauseCurtain.hidden = false;
+                  playPauseBtn.textContent = "▶";
                   this.flushVideoProgress();
                 } else if (ev.data === states.ENDED) {
                   markChapterDoneOnce();
@@ -354,8 +541,21 @@ export class EpisodePlayer {
             if (nonce !== this.renderNonce || chapterCompleted) return;
             const states = window.YT?.PlayerState;
             if (!states || !this.activeYtPlayer) return;
-            if (this.activeYtPlayer.getPlayerState() !== states.PLAYING) return;
-            const current = this.activeYtPlayer.getCurrentTime();
+            let stateVal: number;
+            let current: number;
+            try {
+              if (
+                typeof this.activeYtPlayer.getPlayerState !== "function" ||
+                typeof this.activeYtPlayer.getCurrentTime !== "function"
+              ) {
+                return;
+              }
+              stateVal = this.activeYtPlayer.getPlayerState();
+              if (stateVal !== states.PLAYING) return;
+              current = this.activeYtPlayer.getCurrentTime();
+            } catch {
+              return;
+            }
             if (!Number.isFinite(current)) return;
 
             // Keep split episodes strictly inside their own chapter bounds
@@ -390,6 +590,10 @@ export class EpisodePlayer {
         })
         .catch(() => {
           if (nonce !== this.renderNonce || !this.dialog.open) return;
+          if (this.nativeChapterBarEl) {
+            this.nativeChapterBarEl.remove();
+            this.nativeChapterBarEl = null;
+          }
           const embedUrl = buildOfficialYoutubeEmbedUrl(videoId, startAt, ep.primary_end_sec);
           if (!embedUrl) return;
           const iframe = document.createElement("iframe");

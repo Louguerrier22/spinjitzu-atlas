@@ -1,7 +1,8 @@
-import { getEraBanner, getSeasonBackdrop } from "./assets";
+import { getCharacterPortrait } from "./assets";
 import { renderQuestMapView, type QuestMapData } from "./mindmap";
+import { renderRealmPortalsMapView } from "./realmPortalsMap";
 import { renderTimelineTreeView } from "./timelineTree";
-import type { Collection, EraSummary, RealmEntry, UniverseCodex } from "./types";
+import type { Collection, EraSummary, UniverseCodex } from "./types";
 
 export function renderRealmsAndMapView(
   container: HTMLElement,
@@ -9,11 +10,11 @@ export function renderRealmsAndMapView(
   questData: QuestMapData,
   onSelectCollection: (collectionId: string) => void,
   onSelectCharacter: (characterId: string) => void,
+  onOpenEpisode?: (episodeId: string) => void,
 ): void {
   container.replaceChildren();
 
-  let subMode: "timeline_tree" | "realms" | "islands" = "timeline_tree";
-  let selectedRealm: RealmEntry | null = codex.realms[0] ?? null;
+  let subMode: "portals" | "timeline_tree" | "islands" = "portals";
 
   const switcher = document.createElement("div");
   switcher.className = "world-tab-bar";
@@ -22,178 +23,68 @@ export function renderRealmsAndMapView(
   bodyHost.style.flexDirection = "column";
   bodyHost.style.gap = "16px";
 
-  function renderSwitcher(): void {
-    switcher.replaceChildren();
-    const b0 = document.createElement("button");
-    b0.type = "button";
-    b0.className = `game-btn ${subMode === "timeline_tree" ? "btn-gold" : "btn-white"}`;
-    b0.textContent = "🌳 Official Timeline Tree";
-    b0.addEventListener("click", () => {
-      subMode = "timeline_tree";
-      renderSwitcher();
-      renderBody();
-    });
+  const bPortals = document.createElement("button");
+  bPortals.type = "button";
+  bPortals.textContent = `🌌 16 Realms Portals (${codex.realms.length})`;
 
-    const b1 = document.createElement("button");
-    b1.type = "button";
-    b1.className = `game-btn ${subMode === "realms" ? "btn-green" : "btn-white"}`;
-    b1.textContent = `🗺️ The 16 Realms (${codex.realms.length})`;
-    b1.addEventListener("click", () => {
-      subMode = "realms";
-      renderSwitcher();
-      renderBody();
-    });
+  const bTree = document.createElement("button");
+  bTree.type = "button";
+  bTree.textContent = "🌳 Official Timeline Tree";
 
-    const b2 = document.createElement("button");
-    b2.type = "button";
-    b2.className = `game-btn ${subMode === "islands" ? "btn-blue" : "btn-white"}`;
-    b2.textContent = "🕸️ Hero Connections";
-    b2.addEventListener("click", () => {
-      subMode = "islands";
-      renderSwitcher();
-      renderBody();
-    });
+  const bWeb = document.createElement("button");
+  bWeb.type = "button";
+  bWeb.textContent = "🕸️ Hero Connections";
 
-    switcher.append(b0, b1, b2);
+  switcher.append(bPortals, bTree, bWeb);
+
+  function syncSwitcher(): void {
+    bPortals.className = `game-btn ${subMode === "portals" ? "btn-purple" : "btn-white"}`;
+    bPortals.setAttribute("aria-pressed", String(subMode === "portals"));
+    bTree.className = `game-btn ${subMode === "timeline_tree" ? "btn-gold" : "btn-white"}`;
+    bTree.setAttribute("aria-pressed", String(subMode === "timeline_tree"));
+    bWeb.className = `game-btn ${subMode === "islands" ? "btn-blue" : "btn-white"}`;
+    bWeb.setAttribute("aria-pressed", String(subMode === "islands"));
   }
+
+  bPortals.addEventListener("click", () => {
+    subMode = "portals";
+    syncSwitcher();
+    renderBody();
+  });
+  bTree.addEventListener("click", () => {
+    subMode = "timeline_tree";
+    syncSwitcher();
+    renderBody();
+  });
+  bWeb.addEventListener("click", () => {
+    subMode = "islands";
+    syncSwitcher();
+    renderBody();
+  });
 
   function renderBody(): void {
     bodyHost.replaceChildren();
+    if (subMode === "portals") {
+      renderRealmPortalsMapView(bodyHost, {
+        realms: codex.realms,
+        collections: questData.collections,
+        characters: questData.characters,
+        onOpenEpisode: (epId) => {
+          if (onOpenEpisode) onOpenEpisode(epId);
+        },
+        onSelectCollection,
+        onSelectCharacter,
+      });
+      return;
+    }
     if (subMode === "timeline_tree") {
       renderTimelineTreeView(bodyHost, questData.eras, questData.collections, onSelectCollection);
       return;
     }
-    if (subMode === "islands") {
-      renderQuestMapView(bodyHost, questData, onSelectCollection, onSelectCharacter);
-      return;
-    }
-
-    const layout = document.createElement("div");
-    layout.className = "quest-map-layout";
-
-    const gridWrap = document.createElement("div");
-    gridWrap.className = "island-board";
-
-    const hdr = document.createElement("div");
-    hdr.className = "island-board-header";
-    const h = document.createElement("h2");
-    h.className = "section-heading";
-    h.textContent = "The Sixteen Realms of Ninjago";
-    const sub = document.createElement("span");
-    sub.className = "section-meta";
-    sub.textContent = "Tap any realm to inspect its landmarks, inhabitants, and seasons";
-    hdr.append(h, sub);
-
-    const grid = document.createElement("div");
-    grid.className = "island-path-grid";
-
-    for (const realm of codex.realms) {
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = `island-stop-card ${selectedRealm?.id === realm.id ? "is-selected" : ""}`;
-      card.style.borderColor = selectedRealm?.id === realm.id ? "var(--brick-red)" : realm.accent;
-      card.addEventListener("click", () => {
-        selectedRealm = realm;
-        renderBody();
-      });
-
-      const body = document.createElement("div");
-      body.className = "island-stop-body";
-      body.style.padding = "14px";
-
-      const top = document.createElement("div");
-      top.className = "section-header";
-      const status = document.createElement("span");
-      status.className =
-        realm.status === "Destroyed"
-          ? "brick-pill pill-red"
-          : realm.status === "Rebuilding"
-            ? "brick-pill pill-gold"
-            : "brick-pill pill-green";
-      status.textContent = realm.status;
-      const eraTag = document.createElement("span");
-      eraTag.className = "blister-va";
-      eraTag.textContent = realm.era_group;
-      top.append(status, eraTag);
-
-      const title = document.createElement("strong");
-      title.style.fontSize = "16px";
-      title.textContent = realm.name;
-
-      const inh = document.createElement("div");
-      inh.className = "blister-va";
-      inh.textContent = realm.inhabitants;
-
-      body.append(top, title, inh);
-      card.appendChild(body);
-      grid.appendChild(card);
-    }
-
-    gridWrap.append(hdr, grid);
-
-    // Docked Realm Lore Inspector
-    const inspector = document.createElement("aside");
-    inspector.className = "inspector-card";
-    const r = selectedRealm;
-    const iHdr = document.createElement("div");
-    iHdr.className = "inspector-header";
-    iHdr.textContent = r ? `${r.name.toUpperCase()}` : "REALM INSPECTOR";
-    const iBody = document.createElement("div");
-    iBody.className = "inspector-body";
-
-    if (r) {
-      const firstCol = questData.collections.find((c) => r.featured_collections.includes(c.id));
-      const art = document.createElement("img");
-      art.className = "inspector-art";
-      art.src = firstCol ? getSeasonBackdrop(firstCol.id, firstCol.era_id) : getEraBanner("classic");
-      art.alt = r.name;
-
-      const pills = document.createElement("div");
-      pills.className = "inline-actions";
-      const p1 = document.createElement("span");
-      p1.className = "brick-pill pill-blue";
-      p1.textContent = r.era_group;
-      const p2 = document.createElement("span");
-      p2.className = r.status === "Destroyed" ? "brick-pill pill-red" : "brick-pill pill-green";
-      p2.textContent = `Status: ${r.status}`;
-      pills.append(p1, p2);
-
-      const sum = document.createElement("p");
-      sum.textContent = r.summary;
-
-      const lm = document.createElement("div");
-      lm.className = "section-meta";
-      lm.textContent = `Landmarks: ${r.landmarks}`;
-
-      const inh = document.createElement("div");
-      inh.className = "section-meta";
-      inh.textContent = `Inhabitants: ${r.inhabitants}`;
-
-      iBody.append(art, pills, sum, lm, inh);
-
-      if (r.featured_collections.length > 0) {
-        const lbl = document.createElement("strong");
-        lbl.textContent = "Featured Seasons:";
-        iBody.appendChild(lbl);
-        for (const cid of r.featured_collections) {
-          const col = questData.collections.find((c) => c.id === cid);
-          if (!col) continue;
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "game-btn btn-gold";
-          btn.textContent = `${col.code} ${col.title}`;
-          btn.addEventListener("click", () => onSelectCollection(col.id));
-          iBody.appendChild(btn);
-        }
-      }
-    }
-
-    inspector.append(iHdr, iBody);
-    layout.append(gridWrap, inspector);
-    bodyHost.appendChild(layout);
+    renderQuestMapView(bodyHost, questData, onSelectCollection, onSelectCharacter);
   }
 
-  renderSwitcher();
+  syncSwitcher();
   renderBody();
   container.append(switcher, bodyHost);
 }
@@ -397,6 +288,7 @@ const LORE_TREE_TIERS: { title: string; nodes: LoreTreeNode[] }[] = [
 
 interface BigIdeaCard {
   emoji: string;
+  image: string;
   title: string;
   badge: string;
   accent: string;
@@ -408,82 +300,68 @@ interface BigIdeaCard {
 const BIG_IDEAS: BigIdeaCard[] = [
   {
     emoji: "🌪️",
+    image: "/assets/codex/spinjitzu.jpg",
     title: "What is Spinjitzu?",
     badge: "Ninja Martial Art",
     accent: "#eab308",
     kidAnswer:
-      "Spinning super fast into a glowing tornado that knocks bad guys away! Anyone who trains hard enough can learn it — you don't even need an elemental power.",
+      "Spinning super fast into a glowing tornado! Anyone who trains hard can learn it — even without elemental powers.",
     example: "Fun fact: Arin taught himself Spinjitzu AND invented Object Spinjitzu!",
     collectionId: "pilots",
   },
   {
-    emoji: "⚡",
-    title: "How Do Elemental Powers Work?",
-    badge: "Superpowers",
-    accent: "#2563eb",
-    kidAnswer:
-      "Every Elemental Power (Fire, Ice, Lightning, Earth, Water, Tech, Heat...) comes from the 7 Source Dragons. Usually it passes from parent to kid, OR chooses a worthy new hero!",
-    example: "Example: The old Master of Ice gave his Ice power directly to Zane!",
-    collectionId: "s04",
-  },
-  {
-    emoji: "🌍",
-    title: "What Are the 16 Realms?",
-    badge: "The Multiverse",
-    accent: "#16a34a",
-    kidAnswer:
-      "Ninjago used to be just ONE of 16 separate magical worlds (like the Never-Realm of snow, Cloud Kingdom of writers, and Imperium of high-tech cities).",
-    example: "To travel between them, you needed special portals, dragons, or Traveler's Tea!",
-    collectionId: "s05",
-  },
-  {
     emoji: "💥",
+    image: "/assets/codex/the-merge.jpg",
     title: "What Was The Merge?",
-    badge: "Game Changer",
+    badge: "16 Worlds → 1!",
     accent: "#0284c7",
     kidAnswer:
-      "A giant cosmic smash that glued all 16 Realms into ONE mega-world! Now dragons, robots, Cloud writers, and Ninja all share the same sky.",
-    example: "Aftermath: Wild 'MergeQuakes' pop up and new Elemental Masters suddenly awaken!",
+      "A giant cosmic smash that glued all 16 Realms into ONE mega-world! Now dragons, robots, and Ninja share the same sky.",
+    example: "Wild MergeQuakes pop up and brand-new Elemental Masters awaken!",
     collectionId: "dr_s01",
   },
   {
     emoji: "🐉",
-    title: "Rising Dragon vs. Shatterspin",
-    badge: "Ultimate Moves",
-    accent: "#dc2626",
+    image: "/assets/codex/source-dragons.jpg",
+    title: "Who Are the Source Dragons?",
+    badge: "Power Batteries",
+    accent: "#2563eb",
     kidAnswer:
-      "Shatterspin is a forbidden dark tornado used by villains that smashes right through normal Spinjitzu. Rising Dragon is the heroic dragon-style counter-move that beats it!",
-    example: "Kai, Lloyd, Nya, and Wyldfyre train with ancient dragons to master Rising Dragon!",
+      "Seven giant cosmic dragons who power EVERY Elemental Power (Fire, Ice, Lightning, Earth, Water, Tech, Heat)!",
+    example: "Baby Riyu is connected to them and can supercharge Ninja powers!",
     collectionId: "dr_s02",
   },
   {
-    emoji: "✨",
-    title: "What Is True Potential?",
-    badge: "Power-Up!",
-    accent: "#f59e0b",
-    kidAnswer:
-      "When a Ninja faces their biggest fear or personal hang-up and breaks through it, they glow like pure energy and unlock their full elemental power!",
-    example: "Watch Season 1 to see Kai, Jay, Zane, and Cole each unlock theirs!",
-    collectionId: "s01",
-  },
-  {
     emoji: "🗡️",
+    image: "/assets/codex/golden-weapons.jpg",
     title: "The 4 Golden Weapons",
     badge: "Origin Gear",
     accent: "#ca8a04",
     kidAnswer:
-      "Sword of Fire, Nunchucks of Lightning, Shurikens of Ice, and Scythe of Quakes. They're so powerful that normal humans can't hold all four at once — only someone with 4 arms like Garmadon!",
-    example: "They literally created the land of Ninjago before the Pilot episodes!",
+      "Sword of Fire, Nunchucks of Lightning, Shurikens of Ice, and Scythe of Quakes — forged to create Ninjago itself!",
+    example: "So powerful that only someone with 4 arms (like Garmadon) can hold all four!",
     collectionId: "pilots",
   },
   {
+    emoji: "⚡",
+    image: "/assets/codex/rising-dragon.jpg",
+    title: "Rising Dragon vs. Shatterspin",
+    badge: "Ultimate Moves",
+    accent: "#dc2626",
+    kidAnswer:
+      "Shatterspin is a forbidden dark tornado that smashes normal Spinjitzu. Rising Dragon is the heroic dragon move that beats it!",
+    example: "Kai, Lloyd, Nya, and Wyldfyre train with ancient dragons to master it!",
+    collectionId: "dr_s02",
+  },
+  {
     emoji: "🤖",
-    title: "Mechs, Dragons & Vehicles",
+    image: "/assets/codex/mechs-and-bounty.jpg",
+    title: "Mechs, Dragons & Bounty",
     badge: "Ninja Rides",
     accent: "#7c3aed",
     kidAnswer:
-      "Ninja don't just run — they ride Elemental Dragons, giant LEGO Mechs (including swap-and-mix Elemental Mechs!), and their flying pirate ship, Destiny's Bounty!",
-    example: "Sora and PIXAL build and upgrade most of the team's coolest vehicles!",
+      "Ninja travel in style — Elemental Dragons, mix-and-match LEGO Mechs, and their flying pirate ship Destiny's Bounty!",
+    example: "Sora and PIXAL build and upgrade most of the team's coolest rides!",
     collectionId: "elemental_mechs",
   },
 ];
@@ -498,7 +376,8 @@ export function renderCodexView(
 ): void {
   container.replaceChildren();
 
-  let tab: "tree" | "ideas" | "powers" | "places" | "gear" | "timeline" = "tree";
+  type CodexTabId = "tree" | "ideas" | "powers" | "places" | "gear" | "timeline";
+  let tab: CodexTabId = "tree";
   let selectedTreeNode: LoreTreeNode = LORE_TREE_TIERS[0].nodes[0];
   let search = "";
 
@@ -524,28 +403,33 @@ export function renderCodexView(
   contentHost.style.flexDirection = "column";
   contentHost.style.gap = "16px";
 
-  function renderTabs(): void {
-    tabRow.replaceChildren();
-    const defs: [typeof tab, string, string][] = [
-      ["tree", "🌳 How Ninjago Works", "btn-green"],
-      ["ideas", "💡 Big Ideas", "btn-gold"],
-      ["powers", `⚡ Powers (${codex.powers.length})`, "btn-blue"],
-      ["places", `🗺️ Places (${codex.realms.length})`, "btn-purple"],
-      ["gear", `🗡️ Gear & Teams`, "btn-red"],
-      ["timeline", `🌳 Timeline Tree`, "btn-gold"],
-    ];
-    for (const [id, label, cls] of defs) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = `game-btn ${tab === id ? cls : "btn-white"}`;
-      b.textContent = label;
-      b.addEventListener("click", () => {
-        tab = id;
-        searchInput.hidden = id === "tree" || id === "ideas" || id === "timeline";
-        renderTabs();
-        renderContent();
-      });
-      tabRow.appendChild(b);
+  const tabButtons: { id: CodexTabId; cls: string; btn: HTMLButtonElement }[] = [];
+  const defs: [CodexTabId, string, string][] = [
+    ["tree", "🌳 How Ninjago Works", "btn-green"],
+    ["ideas", "💡 Big Ideas", "btn-gold"],
+    ["powers", `⚡ Powers (${codex.powers.length})`, "btn-blue"],
+    ["places", `🗺️ Places (${codex.realms.length})`, "btn-purple"],
+    ["gear", `🗡️ Gear & Teams`, "btn-red"],
+    ["timeline", `🌳 Timeline Tree`, "btn-gold"],
+  ];
+  for (const [id, label, cls] of defs) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.addEventListener("click", () => {
+      tab = id;
+      syncTabs();
+      renderContent();
+    });
+    tabRow.appendChild(b);
+    tabButtons.push({ id, cls, btn: b });
+  }
+
+  function syncTabs(): void {
+    for (const item of tabButtons) {
+      const active = tab === item.id;
+      item.btn.className = `game-btn ${active ? item.cls : "btn-white"}`;
+      item.btn.setAttribute("aria-pressed", String(active));
     }
     searchInput.hidden = tab === "tree" || tab === "ideas" || tab === "timeline";
   }
@@ -574,7 +458,7 @@ export function renderCodexView(
 
       const inspector = document.createElement("aside");
       inspector.className = "inspector-card";
-      const nodeButtons = new Map<string, HTMLButtonElement>();
+      const nodeButtons = new Map<string, { btn: HTMLButtonElement; accent: string }>();
 
       function renderTreeInspector(): void {
         inspector.replaceChildren();
@@ -647,20 +531,29 @@ export function renderCodexView(
           btn.style.borderColor = isSel ? "var(--brick-red)" : node.accent;
           btn.addEventListener("click", () => {
             selectedTreeNode = node;
-            for (const [id, b] of nodeButtons) {
+            for (const [id, entry] of nodeButtons) {
               const active = id === node.id;
-              b.classList.toggle("is-selected", active);
-              b.setAttribute("aria-pressed", String(active));
+              entry.btn.classList.toggle("is-selected", active);
+              entry.btn.setAttribute("aria-pressed", String(active));
+              entry.btn.style.borderColor = active ? "var(--brick-red)" : entry.accent;
             }
-            btn.style.borderColor = "var(--brick-red)";
             renderTreeInspector();
           });
-          nodeButtons.set(node.id, btn);
+          nodeButtons.set(node.id, { btn, accent: node.accent });
 
-          const em = document.createElement("span");
-          em.className = "lore-tree-emoji";
-          em.setAttribute("aria-hidden", "true");
-          em.textContent = node.emoji;
+          if (node.characterId) {
+            const portrait = document.createElement("img");
+            portrait.className = "lore-tree-avatar";
+            portrait.src = getCharacterPortrait(node.characterId, "Ninja", "Energy");
+            portrait.alt = "";
+            btn.appendChild(portrait);
+          } else {
+            const em = document.createElement("span");
+            em.className = "lore-tree-emoji";
+            em.setAttribute("aria-hidden", "true");
+            em.textContent = node.emoji;
+            btn.appendChild(em);
+          }
 
           const textWrap = document.createElement("div");
           textWrap.className = "lore-tree-node-text";
@@ -671,7 +564,7 @@ export function renderCodexView(
           tag.textContent = node.tag;
           textWrap.append(title, tag);
 
-          btn.append(em, textWrap);
+          btn.appendChild(textWrap);
           row.appendChild(btn);
         }
 
@@ -693,7 +586,7 @@ export function renderCodexView(
       return;
     }
 
-    // 2. "BIG IDEAS" — DUMBIFIED KID-FRIENDLY CONCEPT CARDS
+    // 2. "BIG IDEAS" — PICTURE-BOOK ILLUSTRATED KID CARDS
     if (tab === "ideas") {
       const grid = document.createElement("div");
       grid.className = "episode-grid";
@@ -702,19 +595,21 @@ export function renderCodexView(
         card.className = "big-idea-card";
         card.style.borderTop = `8px solid ${idea.accent}`;
 
+        const art = document.createElement("img");
+        art.className = "big-idea-art";
+        art.src = idea.image;
+        art.alt = idea.title;
+        art.loading = "lazy";
+
         const top = document.createElement("div");
         top.className = "section-header";
-        const em = document.createElement("span");
-        em.style.fontSize = "28px";
-        em.textContent = idea.emoji;
+        const h = document.createElement("h3");
+        h.className = "quest-card-title";
+        h.textContent = `${idea.emoji} ${idea.title}`;
         const badge = document.createElement("span");
         badge.className = "brick-pill pill-gold";
         badge.textContent = idea.badge;
-        top.append(em, badge);
-
-        const h = document.createElement("h3");
-        h.className = "quest-card-title";
-        h.textContent = idea.title;
+        top.append(h, badge);
 
         const ans = document.createElement("p");
         ans.style.margin = "0";
@@ -727,11 +622,11 @@ export function renderCodexView(
 
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "game-btn btn-blue";
-        btn.textContent = "See It in Episodes";
+        btn.className = "game-btn btn-gold";
+        btn.textContent = "▶ See It in Episodes";
         btn.addEventListener("click", () => onSelectCollection(idea.collectionId));
 
-        card.append(top, h, ans, ex, btn);
+        card.append(art, top, ans, ex, btn);
         grid.appendChild(card);
       }
       contentHost.appendChild(grid);
@@ -898,7 +793,7 @@ export function renderCodexView(
     renderTimelineTreeView(contentHost, eras, collections, onSelectCollection);
   }
 
-  renderTabs();
+  syncTabs();
   renderContent();
   container.append(topBar, contentHost);
 }

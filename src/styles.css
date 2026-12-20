@@ -1340,9 +1340,10 @@ body.reduced-motion * {
 /* Native Episode Chapter Bar (rendered cleanly BELOW the video stage, never blocking controls) */
 .native-chapter-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
+  gap: 10px;
+  padding: 8px 14px;
   background: #111827;
   border-top: 2px solid var(--brick-gold);
 }
@@ -1357,6 +1358,7 @@ body.reduced-motion * {
 
 .native-chapter-slider {
   flex: 1;
+  min-width: 110px;
   accent-color: #facc15;
   cursor: pointer;
 }
@@ -1634,4 +1636,326 @@ body.reduced-motion * {
   font-weight: 900;
   color: var(--brick-gold-dark);
   line-height: 1;
+}
+
+/* 100% Native Custom Video Player Shield, Pause Curtain & Control Deck */
+.yt-shield-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.yt-click-shield {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.native-pause-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: radial-gradient(circle at center, rgba(15, 23, 42, 0.84) 0%, rgba(15, 23, 42, 0.96) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+}
+
+.native-pause-curtain[hidden] {
+  display: none;
+}
+
+.native-pause-title {
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.native-pause-sub {
+  color: #fde68a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.native-ctrl-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 2px solid #475569;
+  background: #1e293b;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.native-ctrl-btn:hover {
+  border-color: var(--brick-gold);
+  background: #334155;
+}
+
+.native-vol-slider {
+  width: 72px;
+  accent-color: #facc15;
+  cursor: pointer;
+}
+
+/* Picture-Book Codex Illustrations & Story Tree Portraits */
+.big-idea-art {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 3px solid var(--border-ink);
+  display: block;
+}
+
+.lore-tree-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 2px solid var(--border-ink);
+  flex-shrink: 0;
+}
+
+/* 16 Realms Floating Portals Sky Map & Merge Animation */
+.portal-sky-stage {
+  position: relative;
+  width: 100%;
+  height: 620px;
+  border-radius: var(--radius-card);
+  border: 4px solid var(--border-ink);
+  background:
+    radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.25) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.28) 0%, transparent 42%),
+    radial-gradient(circle at 50% 50%, #1e1b4b 0%, #0f172a 75%);
+  overflow: hidden;
+  box-shadow: 0 8px 0 var(--border-brick);
+}
+
+.portal-sky-stage.is-merged {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(250, 204, 21, 0.34) 0%, rgba(56, 189, 248, 0.2) 32%, #0f172a 78%);
+}
+
+.merge-core-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 340px;
+  height: 340px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  border: 4px dashed rgba(250, 204, 21, 0.72);
+  box-shadow: 0 0 40px rgba(250, 204, 21, 0.35);
+  pointer-events: none;
+}
+
+.portal-paths-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.realm-portal-node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: inherit;
+}
+
+.realm-portal-node:hover {
+  z-index: 5;
+}
+
+.realm-portal-orb {
+  width: 66px;
+  height: 66px;
+  border-radius: 999px;
+  border: 4px solid var(--brick-gold);
+  overflow: hidden;
+  display: block;
+  background: #1e293b;
+}
+
+.realm-portal-orb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.realm-order-chip {
+  position: absolute;
+  top: -4px;
+  right: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--brick-gold);
+  color: var(--ink-dojo);
+  border: 2px solid var(--border-ink);
+  font-size: 11px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+}
+
+.realm-portal-node.is-done .realm-order-chip {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.realm-portal-label {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.bonus-island-pill {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 2px dashed #4ade80;
+  background: rgba(6, 78, 59, 0.9);
+  color: #dcfce7;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  z-index: 3;
+  white-space: nowrap;
+}
+
+.bonus-island-pill:hover {
+  border-style: solid;
+  background: #15803d;
+}
+
+/* Realm Zoom Stepping-Stone Adventure Scene */
+.realm-zoom-scene {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.realm-char-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.realm-char-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 999px;
+  border: 2px solid var(--border-ink);
+  background: var(--baseplate-cream);
+  color: var(--ink-dojo);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.realm-char-chip img {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 2px solid var(--border-ink);
+}
+
+.is-bonus-panel {
+  border-style: dashed;
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+
+.stepping-stone-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.stepping-stone-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 3px solid var(--brick-gold-dark);
+  background: var(--baseplate-cream);
+  color: var(--ink-dojo);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(58, 38, 24, 0.2);
+  transition: transform 0.12s ease;
+}
+
+.stepping-stone-btn:hover {
+  transform: translateY(-2px);
+}
+
+.stepping-stone-btn.is-done {
+  border-color: #16a34a;
+  background: #dcfce7;
+}
+
+.stepping-stone-btn.is-next {
+  border-color: #ea580c;
+  background: #fef9c3;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22), 0 3px 0 #ea580c;
+}
+
+.stone-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--brick-gold);
+  border: 2px solid var(--border-ink);
+  font-weight: 900;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.stepping-stone-btn.is-done .stone-num {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.stone-title {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
 }
