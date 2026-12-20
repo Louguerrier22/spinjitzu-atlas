@@ -917,6 +917,8 @@ pub fn build_seed_catalog() -> SeedCatalog {
             synopsis: def.synopsis.to_string(),
             chronological_rank: def.chronological_rank,
             release_rank: def.release_rank,
+            total_episodes: def.episodes.len() as i64,
+            watched_episodes: 0,
         });
 
         let links = default_official_links(def.era_id);

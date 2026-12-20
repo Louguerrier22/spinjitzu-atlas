@@ -144,9 +144,9 @@ export const api = {
           { id: "dragons_rising", name: "Dragons Rising Era", years: "2023–Present", description: "Post-Merge universe following Arin, Sora, Wyldfyre, and Master Lloyd.", sort_order: 4, total_episodes: 63, watched_episodes: 0 },
         ],
         collections: [
-          { id: "pilots", era_id: "classic", title: "Pilot Episodes", code: "P", kind: "special", release_year: 2011, canon_status: "canon", synopsis: "Search for the Four Golden Weapons.", chronological_rank: 10, release_rank: 10 },
-          { id: "s08", era_id: "oni", title: "Season 8: Sons of Garmadon", code: "S08", kind: "season", release_year: 2018, canon_status: "canon", synopsis: "Hunt for the three Oni Masks.", chronological_rank: 120, release_rank: 120 },
-          { id: "dr_s01", era_id: "dragons_rising", title: "Dragons Rising — Season 1", code: "DR1", kind: "season", release_year: 2023, canon_status: "canon", synopsis: "The Merge fuses sixteen realms.", chronological_rank: 220, release_rank: 220 },
+          { id: "pilots", era_id: "classic", title: "Pilot Episodes", code: "P", kind: "special", release_year: 2011, canon_status: "canon", synopsis: "Search for the Four Golden Weapons.", chronological_rank: 10, release_rank: 10, total_episodes: 4, watched_episodes: 4 },
+          { id: "s08", era_id: "oni", title: "Season 8: Sons of Garmadon", code: "S08", kind: "season", release_year: 2018, canon_status: "canon", synopsis: "Hunt for the three Oni Masks.", chronological_rank: 120, release_rank: 120, total_episodes: 10, watched_episodes: 10 },
+          { id: "dr_s01", era_id: "dragons_rising", title: "Dragons Rising — Season 1", code: "DR1", kind: "season", release_year: 2023, canon_status: "canon", synopsis: "The Merge fuses sixteen realms.", chronological_rank: 220, release_rank: 220, total_episodes: 20, watched_episodes: 0 },
         ],
         total_episodes: 343,
         watched_episodes: 42,

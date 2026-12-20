@@ -259,4 +259,15 @@ fn encyclopedia_provides_episode_cast_voice_actors_minifigures_and_mind_map() {
     assert!(map.nodes.iter().any(|n| n.kind == "character"));
     assert!(map.edges.iter().any(|e| e.kind == "story_bridge"));
     assert!(map.edges.iter().any(|e| e.kind == "character_relation"));
+
+    // Character progression: watching episodes unlocks & levels up featured characters
+    assert!(!lloyd.unlocked);
+    assert_eq!(lloyd.level, 0);
+    db.set_watched("s01-e01", true).expect("watch s01e01");
+    db.set_watched("s01-e02", true).expect("watch s01e02");
+    db.set_watched("s01-e03", true).expect("watch s01e03");
+    let lloyd_after = db.get_character_detail("lloyd").expect("lloyd after");
+    assert!(lloyd_after.unlocked);
+    assert_eq!(lloyd_after.watched_appearances, 3);
+    assert_eq!(lloyd_after.level, 2);
 }

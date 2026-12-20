@@ -588,12 +588,19 @@ impl Database {
             .collect::<Result<Vec<_>, _>>()?;
 
         let col_order = match preferences.order_mode {
-            OrderMode::Chronological => "chronological_rank",
-            OrderMode::Release => "release_rank",
+            OrderMode::Chronological => "c.chronological_rank",
+            OrderMode::Release => "c.release_rank",
         };
         let mut col_stmt = self.conn.prepare(&format!(
-            "SELECT id, era_id, title, code, kind, release_year, canon_status, synopsis, chronological_rank, release_rank
-             FROM collections ORDER BY {} ASC",
+            "SELECT c.id, c.era_id, c.title, c.code, c.kind, c.release_year, c.canon_status, c.synopsis,
+                    c.chronological_rank, c.release_rank,
+                    COUNT(e.id) AS total_episodes,
+                    SUM(CASE WHEN COALESCE(wp.watched, 0) = 1 THEN 1 ELSE 0 END) AS watched_episodes
+             FROM collections c
+             LEFT JOIN episodes e ON e.collection_id = c.id
+             LEFT JOIN watch_progress wp ON wp.episode_id = e.id
+             GROUP BY c.id
+             ORDER BY {} ASC",
             col_order
         ))?;
         let collections = col_stmt
@@ -609,6 +616,8 @@ impl Database {
                     synopsis: r.get(7)?,
                     chronological_rank: r.get(8)?,
                     release_rank: r.get(9)?,
+                    total_episodes: r.get(10)?,
+                    watched_episodes: r.get::<_, Option<i64>>(11)?.unwrap_or(0),
                 })
             })?
             .collect::<Result<Vec<_>, _>>()?;
@@ -950,23 +959,46 @@ impl Database {
         let sql = format!(
             "SELECT c.id, c.name, c.title, c.element, c.faction, c.voice_actor, c.first_appearance, c.accent_color, c.bio,
                     (SELECT COUNT(*) FROM minifigures m WHERE m.character_id = c.id) AS minifigure_count,
-                    (SELECT COUNT(*) FROM collection_characters cc WHERE cc.character_id = c.id) AS collection_count
+                    (SELECT COUNT(*) FROM collection_characters cc WHERE cc.character_id = c.id) AS collection_count,
+                    (SELECT COUNT(DISTINCT e.id)
+                     FROM collection_characters cc
+                     JOIN episodes e ON e.collection_id = cc.collection_id
+                     JOIN watch_progress wp ON wp.episode_id = e.id AND wp.watched = 1
+                     WHERE cc.character_id = c.id) AS watched_appearances
              FROM characters c
              {}
-             ORDER BY c.name ASC",
+             ORDER BY watched_appearances DESC, c.name ASC",
             where_sql
         );
         let mut stmt = self.conn.prepare(&sql)?;
         let rows = stmt
             .query_map(rusqlite::params_from_iter(bind.iter()), |r| {
+                let watched_appearances: i64 = r.get("watched_appearances")?;
+                let (unlocked, level, xp_in_level, xp_for_next) =
+                    Self::compute_character_progression(watched_appearances);
                 Ok(CharacterSummary {
                     character: Self::map_character(r)?,
                     minifigure_count: r.get("minifigure_count")?,
                     collection_count: r.get("collection_count")?,
+                    watched_appearances,
+                    unlocked,
+                    level,
+                    xp_in_level,
+                    xp_for_next,
                 })
             })?
             .collect::<Result<Vec<_>, _>>()?;
         Ok(rows)
+    }
+
+    fn compute_character_progression(watched_appearances: i64) -> (bool, i64, i64, i64) {
+        if watched_appearances <= 0 {
+            return (false, 0, 0, 1);
+        }
+        let xp_for_next = 3;
+        let level = (1 + (watched_appearances / xp_for_next)).min(20);
+        let xp_in_level = watched_appearances % xp_for_next;
+        (true, level, xp_in_level, xp_for_next)
     }
 
     pub fn get_character_detail(&self, character_id: &str) -> DbResult<CharacterDetail> {
@@ -981,13 +1013,31 @@ impl Database {
             .optional()?
             .ok_or_else(|| DbError::NotFound(character_id.to_string()))?;
 
+        let watched_appearances: i64 = self.conn.query_row(
+            "SELECT COUNT(DISTINCT e.id)
+             FROM collection_characters cc
+             JOIN episodes e ON e.collection_id = cc.collection_id
+             JOIN watch_progress wp ON wp.episode_id = e.id AND wp.watched = 1
+             WHERE cc.character_id = ?1",
+            params![character_id],
+            |r| r.get(0),
+        )?;
+        let (unlocked, level, xp_in_level, xp_for_next) =
+            Self::compute_character_progression(watched_appearances);
+
         let minifigures = self.list_minifigures_for_character(character_id)?;
 
         let mut col_stmt = self.conn.prepare(
-            "SELECT col.id, col.era_id, col.title, col.code, col.kind, col.release_year, col.canon_status, col.synopsis, col.chronological_rank, col.release_rank
+            "SELECT col.id, col.era_id, col.title, col.code, col.kind, col.release_year, col.canon_status, col.synopsis,
+                    col.chronological_rank, col.release_rank,
+                    COUNT(e.id) AS total_episodes,
+                    SUM(CASE WHEN COALESCE(wp.watched, 0) = 1 THEN 1 ELSE 0 END) AS watched_episodes
              FROM collection_characters cc
              JOIN collections col ON col.id = cc.collection_id
+             LEFT JOIN episodes e ON e.collection_id = col.id
+             LEFT JOIN watch_progress wp ON wp.episode_id = e.id
              WHERE cc.character_id = ?1
+             GROUP BY col.id
              ORDER BY col.chronological_rank ASC",
         )?;
         let collections = col_stmt
@@ -1003,6 +1053,8 @@ impl Database {
                     synopsis: r.get(7)?,
                     chronological_rank: r.get(8)?,
                     release_rank: r.get(9)?,
+                    total_episodes: r.get(10)?,
+                    watched_episodes: r.get::<_, Option<i64>>(11)?.unwrap_or(0),
                 })
             })?
             .collect::<Result<Vec<_>, _>>()?;
@@ -1034,6 +1086,11 @@ impl Database {
             minifigures,
             collections,
             relations,
+            watched_appearances,
+            unlocked,
+            level,
+            xp_in_level,
+            xp_for_next,
         })
     }
 

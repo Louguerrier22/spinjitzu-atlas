@@ -86,6 +86,10 @@ pub struct Collection {
     pub synopsis: String,
     pub chronological_rank: i32,
     pub release_rank: i32,
+    #[serde(default)]
+    pub total_episodes: i64,
+    #[serde(default)]
+    pub watched_episodes: i64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -223,6 +227,11 @@ pub struct CharacterSummary {
     pub character: Character,
     pub minifigure_count: i64,
     pub collection_count: i64,
+    pub watched_appearances: i64,
+    pub unlocked: bool,
+    pub level: i64,
+    pub xp_in_level: i64,
+    pub xp_for_next: i64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -231,6 +240,11 @@ pub struct CharacterDetail {
     pub minifigures: Vec<Minifigure>,
     pub collections: Vec<Collection>,
     pub relations: Vec<CharacterRelationView>,
+    pub watched_appearances: i64,
+    pub unlocked: bool,
+    pub level: i64,
+    pub xp_in_level: i64,
+    pub xp_for_next: i64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

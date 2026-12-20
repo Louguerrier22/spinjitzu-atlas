@@ -3,13 +3,16 @@ import {
   getCharacterPortrait,
   getEraBanner,
   getEraBrickTheme,
+  getMinifigUnlockLevel,
   getNinjaRank,
   getOwnedMinifigs,
+  getSeasonBackdrop,
   HERO_MONASTERY_ART,
   toggleOwnedMinifig,
 } from "./assets";
+import { buildEpisodeCover } from "./covers";
 import { createIcon, type IconName } from "./icons";
-import { renderMindMapView } from "./mindmap";
+import { renderQuestMapView } from "./mindmap";
 import { EpisodePlayer, formatDuration } from "./player";
 import type {
   CatalogPage,
@@ -30,6 +33,8 @@ const state = {
   characters: [] as CharacterSummary[],
   charSearch: "",
   charFaction: "all",
+  timelineKindFilter: "all",
+  showLockedPreview: false,
   query: {
     search: "",
     era_id: "all",
@@ -87,9 +92,7 @@ function mountNavIcons(): void {
 
 const player = new EpisodePlayer({
   onProgressChanged: () => {
-    refreshDashboard().then(() => {
-      if (state.view === "browse") loadCatalog();
-    });
+    refreshAfterWatchChange();
   },
   onNavigateEpisode: (episodeId) => openEpisode(episodeId),
   onSelectCollection: (collectionId) => {
@@ -181,29 +184,35 @@ async function openCharacter(characterId: string): Promise<void> {
     topGrid.append(bioWrap, portraitWrap);
     els.charBody.appendChild(topGrid);
 
-    // Interactive LEGO Minifigure Collector Shelf for this character!
+    // Interactive LEGO Minifigure Collector Shelf for this character (auto-unlocks by level!)
     if (detail.minifigures.length > 0) {
       const figHead = document.createElement("h3");
       figHead.className = "section-heading";
-      figHead.textContent = `LEGO Minifigures (${detail.minifigures.length} variants — tap to mark Owned!)`;
+      figHead.textContent = detail.unlocked
+        ? `LEGO Minifigures (LVL ${detail.level} · ${detail.watched_appearances} episodes watched)`
+        : `LEGO Minifigures (Watch ${ch.first_appearance} to unlock ${ch.name}!)`;
       const figGrid = document.createElement("div");
       figGrid.className = "minifig-card-grid";
 
-      for (const fig of detail.minifigures) {
+      detail.minifigures.forEach((fig, idx) => {
+        const reqLevel = getMinifigUnlockLevel(idx);
+        const unlockedByProgress = detail.level >= reqLevel;
         const isOwned = owned.has(fig.id);
         const card = document.createElement("div");
-        card.className = "blister-card";
+        card.className = unlockedByProgress ? "blister-card" : "blister-card is-locked";
         const body = document.createElement("div");
         body.className = "blister-body";
         const code = document.createElement("span");
-        code.className = "brick-pill pill-gold";
-        code.textContent = `${fig.catalog_code} · ${fig.release_year}`;
+        code.className = unlockedByProgress ? "brick-pill pill-green" : "brick-pill pill-gold";
+        code.textContent = unlockedByProgress
+          ? `UNLOCKED · ${fig.catalog_code}`
+          : `Unlocks at LVL ${reqLevel}`;
         const title = document.createElement("h4");
         title.className = "blister-name";
         title.textContent = fig.variant_name;
         const setInfo = document.createElement("div");
         setInfo.className = "blister-va";
-        setInfo.textContent = `Set: ${fig.set_reference}`;
+        setInfo.textContent = `Set: ${fig.set_reference} (${fig.release_year})`;
         const acc = document.createElement("div");
         acc.className = "blister-va";
         acc.textContent = `Gear: ${fig.accessories}`;
@@ -211,18 +220,18 @@ async function openCharacter(characterId: string): Promise<void> {
         const ownBtn = document.createElement("button");
         ownBtn.type = "button";
         ownBtn.className = isOwned ? "game-btn btn-green" : "game-btn btn-gold";
-        ownBtn.textContent = isOwned ? "OWNED ★" : "Collect Fig!";
+        ownBtn.textContent = isOwned ? "OWNED IRL ★" : "Mark Owned IRL";
         ownBtn.addEventListener("click", () => {
           const nowOwned = toggleOwnedMinifig(fig.id);
           ownBtn.className = nowOwned ? "game-btn btn-green" : "game-btn btn-gold";
-          ownBtn.textContent = nowOwned ? "OWNED ★" : "Collect Fig!";
+          ownBtn.textContent = nowOwned ? "OWNED IRL ★" : "Mark Owned IRL";
           if (state.view === "characters") renderCharacters();
         });
 
         body.append(code, title, setInfo, acc, ownBtn);
         card.appendChild(body);
         figGrid.appendChild(card);
-      }
+      });
 
       els.charBody.append(figHead, figGrid);
     }
@@ -261,8 +270,9 @@ async function openCharacter(characterId: string): Promise<void> {
 function renderBlisterCard(item: CharacterSummary): HTMLElement {
   const ch = item.character;
   const owned = getOwnedMinifigs();
+  const isRevealed = item.unlocked || state.showLockedPreview;
   const card = document.createElement("article");
-  card.className = "blister-card";
+  card.className = isRevealed ? "blister-card" : "blister-card is-locked";
 
   const portraitBtn = document.createElement("button");
   portraitBtn.type = "button";
@@ -279,7 +289,11 @@ function renderBlisterCard(item: CharacterSummary): HTMLElement {
   elemRibbon.className = "blister-element-ribbon";
   elemRibbon.textContent = ch.element;
 
-  portraitBtn.append(img, elemRibbon);
+  const levelBadge = document.createElement("span");
+  levelBadge.className = item.unlocked ? "level-ribbon" : "level-ribbon is-locked-badge";
+  levelBadge.textContent = item.unlocked ? `LVL ${item.level}` : "LOCKED";
+
+  portraitBtn.append(img, elemRibbon, levelBadge);
 
   const body = document.createElement("div");
   body.className = "blister-body";
@@ -290,11 +304,26 @@ function renderBlisterCard(item: CharacterSummary): HTMLElement {
 
   const va = document.createElement("div");
   va.className = "blister-va";
-  va.textContent = `VA: ${ch.voice_actor.split("/")[0].trim()}`;
+  va.textContent = item.unlocked
+    ? `VA: ${ch.voice_actor.split("/")[0].trim()}`
+    : `Unlock: Watch ${ch.first_appearance.split("—")[0].trim()}`;
+
+  const xpTrack = document.createElement("div");
+  xpTrack.className = "xp-track";
+  xpTrack.style.height = "8px";
+  const xpFill = document.createElement("div");
+  xpFill.className = item.unlocked ? "xp-fill is-done" : "xp-fill";
+  const xpPct = item.unlocked
+    ? Math.max(15, Math.round((item.xp_in_level / Math.max(1, item.xp_for_next)) * 100))
+    : 0;
+  xpFill.style.width = `${xpPct}%`;
+  xpTrack.appendChild(xpFill);
 
   const figCount = document.createElement("div");
   figCount.className = "blister-va";
-  figCount.textContent = `${item.minifigure_count} minifigs · ${item.collection_count} arcs`;
+  figCount.textContent = item.unlocked
+    ? `${item.watched_appearances} eps · ${item.minifigure_count} minifigs`
+    : `${item.minifigure_count} minifigs to unlock`;
 
   const actions = document.createElement("div");
   actions.className = "blister-actions";
@@ -317,7 +346,7 @@ function renderBlisterCard(item: CharacterSummary): HTMLElement {
   });
 
   actions.append(inspectBtn, favBtn);
-  body.append(name, va, figCount, actions);
+  body.append(name, va, xpTrack, figCount, actions);
   card.append(portraitBtn, body);
   return card;
 }
@@ -331,23 +360,7 @@ function renderQuestCard(ep: EpisodeCard): HTMLElement {
   thumbBtn.className = "quest-thumb-btn";
   thumbBtn.setAttribute("aria-label", `Open ${ep.code} ${ep.title}`);
   thumbBtn.addEventListener("click", () => openEpisode(ep.id));
-
-  const img = document.createElement("img");
-  img.loading = "lazy";
-  img.alt = "";
-  img.src = ep.primary_youtube_id
-    ? `https://i.ytimg.com/vi/${ep.primary_youtube_id}/hqdefault.jpg`
-    : getEraBanner(ep.era_id);
-
-  const codeBadge = document.createElement("span");
-  codeBadge.className = "thumb-code-badge";
-  codeBadge.textContent = ep.code;
-
-  const durBadge = document.createElement("span");
-  durBadge.className = "thumb-dur-badge";
-  durBadge.textContent = formatDuration(ep.duration_sec);
-
-  thumbBtn.append(img, codeBadge, durBadge);
+  thumbBtn.appendChild(buildEpisodeCover(ep, formatDuration(ep.duration_sec)));
 
   const body = document.createElement("div");
   body.className = "quest-card-body";
@@ -404,8 +417,7 @@ function renderQuestCard(ep: EpisodeCard): HTMLElement {
   watchBtn.addEventListener("click", async () => {
     try {
       await api.setWatched(ep.id, !ep.watched);
-      await refreshDashboard();
-      if (state.view === "browse") await loadCatalog();
+      await refreshAfterWatchChange();
     } catch (err) {
       showNotice(String(err), true);
     }
@@ -720,8 +732,7 @@ function renderBrowse(): void {
     markBtn.textContent = "Mark Whole Season Watched ★";
     markBtn.addEventListener("click", async () => {
       await api.setCollectionWatched(state.query.collection_id!, true);
-      await refreshDashboard();
-      await loadCatalog();
+      await refreshAfterWatchChange();
     });
     bar.appendChild(markBtn);
   }
@@ -783,10 +794,20 @@ function renderBrowse(): void {
 
 async function loadMindMap(): Promise<void> {
   try {
-    state.mindMap = await api.getMindMap();
-    renderMindMapView(
+    const [payload, characters] = await Promise.all([
+      api.getMindMap(),
+      state.characters.length > 0 ? Promise.resolve(state.characters) : api.listCharacters(null, null),
+    ]);
+    state.mindMap = payload;
+    state.characters = characters;
+    renderQuestMapView(
       els.views.mindmap,
-      state.mindMap,
+      {
+        payload,
+        eras: state.dashboard?.eras ?? [],
+        collections: state.dashboard?.collections ?? [],
+        characters: state.characters,
+      },
       (collectionId) => {
         state.query.collection_id = collectionId;
         state.query.era_id = "all";
@@ -853,8 +874,27 @@ function renderCharacters(): void {
     row.appendChild(b);
   }
 
+  const previewToggle = document.createElement("button");
+  previewToggle.type = "button";
+  previewToggle.className = state.showLockedPreview ? "game-btn btn-purple" : "game-btn btn-white";
+  previewToggle.textContent = state.showLockedPreview ? "Peek Mode: ON" : "Peek Locked Art";
+  previewToggle.addEventListener("click", () => {
+    state.showLockedPreview = !state.showLockedPreview;
+    renderCharacters();
+  });
+  row.appendChild(previewToggle);
+
   bar.append(search, row);
   container.appendChild(bar);
+
+  const unlockedCount = state.characters.filter((c) => c.unlocked).length;
+  const stats = document.createElement("div");
+  stats.className = "section-header";
+  const sLeft = document.createElement("span");
+  sLeft.className = "section-meta";
+  sLeft.textContent = `${unlockedCount} / ${state.characters.length} Characters Unlocked — Watch episodes to unlock new heroes & level them up!`;
+  stats.appendChild(sLeft);
+  container.appendChild(stats);
 
   const shelf = document.createElement("div");
   shelf.className = "toybox-shelf";
@@ -873,53 +913,152 @@ function renderArcs(): void {
   container.replaceChildren();
   if (!dash) return;
 
-  const grid = document.createElement("div");
-  grid.className = "episode-grid";
-  for (const col of dash.collections) {
-    const card = document.createElement("article");
-    card.className = "quest-card";
-
-    const thumb = document.createElement("button");
-    thumb.type = "button";
-    thumb.className = "quest-thumb-btn";
-    thumb.addEventListener("click", () => {
-      state.query.collection_id = col.id;
-      state.query.era_id = "all";
-      state.query.page = 1;
-      switchView("browse");
-    });
-    const img = document.createElement("img");
-    img.src = getEraBanner(col.era_id);
-    img.alt = col.title;
-    img.loading = "lazy";
-    const badge = document.createElement("span");
-    badge.className = "thumb-code-badge";
-    badge.textContent = `${col.code} · ${col.release_year}`;
-    thumb.append(img, badge);
-
-    const body = document.createElement("div");
-    body.className = "quest-card-body";
-    const title = document.createElement("h3");
-    title.className = "quest-card-title";
-    title.textContent = col.title;
-    const syn = document.createElement("p");
-    syn.className = "section-meta";
-    syn.textContent = col.synopsis;
+  // Format filter bar for clean Timeline organization
+  const filterRow = document.createElement("div");
+  filterRow.className = "world-tab-bar";
+  for (const [label, val, cls] of [
+    ["All Timeline Entries", "all", "btn-gold"],
+    ["Main Seasons", "season", "btn-red"],
+    ["Specials & Miniseries", "special_mini", "btn-blue"],
+    ["Shorts", "short", "btn-green"],
+  ] as const) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "game-btn btn-gold";
-    btn.textContent = "View Episodes";
+    btn.className = `game-btn ${state.timelineKindFilter === val ? cls : "btn-white"}`;
+    btn.textContent = label;
     btn.addEventListener("click", () => {
-      state.query.collection_id = col.id;
-      state.query.era_id = "all";
-      state.query.page = 1;
-      switchView("browse");
+      state.timelineKindFilter = val;
+      renderArcs();
     });
-    body.append(title, syn, btn);
-    card.append(thumb, body);
-    grid.appendChild(card);
+    filterRow.appendChild(btn);
   }
-  container.appendChild(grid);
+  container.appendChild(filterRow);
+
+  let stepCounter = 1;
+  for (const era of dash.eras) {
+    const eraCols = dash.collections.filter((col) => {
+      if (col.era_id !== era.id) return false;
+      if (state.timelineKindFilter === "season") return col.kind === "season";
+      if (state.timelineKindFilter === "special_mini") {
+        return col.kind === "special" || col.kind === "miniseries";
+      }
+      if (state.timelineKindFilter === "short") return col.kind === "short";
+      return true;
+    });
+    if (eraCols.length === 0) continue;
+
+    const section = document.createElement("section");
+    section.className = "timeline-era-section";
+
+    const banner = document.createElement("div");
+    banner.className = "timeline-era-banner";
+    const bg = document.createElement("img");
+    bg.src = getEraBanner(era.id);
+    bg.alt = "";
+    const content = document.createElement("div");
+    content.className = "timeline-era-banner-content";
+    const h = document.createElement("h2");
+    h.className = "section-heading";
+    h.style.color = "#FFFFFF";
+    h.textContent = `${era.name} (${era.years})`;
+    const desc = document.createElement("div");
+    desc.style.fontSize = "13px";
+    desc.style.color = "#FEF3C7";
+    desc.textContent = era.description;
+    content.append(h, desc);
+
+    const progBadge = document.createElement("span");
+    progBadge.className = "brick-pill pill-gold";
+    progBadge.style.position = "relative";
+    progBadge.style.zIndex = "1";
+    progBadge.textContent = `${era.watched_episodes} / ${era.total_episodes} Watched`;
+    banner.append(bg, content, progBadge);
+
+    const track = document.createElement("div");
+    track.className = "timeline-track";
+
+    for (const col of eraCols) {
+      const row = document.createElement("div");
+      row.className = "timeline-row";
+
+      const thumb = document.createElement("img");
+      thumb.className = "timeline-row-thumb";
+      thumb.src = getSeasonBackdrop(col.id, col.era_id);
+      thumb.alt = col.title;
+      thumb.loading = "lazy";
+
+      const info = document.createElement("div");
+      info.style.display = "flex";
+      info.style.flexDirection = "column";
+      info.style.gap = "4px";
+
+      const pills = document.createElement("div");
+      pills.className = "inline-actions";
+      const step = document.createElement("span");
+      step.className = "brick-pill pill-gold";
+      step.textContent = `#${stepCounter} · ${col.code} · ${col.release_year}`;
+      const kind = document.createElement("span");
+      kind.className = "brick-pill pill-blue";
+      kind.textContent = `${col.kind} · ${col.canon_status.replace("_", " ")}`;
+      const done = col.total_episodes > 0 && col.watched_episodes >= col.total_episodes;
+      const count = document.createElement("span");
+      count.className = done ? "brick-pill pill-green" : "brick-pill pill-gold";
+      count.textContent = done ? "CLEARED ★" : `${col.watched_episodes}/${col.total_episodes} eps`;
+      pills.append(step, kind, count);
+
+      const title = document.createElement("h3");
+      title.className = "quest-card-title";
+      title.textContent = col.title;
+
+      const syn = document.createElement("div");
+      syn.className = "section-meta";
+      syn.textContent = col.synopsis;
+      info.append(pills, title, syn);
+
+      const openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.className = "game-btn btn-gold";
+      openBtn.textContent = "Open Chapter";
+      openBtn.addEventListener("click", () => {
+        state.query.collection_id = col.id;
+        state.query.era_id = "all";
+        state.query.page = 1;
+        switchView("browse");
+      });
+
+      row.append(thumb, info, openBtn);
+      track.appendChild(row);
+      stepCounter += 1;
+    }
+
+    section.append(banner, track);
+    container.appendChild(section);
+  }
+}
+
+async function refreshAfterWatchChange(): Promise<void> {
+  const prevMap = new Map(state.characters.map((c) => [c.character.id, c]));
+  await Promise.all([refreshDashboard(), loadCharacters()]);
+  if (state.view === "browse") await loadCatalog();
+  if (state.view === "mindmap") await loadMindMap();
+
+  const newlyUnlocked: string[] = [];
+  const leveledUp: string[] = [];
+  for (const item of state.characters) {
+    const prev = prevMap.get(item.character.id);
+    if (!prev) continue;
+    if (!prev.unlocked && item.unlocked) {
+      newlyUnlocked.push(item.character.name);
+    } else if (item.level > prev.level) {
+      leveledUp.push(`${item.character.name} (LVL ${item.level})`);
+    }
+  }
+  const parts: string[] = [];
+  if (newlyUnlocked.length > 0) parts.push(`★ UNLOCKED: ${newlyUnlocked.slice(0, 4).join(", ")}`);
+  if (leveledUp.length > 0) parts.push(`⬆ LEVEL UP: ${leveledUp.slice(0, 4).join(", ")}`);
+  if (parts.length > 0) {
+    showNotice(parts.join("  •  "));
+  }
 }
 
 function renderImportAndHealth(): void {

@@ -15,6 +15,30 @@ export function getEraBanner(eraId: string): string {
   }
 }
 
+export function getSeasonBackdrop(collectionId: string, eraId: string): string {
+  switch (collectionId) {
+    case "s04":
+    case "chen_shorts":
+    case "the_island":
+      return "/assets/seasons/tournament.jpg";
+    case "s05":
+    case "day_of_departed":
+    case "s06":
+    case "tall_tales":
+      return "/assets/seasons/ghost.jpg";
+    case "s11_ice":
+    case "s13":
+    case "s07":
+      return "/assets/seasons/mountain.jpg";
+    case "s03":
+    case "decoded":
+    case "s15":
+      return "/assets/seasons/crystal.jpg";
+    default:
+      return getEraBanner(eraId);
+  }
+}
+
 export function getEraBrickTheme(eraId: string): string {
   switch (eraId) {
     case "classic":
@@ -30,31 +54,38 @@ export function getEraBrickTheme(eraId: string): string {
   }
 }
 
+const CHARACTER_PORTRAIT_MAP: Record<string, string> = {
+  kai: "/assets/minifigs/fire.jpg",
+  jay: "/assets/minifigs/lightning.jpg",
+  zane: "/assets/minifigs/ice.jpg",
+  cole: "/assets/minifigs/earth.jpg",
+  lloyd: "/assets/minifigs/energy.jpg",
+  nya: "/assets/minifigs/water.jpg",
+  wu: "/assets/minifigs/master.jpg",
+  garmadon: "/assets/minifigs/villain.jpg",
+  riyu: "/assets/minifigs/dragon.jpg",
+  arin: "/assets/minifigs/arin.jpg",
+  sora: "/assets/minifigs/sora.jpg",
+  wyldfyre: "/assets/minifigs/wyldfyre.jpg",
+  pixal: "/assets/minifigs/pixal.jpg",
+  misako: "/assets/minifigs/misako.jpg",
+  pythor: "/assets/minifigs/pythor.jpg",
+  overlord: "/assets/minifigs/overlord.jpg",
+  chen: "/assets/minifigs/chen.jpg",
+  morro: "/assets/minifigs/morro.jpg",
+  nadakhan: "/assets/minifigs/nadakhan.jpg",
+  harumi: "/assets/minifigs/harumi.jpg",
+  aspheera: "/assets/minifigs/aspheera.jpg",
+  kalmaar: "/assets/minifigs/kalmaar.jpg",
+  ras: "/assets/minifigs/ras.jpg",
+};
+
 export function getCharacterPortrait(
   characterId: string,
-  faction = "",
-  element = "",
+  _faction = "",
+  _element = "",
 ): string {
-  const id = characterId.toLowerCase();
-  if (id === "kai" || id === "wyldfyre") return "/assets/minifigs/fire.jpg";
-  if (id === "jay") return "/assets/minifigs/lightning.jpg";
-  if (id === "zane") return "/assets/minifigs/ice.jpg";
-  if (id === "cole" || id === "arin") return "/assets/minifigs/earth.jpg";
-  if (id === "lloyd") return "/assets/minifigs/energy.jpg";
-  if (id === "nya" || id === "sora") return "/assets/minifigs/water.jpg";
-  if (id === "wu" || id === "misako" || id === "pixal") return "/assets/minifigs/master.jpg";
-  if (id === "riyu") return "/assets/minifigs/dragon.jpg";
-  if (faction.toLowerCase().includes("villain")) return "/assets/minifigs/villain.jpg";
-
-  const el = element.toLowerCase();
-  if (el.includes("fire") || el.includes("heat")) return "/assets/minifigs/fire.jpg";
-  if (el.includes("lightning")) return "/assets/minifigs/lightning.jpg";
-  if (el.includes("ice")) return "/assets/minifigs/ice.jpg";
-  if (el.includes("earth")) return "/assets/minifigs/earth.jpg";
-  if (el.includes("energy")) return "/assets/minifigs/energy.jpg";
-  if (el.includes("water") || el.includes("tech")) return "/assets/minifigs/water.jpg";
-  if (el.includes("dragon")) return "/assets/minifigs/dragon.jpg";
-  return "/assets/minifigs/master.jpg";
+  return CHARACTER_PORTRAIT_MAP[characterId.toLowerCase()] ?? "/assets/minifigs/master.jpg";
 }
 
 export function getNinjaRank(watchedEpisodes: number): {
@@ -69,6 +100,11 @@ export function getNinjaRank(watchedEpisodes: number): {
   if (watchedEpisodes >= 25) return { title: "Elemental Ninja", studCoins, nextRankAt: 75 };
   if (watchedEpisodes >= 5) return { title: "Dojo Student", studCoins, nextRankAt: 25 };
   return { title: "Ninja Recruit", studCoins, nextRankAt: 5 };
+}
+
+export function getMinifigUnlockLevel(variantIndex: number): number {
+  const tiers = [1, 3, 6, 10, 14];
+  return tiers[variantIndex] ?? 1 + variantIndex * 3;
 }
 
 const OWNED_FIGS_KEY = "spinjitzu_atlas_owned_minifigs_v1";

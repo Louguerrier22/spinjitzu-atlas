@@ -1,5 +1,5 @@
-import { getCharacterPortrait, getEraBanner, HERO_MONASTERY_ART } from "./assets";
-import type { MindMapEdge, MindMapNode, MindMapPayload } from "./types";
+import { getCharacterPortrait, getSeasonBackdrop, HERO_MONASTERY_ART } from "./assets";
+import type { CharacterSummary, Collection, EraSummary, MindMapEdge, MindMapNode, MindMapPayload } from "./types";
 
 export type MindMapMode = "timeline" | "characters";
 
@@ -10,6 +10,9 @@ interface PositionedNode {
   r: number;
 }
 
+/**
+ * Pure layout helper kept exported for unit tests and the Character Web view.
+ */
 export function computeMindMapLayout(
   payload: MindMapPayload,
   mode: MindMapMode,
@@ -21,24 +24,20 @@ export function computeMindMapLayout(
     const eras = payload.nodes.filter((n) => n.kind === "era");
     const cols = payload.nodes.filter((n) => n.kind === "collection");
 
-    if (root) {
-      positioned.push({ node: root, x: 560, y: 74, r: 34 });
-    }
-
-    const eraSpacing = 270;
-    const startX = 155;
+    if (root) positioned.push({ node: root, x: 560, y: 74, r: 34 });
     eras.forEach((era, idx) => {
-      const ex = startX + idx * eraSpacing;
-      const ey = 198;
-      positioned.push({ node: era, x: ex, y: ey, r: 26 });
-
-      const eraCols = cols.filter((c) => c.group === era.ref_id);
-      eraCols.forEach((col, cIdx) => {
-        const colOffset = cIdx % 2 === 0 ? -56 : 56;
-        const cx = ex + colOffset;
-        const cy = 308 + cIdx * 74;
-        positioned.push({ node: col, x: cx, y: cy, r: 19 });
-      });
+      const ex = 155 + idx * 270;
+      positioned.push({ node: era, x: ex, y: 198, r: 26 });
+      cols
+        .filter((c) => c.group === era.ref_id)
+        .forEach((col, cIdx) => {
+          positioned.push({
+            node: col,
+            x: ex + (cIdx % 2 === 0 ? -56 : 56),
+            y: 308 + cIdx * 74,
+            r: 19,
+          });
+        });
     });
 
     const nodeIds = new Set(positioned.map((p) => p.node.id));
@@ -79,343 +78,329 @@ export function computeMindMapLayout(
   return { nodes: positioned, edges };
 }
 
-export function renderMindMapView(
+export interface QuestMapData {
+  payload: MindMapPayload;
+  eras: EraSummary[];
+  collections: Collection[];
+  characters: CharacterSummary[];
+}
+
+/**
+ * Reworked spacious, kid-friendly Quest Map:
+ * - Pick any of the 4 Era Worlds (or Hero & Villain Connections) via big colorful tabs.
+ * - Shows large, illustrated Adventure Island stops along a winding golden trail — zero tiny squinting circles!
+ * - Docked right-hand Inspector Card shows full art, progress, story bridges, and 1-click "Play Episodes!".
+ */
+export function renderQuestMapView(
   container: HTMLElement,
-  payload: MindMapPayload,
+  data: QuestMapData,
   onSelectCollection: (collectionId: string) => void,
   onSelectCharacter: (characterId: string) => void,
 ): void {
   container.replaceChildren();
 
-  let mode: MindMapMode = "timeline";
-  let zoom = 1;
-  let panX = 0;
-  let panY = 0;
-  let filterText = "";
-  let selected: MindMapNode | null = null;
+  let activeTab: string = data.eras[0]?.id ?? "classic";
+  let selectedCollection: Collection | null =
+    data.collections.find((c) => c.era_id === activeTab) ?? data.collections[0] ?? null;
+  let selectedCharacter: CharacterSummary | null = null;
 
-  const controls = document.createElement("div");
-  controls.className = "section-header";
-
-  const modeGroup = document.createElement("div");
-  modeGroup.className = "order-switch";
-  const btnTimeline = document.createElement("button");
-  btnTimeline.type = "button";
-  btnTimeline.className = "order-btn is-active";
-  btnTimeline.textContent = "Adventure Islands";
-  const btnChars = document.createElement("button");
-  btnChars.type = "button";
-  btnChars.className = "order-btn";
-  btnChars.textContent = "Hero & Villain Web";
-  modeGroup.append(btnTimeline, btnChars);
-
-  const searchInput = document.createElement("input");
-  searchInput.type = "search";
-  searchInput.className = "input";
-  searchInput.style.maxWidth = "280px";
-  searchInput.placeholder = "Find island or ninja...";
-  searchInput.setAttribute("aria-label", "Find mind map node");
-
-  const zoomGroup = document.createElement("div");
-  zoomGroup.className = "inline-actions";
-  const btnZoomOut = document.createElement("button");
-  btnZoomOut.type = "button";
-  btnZoomOut.className = "game-btn btn-white";
-  btnZoomOut.textContent = "-";
-  btnZoomOut.setAttribute("aria-label", "Zoom out");
-  const btnZoomIn = document.createElement("button");
-  btnZoomIn.type = "button";
-  btnZoomIn.className = "game-btn btn-white";
-  btnZoomIn.textContent = "+";
-  btnZoomIn.setAttribute("aria-label", "Zoom in");
-  const btnReset = document.createElement("button");
-  btnReset.type = "button";
-  btnReset.className = "game-btn btn-blue";
-  btnReset.textContent = "Reset Map";
-  zoomGroup.append(btnZoomOut, btnZoomIn, btnReset);
-
-  controls.append(modeGroup, searchInput, zoomGroup);
+  const worldTabs = document.createElement("div");
+  worldTabs.className = "world-tab-bar";
 
   const layout = document.createElement("div");
   layout.className = "quest-map-layout";
 
-  const canvasWrap = document.createElement("div");
-  canvasWrap.className = "quest-map-canvas";
+  const board = document.createElement("div");
+  board.className = "island-board";
 
   const inspector = document.createElement("aside");
   inspector.className = "inspector-card";
   inspector.setAttribute("aria-label", "Adventure Inspector");
 
-  const svgNS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(svgNS, "svg");
-  svg.setAttribute("class", "mindmap-svg");
-  svg.setAttribute("viewBox", "0 0 1120 780");
-  svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", "Interactive Ninjago Quest Map");
+  layout.append(board, inspector);
 
-  const viewport = document.createElementNS(svgNS, "g");
-  svg.appendChild(viewport);
-  canvasWrap.appendChild(svg);
-  layout.append(canvasWrap, inspector);
+  const tabDefs: { id: string; label: string; btnClass: string }[] = [
+    { id: "classic", label: "1. Classic Realm", btnClass: "btn-red" },
+    { id: "oni", label: "2. Oni Trilogy", btnClass: "btn-purple" },
+    { id: "wildbrain", label: "3. WildBrain Worlds", btnClass: "btn-blue" },
+    { id: "dragons_rising", label: "4. Dragons Rising", btnClass: "btn-gold" },
+    { id: "heroes", label: "Hero & Villain Web", btnClass: "btn-green" },
+  ];
 
-  function applyTransform(): void {
-    viewport.setAttribute("transform", `translate(${panX}, ${panY}) scale(${zoom})`);
+  function renderTabs(): void {
+    worldTabs.replaceChildren();
+    for (const t of tabDefs) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `game-btn ${activeTab === t.id ? t.btnClass : "btn-white"}`;
+      btn.textContent = t.label;
+      btn.addEventListener("click", () => {
+        activeTab = t.id;
+        if (t.id === "heroes") {
+          selectedCollection = null;
+          selectedCharacter = data.characters[0] ?? null;
+        } else {
+          selectedCharacter = null;
+          selectedCollection = data.collections.find((c) => c.era_id === t.id) ?? null;
+        }
+        renderTabs();
+        renderBoard();
+        renderInspector();
+      });
+      worldTabs.appendChild(btn);
+    }
   }
 
   function renderInspector(): void {
     inspector.replaceChildren();
     const hdr = document.createElement("div");
     hdr.className = "inspector-header";
-    hdr.textContent = selected ? selected.kind.toUpperCase() : "QUEST MAP INSPECTOR";
-
     const body = document.createElement("div");
     body.className = "inspector-body";
 
-    const img = document.createElement("img");
-    img.className = "inspector-art";
-    img.alt = "";
-    if (!selected || selected.kind === "root") {
-      img.src = HERO_MONASTERY_ART;
-    } else if (selected.kind === "era") {
-      img.src = getEraBanner(selected.ref_id);
-    } else if (selected.kind === "collection") {
-      img.src = getEraBanner(selected.group);
-    } else {
-      img.src = getCharacterPortrait(selected.ref_id, selected.group, selected.subtitle);
-    }
-    body.appendChild(img);
+    if (selectedCollection) {
+      const col = selectedCollection;
+      hdr.textContent = `${col.code} · ${col.release_year}`;
 
-    const title = document.createElement("h3");
-    title.className = "section-heading";
-    title.textContent = selected ? selected.label : "Explore Ninjago!";
+      const img = document.createElement("img");
+      img.className = "inspector-art";
+      img.src = getSeasonBackdrop(col.id, col.era_id);
+      img.alt = col.title;
 
-    const desc = document.createElement("p");
-    desc.className = "section-meta";
-    desc.textContent = selected
-      ? selected.subtitle
-      : "Drag to fly across the map, scroll to zoom, and tap any island or ninja medallion to inspect its quests!";
-    body.append(title, desc);
+      const title = document.createElement("h3");
+      title.className = "section-heading";
+      title.textContent = col.title;
 
-    if (selected?.kind === "collection") {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "game-btn btn-green";
-      btn.textContent = "Explore Episodes!";
-      btn.addEventListener("click", () => onSelectCollection(selected!.ref_id));
-      body.appendChild(btn);
-    } else if (selected?.kind === "character") {
+      const meta = document.createElement("div");
+      meta.className = "inline-actions";
+      const kindPill = document.createElement("span");
+      kindPill.className = "brick-pill pill-blue";
+      kindPill.textContent = col.kind.toUpperCase();
+      const progPill = document.createElement("span");
+      progPill.className =
+        col.total_episodes > 0 && col.watched_episodes >= col.total_episodes
+          ? "brick-pill pill-green"
+          : "brick-pill pill-gold";
+      progPill.textContent = `${col.watched_episodes} / ${col.total_episodes} Watched`;
+      meta.append(kindPill, progPill);
+
+      const syn = document.createElement("p");
+      syn.className = "section-meta";
+      syn.textContent = col.synopsis;
+
+      const goBtn = document.createElement("button");
+      goBtn.type = "button";
+      goBtn.className = "game-btn btn-green";
+      goBtn.textContent = "Play This Chapter!";
+      goBtn.addEventListener("click", () => onSelectCollection(col.id));
+
+      body.append(img, title, meta, syn, goBtn);
+
+      // Show outgoing story bridges from MindMap edges
+      const bridges = data.payload.edges.filter(
+        (e) => e.kind === "story_bridge" && e.from === `col:${col.id}`,
+      );
+      if (bridges.length > 0) {
+        const nextLabel = document.createElement("div");
+        nextLabel.className = "section-meta";
+        nextLabel.textContent = "Leads directly to:";
+        body.appendChild(nextLabel);
+        for (const b of bridges) {
+          const targetId = b.to.replace(/^col:/, "");
+          const targetCol = data.collections.find((c) => c.id === targetId);
+          if (!targetCol) continue;
+          const jump = document.createElement("button");
+          jump.type = "button";
+          jump.className = "game-btn btn-white";
+          jump.textContent = `→ ${targetCol.title}`;
+          jump.addEventListener("click", () => {
+            activeTab = targetCol.era_id;
+            selectedCollection = targetCol;
+            renderTabs();
+            renderBoard();
+            renderInspector();
+          });
+          body.appendChild(jump);
+        }
+      }
+    } else if (selectedCharacter) {
+      const ch = selectedCharacter.character;
+      hdr.textContent = selectedCharacter.unlocked
+        ? `LVL ${selectedCharacter.level} · ${ch.element.toUpperCase()}`
+        : "MYSTERY CHARACTER";
+
+      const img = document.createElement("img");
+      img.className = selectedCharacter.unlocked ? "inspector-art" : "inspector-art is-locked-art";
+      img.src = getCharacterPortrait(ch.id, ch.faction, ch.element);
+      img.alt = ch.name;
+
+      const title = document.createElement("h3");
+      title.className = "section-heading";
+      title.textContent = ch.name;
+
+      const va = document.createElement("div");
+      va.className = "brick-pill pill-blue";
+      va.textContent = `Voice: ${ch.voice_actor}`;
+
+      const bio = document.createElement("p");
+      bio.className = "section-meta";
+      bio.textContent = selectedCharacter.unlocked
+        ? ch.bio
+        : `Watch ${ch.first_appearance} to unlock ${ch.name} and start leveling them up!`;
+
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "game-btn btn-gold";
-      btn.textContent = "Open Minifigure Card!";
-      btn.addEventListener("click", () => onSelectCharacter(selected!.ref_id));
-      body.appendChild(btn);
+      btn.textContent = "Open Minifig Dossier!";
+      btn.addEventListener("click", () => onSelectCharacter(ch.id));
+
+      body.append(img, title, va, bio, btn);
+    } else {
+      hdr.textContent = "QUEST MAP";
+      const img = document.createElement("img");
+      img.className = "inspector-art";
+      img.src = HERO_MONASTERY_ART;
+      img.alt = "";
+      const p = document.createElement("p");
+      p.className = "section-meta";
+      p.textContent = "Tap any island stop to see its story and jump straight into its episodes!";
+      body.append(img, p);
     }
 
     inspector.append(hdr, body);
   }
 
-  function draw(): void {
-    viewport.replaceChildren();
-    const { nodes, edges } = computeMindMapLayout(payload, mode);
-    const byId = new Map(nodes.map((p) => [p.node.id, p]));
-    const needle = filterText.trim().toLowerCase();
+  function renderBoard(): void {
+    board.replaceChildren();
 
-    const maxY = nodes.reduce((acc, p) => Math.max(acc, p.y + p.r + 48), 780);
-    svg.setAttribute("viewBox", `0 0 1120 ${maxY}`);
+    if (activeTab === "heroes") {
+      const title = document.createElement("div");
+      title.className = "island-board-header";
+      const h = document.createElement("h2");
+      h.className = "section-heading";
+      h.textContent = "Hero & Villain Relationship Map";
+      const sub = document.createElement("span");
+      sub.className = "section-meta";
+      sub.textContent = "Tap any character to see their allies, rivals, and unlock progress";
+      title.append(h, sub);
+      board.appendChild(title);
 
-    // Dotted golden adventure trails & relationship paths
-    for (const edge of edges) {
-      const a = byId.get(edge.from);
-      const b = byId.get(edge.to);
-      if (!a || !b) continue;
+      const grid = document.createElement("div");
+      grid.className = "island-path-grid";
+      for (const item of data.characters) {
+        const ch = item.character;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `island-stop-card ${selectedCharacter?.character.id === ch.id ? "is-selected" : ""} ${item.unlocked ? "" : "is-locked-stop"}`;
+        card.addEventListener("click", () => {
+          selectedCharacter = item;
+          renderBoard();
+          renderInspector();
+        });
 
-      const line = document.createElementNS(svgNS, "line");
-      line.setAttribute("x1", String(a.x));
-      line.setAttribute("y1", String(a.y));
-      line.setAttribute("x2", String(b.x));
-      line.setAttribute("y2", String(b.y));
-      line.setAttribute(
-        "stroke",
-        edge.kind === "story_bridge"
-          ? "#F59E0B"
-          : edge.kind === "character_relation"
-            ? "#1D4ED8"
-            : "#FFFFFF",
-      );
-      line.setAttribute("stroke-width", edge.kind === "story_bridge" ? "3.2" : "2.4");
-      line.setAttribute("stroke-opacity", "0.85");
-      if (edge.kind === "story_bridge" || edge.kind === "hierarchy") {
-        line.setAttribute("stroke-dasharray", "7 5");
+        const artWrap = document.createElement("div");
+        artWrap.className = "island-stop-art";
+        const img = document.createElement("img");
+        img.src = getCharacterPortrait(ch.id, ch.faction, ch.element);
+        img.alt = ch.name;
+        img.loading = "lazy";
+        const lvl = document.createElement("span");
+        lvl.className = item.unlocked ? "thumb-code-badge" : "thumb-dur-badge";
+        lvl.textContent = item.unlocked ? `LVL ${item.level}` : "LOCKED";
+        artWrap.append(img, lvl);
+
+        const label = document.createElement("div");
+        label.className = "island-stop-body";
+        const name = document.createElement("strong");
+        name.textContent = ch.name;
+        const el = document.createElement("span");
+        el.className = "blister-va";
+        el.textContent = `${ch.element} · ${ch.faction}`;
+        label.append(name, el);
+
+        card.append(artWrap, label);
+        grid.appendChild(card);
       }
-      viewport.appendChild(line);
-
-      if (edge.kind === "character_relation") {
-        const midX = (a.x + b.x) / 2;
-        const midY = (a.y + b.y) / 2;
-        const lbl = document.createElementNS(svgNS, "text");
-        lbl.setAttribute("x", String(midX));
-        lbl.setAttribute("y", String(midY - 5));
-        lbl.setAttribute("text-anchor", "middle");
-        lbl.setAttribute("fill", "#1E3A8A");
-        lbl.setAttribute("font-size", "11");
-        lbl.setAttribute("font-weight", "700");
-        lbl.textContent = edge.label;
-        viewport.appendChild(lbl);
-      }
+      board.appendChild(grid);
+      return;
     }
 
-    // Playful medallion nodes with crisp dark-ink game outlines
-    for (const p of nodes) {
-      const matches =
-        needle.length === 0 ||
-        p.node.label.toLowerCase().includes(needle) ||
-        p.node.subtitle.toLowerCase().includes(needle);
+    const era = data.eras.find((e) => e.id === activeTab);
+    const eraCols = data.collections.filter((c) => c.era_id === activeTab);
 
-      const g = document.createElementNS(svgNS, "g");
-      g.setAttribute("class", "mindmap-node");
-      g.setAttribute("transform", `translate(${p.x}, ${p.y})`);
-      g.setAttribute("opacity", matches ? "1" : "0.25");
-      g.setAttribute("tabindex", "0");
-      g.setAttribute("role", "button");
-      g.setAttribute("aria-label", `${p.node.label} (${p.node.subtitle})`);
-      g.style.cursor = "pointer";
+    const header = document.createElement("div");
+    header.className = "island-board-header";
+    const h = document.createElement("h2");
+    h.className = "section-heading";
+    h.textContent = era ? `${era.name} (${era.years})` : "Adventure Path";
+    const prog = document.createElement("span");
+    prog.className = "brick-pill pill-gold";
+    prog.textContent = era
+      ? `${era.watched_episodes} / ${era.total_episodes} Quests Done`
+      : `${eraCols.length} Stops`;
+    header.append(h, prog);
+    board.appendChild(header);
 
-      const selectNode = () => {
-        selected = p.node;
+    const pathGrid = document.createElement("div");
+    pathGrid.className = "island-path-grid";
+
+    eraCols.forEach((col, idx) => {
+      const done = col.total_episodes > 0 && col.watched_episodes >= col.total_episodes;
+      const pct = col.total_episodes > 0 ? Math.round((col.watched_episodes / col.total_episodes) * 100) : 0;
+
+      const stop = document.createElement("button");
+      stop.type = "button";
+      stop.className = `island-stop-card ${selectedCollection?.id === col.id ? "is-selected" : ""} ${done ? "is-cleared" : ""}`;
+      stop.addEventListener("click", () => {
+        selectedCollection = col;
+        renderBoard();
         renderInspector();
-        draw();
-      };
-
-      const shadow = document.createElementNS(svgNS, "circle");
-      shadow.setAttribute("cy", "4");
-      shadow.setAttribute("r", String(p.r));
-      shadow.setAttribute("fill", "rgba(35, 24, 17, 0.28)");
-
-      const circle = document.createElementNS(svgNS, "circle");
-      circle.setAttribute("r", String(p.r));
-      circle.setAttribute("fill", p.node.kind === "root" ? "#F59E0B" : "#FFF8EA");
-      circle.setAttribute("stroke", selected?.id === p.node.id ? "#DC2626" : p.node.accent || "#231811");
-      circle.setAttribute("stroke-width", selected?.id === p.node.id ? "4.5" : "3");
-
-      const badge = document.createElementNS(svgNS, "text");
-      badge.setAttribute("y", "4");
-      badge.setAttribute("text-anchor", "middle");
-      badge.setAttribute("fill", "#231811");
-      badge.setAttribute("font-size", "11");
-      badge.setAttribute("font-weight", "800");
-      badge.textContent = p.node.label.slice(0, 3).toUpperCase();
-
-      const pillBg = document.createElementNS(svgNS, "rect");
-      const labelStr = p.node.label.length > 24 ? `${p.node.label.slice(0, 22)}…` : p.node.label;
-      const pillW = Math.max(66, labelStr.length * 6.8 + 14);
-      pillBg.setAttribute("x", String(-pillW / 2));
-      pillBg.setAttribute("y", String(p.r + 5));
-      pillBg.setAttribute("width", String(pillW));
-      pillBg.setAttribute("height", "20");
-      pillBg.setAttribute("rx", "8");
-      pillBg.setAttribute("fill", "#FFFFFF");
-      pillBg.setAttribute("stroke", "#3A2618");
-      pillBg.setAttribute("stroke-width", "1.5");
-
-      const text = document.createElementNS(svgNS, "text");
-      text.setAttribute("y", String(p.r + 19));
-      text.setAttribute("text-anchor", "middle");
-      text.setAttribute("fill", "#231811");
-      text.setAttribute("font-size", "11");
-      text.setAttribute("font-weight", "700");
-      text.textContent = labelStr;
-
-      g.append(shadow, circle, badge, pillBg, text);
-      g.addEventListener("click", selectNode);
-      g.addEventListener("keydown", (ev) => {
-        if (ev.key === "Enter" || ev.key === " ") {
-          ev.preventDefault();
-          selectNode();
-        }
       });
-      viewport.appendChild(g);
-    }
+      stop.addEventListener("dblclick", () => onSelectCollection(col.id));
 
-    applyTransform();
+      const artWrap = document.createElement("div");
+      artWrap.className = "island-stop-art";
+      const img = document.createElement("img");
+      img.src = getSeasonBackdrop(col.id, col.era_id);
+      img.alt = col.title;
+      img.loading = "lazy";
+
+      const stepBadge = document.createElement("span");
+      stepBadge.className = "thumb-code-badge";
+      stepBadge.textContent = `#${idx + 1} · ${col.code}`;
+
+      const statusBadge = document.createElement("span");
+      statusBadge.className = "thumb-dur-badge";
+      statusBadge.textContent = done ? "CLEARED ★" : `${col.watched_episodes}/${col.total_episodes}`;
+
+      artWrap.append(img, stepBadge, statusBadge);
+
+      const body = document.createElement("div");
+      body.className = "island-stop-body";
+      const title = document.createElement("strong");
+      title.textContent = col.title;
+      const sub = document.createElement("span");
+      sub.className = "blister-va";
+      sub.textContent = `${col.kind} · ${col.release_year}`;
+
+      const track = document.createElement("div");
+      track.className = "xp-track";
+      track.style.height = "8px";
+      const fill = document.createElement("div");
+      fill.className = done ? "xp-fill is-done" : "xp-fill";
+      fill.style.width = `${pct}%`;
+      track.appendChild(fill);
+
+      body.append(title, sub, track);
+      stop.append(artWrap, body);
+      pathGrid.appendChild(stop);
+    });
+
+    board.appendChild(pathGrid);
   }
 
-  let dragging = false;
-  let lastX = 0;
-  let lastY = 0;
-  svg.addEventListener("pointerdown", (e) => {
-    if ((e.target as Element).closest(".mindmap-node")) return;
-    dragging = true;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    svg.setPointerCapture(e.pointerId);
-  });
-  svg.addEventListener("pointermove", (e) => {
-    if (!dragging) return;
-    panX += e.clientX - lastX;
-    panY += e.clientY - lastY;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    applyTransform();
-  });
-  svg.addEventListener("pointerup", () => {
-    dragging = false;
-  });
-  svg.addEventListener(
-    "wheel",
-    (e) => {
-      e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.12 : 0.89;
-      zoom = Math.min(2.4, Math.max(0.45, zoom * factor));
-      applyTransform();
-    },
-    { passive: false },
-  );
-
-  btnZoomIn.addEventListener("click", () => {
-    zoom = Math.min(2.4, zoom * 1.2);
-    applyTransform();
-  });
-  btnZoomOut.addEventListener("click", () => {
-    zoom = Math.max(0.45, zoom * 0.82);
-    applyTransform();
-  });
-  btnReset.addEventListener("click", () => {
-    zoom = 1;
-    panX = 0;
-    panY = 0;
-    applyTransform();
-  });
-
-  btnTimeline.addEventListener("click", () => {
-    mode = "timeline";
-    btnTimeline.classList.add("is-active");
-    btnChars.classList.remove("is-active");
-    zoom = 1;
-    panX = 0;
-    panY = 0;
-    selected = null;
-    renderInspector();
-    draw();
-  });
-  btnChars.addEventListener("click", () => {
-    mode = "characters";
-    btnChars.classList.add("is-active");
-    btnTimeline.classList.remove("is-active");
-    zoom = 1;
-    panX = 0;
-    panY = 0;
-    selected = null;
-    renderInspector();
-    draw();
-  });
-
-  searchInput.addEventListener("input", () => {
-    filterText = searchInput.value;
-    draw();
-  });
-
+  renderTabs();
+  renderBoard();
   renderInspector();
-  draw();
-  container.append(controls, layout);
+  container.append(worldTabs, layout);
 }

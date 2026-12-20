@@ -21,6 +21,8 @@ export interface Collection {
   synopsis: string;
   chronological_rank: number;
   release_rank: number;
+  total_episodes: number;
+  watched_episodes: number;
 }
 
 export interface VideoSource {
@@ -112,6 +114,11 @@ export interface CharacterSummary {
   character: Character;
   minifigure_count: number;
   collection_count: number;
+  watched_appearances: number;
+  unlocked: boolean;
+  level: number;
+  xp_in_level: number;
+  xp_for_next: number;
 }
 
 export interface CharacterRelationView {
@@ -126,6 +133,11 @@ export interface CharacterDetail {
   minifigures: Minifigure[];
   collections: Collection[];
   relations: CharacterRelationView[];
+  watched_appearances: number;
+  unlocked: boolean;
+  level: number;
+  xp_in_level: number;
+  xp_for_next: number;
 }
 
 export interface MindMapNode {
