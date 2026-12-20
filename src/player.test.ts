@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { computeMindMapLayout } from "./mindmap";
+import {
+  buildOfficialYoutubeEmbedUrl,
+  computeSegmentBounds,
+  formatDuration,
+} from "./player";
+
+describe("player helpers", () => {
+  it("formats durations cleanly", () => {
+    expect(formatDuration(0)).toBe("0:00");
+    expect(formatDuration(75)).toBe("1:15");
+    expect(formatDuration(1320)).toBe("22:00");
+    expect(formatDuration(3661)).toBe("1:01:01");
+  });
+
+  it("computes compilation segment bounds accurately", () => {
+    const split = computeSegmentBounds(600, 1260, 1320);
+    expect(split).toEqual({ start: 600, end: 1260, duration: 660 });
+
+    const standalone = computeSegmentBounds(0, null, 1320);
+    expect(standalone).toEqual({ start: 0, end: 1320, duration: 1320 });
+  });
+
+  it("builds strict youtube-nocookie embed URLs and rejects invalid IDs", () => {
+    const url = buildOfficialYoutubeEmbedUrl("dQw4w9WgXcQ", 600, 1260);
+    expect(url).toContain("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?");
+    expect(url).toContain("start=600");
+    expect(url).toContain("end=1260");
+
+    expect(buildOfficialYoutubeEmbedUrl("invalid<script>", 0, null)).toBeNull();
+    expect(buildOfficialYoutubeEmbedUrl("tooShort", 0, null)).toBeNull();
+  });
+});
+
+describe("mindmap layout", () => {
+  it("positions timeline and character modes cleanly", () => {
+    const sample = {
+      nodes: [
+        { id: "root", kind: "root", label: "Ninjago Universe", subtitle: "", group: "universe", accent: "#F5A623", ref_id: "root" },
+        { id: "era:classic", kind: "era", label: "Classic", subtitle: "2011-2017", group: "classic", accent: "#F5A623", ref_id: "classic" },
+        { id: "col:s01", kind: "collection", label: "S01", subtitle: "season", group: "classic", accent: "#38BDF8", ref_id: "s01" },
+        { id: "char:kai", kind: "character", label: "Kai", subtitle: "Fire", group: "Ninja", accent: "#EF4444", ref_id: "kai" },
+        { id: "char:nya", kind: "character", label: "Nya", subtitle: "Water", group: "Ninja", accent: "#06B6D4", ref_id: "nya" },
+      ],
+      edges: [
+        { from: "root", to: "era:classic", label: "era", kind: "hierarchy" },
+        { from: "era:classic", to: "col:s01", label: "contains", kind: "hierarchy" },
+        { from: "char:kai", to: "char:nya", label: "Siblings", kind: "character_relation" },
+      ],
+    };
+
+    const timeline = computeMindMapLayout(sample, "timeline");
+    expect(timeline.nodes).toHaveLength(3);
+    expect(timeline.edges).toHaveLength(2);
+
+    const chars = computeMindMapLayout(sample, "characters");
+    expect(chars.nodes).toHaveLength(2);
+    expect(chars.edges).toHaveLength(1);
+  });
+});

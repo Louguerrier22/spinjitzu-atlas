@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spinjitzu Atlas — Open-Source Ninjago Platform</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div id="app" class="app-shell">
+      <aside class="nav-rail" aria-label="Primary navigation">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">SA</div>
+          <div>
+            <div class="brand-name">Spinjitzu Atlas</div>
+            <div class="brand-sub">Open-Source Ninjago Hub</div>
+          </div>
+        </div>
+        <nav class="nav-list" role="tablist" aria-label="Sections">
+          <button type="button" class="nav-btn is-active" data-view="home" role="tab" aria-selected="true">
+            <span class="nav-icon" aria-hidden="true">&#9654;</span>
+            <span>Home</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="browse" role="tab" aria-selected="false">
+            <span class="nav-icon" aria-hidden="true">&#9776;</span>
+            <span>Catalog</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="mindmap" role="tab" aria-selected="false">
+            <span class="nav-icon" aria-hidden="true">&#9673;</span>
+            <span>Mind Map</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="characters" role="tab" aria-selected="false">
+            <span class="nav-icon" aria-hidden="true">&#9733;</span>
+            <span>Characters &amp; Figs</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="arcs" role="tab" aria-selected="false">
+            <span class="nav-icon" aria-hidden="true">&#8644;</span>
+            <span>Timeline Arcs</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="import" role="tab" aria-selected="false">
+            <span class="nav-icon" aria-hidden="true">&#8635;</span>
+            <span>Import &amp; Health</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="settings" role="tab" aria-selected="false">
+            <span class="nav-icon" aria-hidden="true">&#9881;</span>
+            <span>Settings</span>
+          </button>
+        </nav>
+        <div class="rail-footer" id="rail-progress" aria-live="polite"></div>
+      </aside>
+
+      <main id="main-content" class="main-stage" tabindex="-1">
+        <header class="top-bar">
+          <div class="top-bar-left">
+            <h1 id="page-title" class="page-title">Home</h1>
+            <span id="order-badge" class="pill pill-accent">Story Chronology</span>
+          </div>
+          <div class="top-bar-actions">
+            <div class="order-toggle" role="group" aria-label="Timeline order">
+              <button type="button" id="btn-order-chrono" class="seg-btn is-active" aria-pressed="true">Chronology</button>
+              <button type="button" id="btn-order-release" class="seg-btn" aria-pressed="false">Release</button>
+            </div>
+          </div>
+        </header>
+
+        <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <section id="view-home" class="view-panel"></section>
+        <section id="view-browse" class="view-panel" hidden></section>
+        <section id="view-mindmap" class="view-panel" hidden></section>
+        <section id="view-characters" class="view-panel" hidden></section>
+        <section id="view-arcs" class="view-panel" hidden></section>
+        <section id="view-import" class="view-panel" hidden></section>
+        <section id="view-settings" class="view-panel" hidden></section>
+      </main>
+    </div>
+
+    <dialog id="player-dialog" class="player-dialog" aria-labelledby="player-title">
+      <div class="player-shell">
+        <header class="player-header">
+          <div class="player-meta">
+            <span id="player-code" class="pill pill-accent"></span>
+            <h2 id="player-title" class="player-title"></h2>
+          </div>
+          <div class="player-header-actions">
+            <button type="button" id="btn-fullscreen" class="btn btn-ghost" title="Toggle Fullscreen (F)">Fullscreen</button>
+            <button type="button" id="btn-close-player" class="btn btn-ghost" aria-label="Close player">Close</button>
+          </div>
+        </header>
+
+        <div id="player-stage" class="player-stage"></div>
+
+        <div id="up-next-bar" class="up-next-bar" hidden>
+          <span id="up-next-text"></span>
+          <div class="up-next-actions">
+            <button type="button" id="btn-up-next-now" class="btn btn-primary">Play Next</button>
+            <button type="button" id="btn-up-next-cancel" class="btn btn-ghost">Cancel</button>
+          </div>
+        </div>
+
+        <div id="player-details" class="player-details"></div>
+      </div>
+    </dialog>
+
+    <dialog id="character-dialog" class="player-dialog" aria-labelledby="char-dialog-title">
+      <div class="player-shell">
+        <header class="player-header">
+          <div class="player-meta">
+            <span id="char-dialog-badge" class="pill pill-accent"></span>
+            <h2 id="char-dialog-title" class="player-title"></h2>
+          </div>
+          <div class="player-header-actions">
+            <button type="button" id="btn-close-character" class="btn btn-ghost" aria-label="Close character profile">Close</button>
+          </div>
+        </header>
+        <div id="character-dialog-body" class="player-details"></div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,37 @@
+[package]
+name = "spinjitzu-atlas"
+version = "0.1.0"
+description = "Spinjitzu Atlas — Lightweight native Rust open-source desktop platform for the entire LEGO Ninjago universe."
+authors = ["Louguerrier22"]
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/Louguerrier22/spinjitzu-atlas"
+
+[lib]
+name = "spinjitzu_atlas_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+url = "2"
+thiserror = "2"
+open = "5"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
