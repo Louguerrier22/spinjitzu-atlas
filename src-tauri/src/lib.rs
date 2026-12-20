@@ -74,6 +74,7 @@ pub fn run() {
             commands::save_watch_progress,
             commands::set_watched,
             commands::set_collection_watched,
+            commands::mark_watched_up_to_collection,
             commands::set_local_file_path,
             commands::update_preferences,
             commands::run_catalog_maintenance,

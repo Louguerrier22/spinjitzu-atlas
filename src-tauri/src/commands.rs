@@ -102,6 +102,18 @@ pub async fn set_collection_watched(
 }
 
 #[tauri::command]
+pub async fn mark_watched_up_to_collection(
+    state: State<'_, AppState>,
+    collection_id: String,
+) -> Result<usize, String> {
+    run_db(&state, move |db| {
+        db.mark_watched_up_to_collection(&collection_id)
+            .map_err(|e| e.to_string())
+    })
+    .await
+}
+
+#[tauri::command]
 pub async fn set_local_file_path(
     state: State<'_, AppState>,
     episode_id: String,

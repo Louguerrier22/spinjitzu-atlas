@@ -1,3 +1,4 @@
+import { api } from "./api";
 import { getEraBanner, getSeasonBackdrop } from "./assets";
 import type { Collection, EraSummary } from "./types";
 
@@ -21,26 +22,26 @@ const SIDE_QUEST_BRANCHES: Record<string, SideQuestMeta> = {
   chen_shorts: {
     parentId: "s04",
     releaseParentId: "s05",
-    badge: "Fun Bonus",
+    badge: "Optional Comedy",
     importance: "Optional Bonus",
     kidHook: "Silly comedy shorts about Master Chen's favorite villain chair — aired after Season 5, totally optional!",
   },
   tall_tales: {
     parentId: "s06",
     releaseParentId: "s05",
-    badge: "Fun Bonus",
+    badge: "Optional Bonus",
     importance: "Optional Bonus",
     kidHook: "Funny Sky Pirate origin stories — aired right before Season 6, fun bonus!",
   },
   wus_teas: {
     parentId: "s07",
-    badge: "Side Story",
+    badge: "Optional Side Story",
     importance: "Optional Bonus",
     kidHook: "Goofy tea-shop adventures with Master Wu & the Ninja — pure fun, skip anytime!",
   },
   decoded: {
     parentId: "s07",
-    badge: "Recap Miniseries",
+    badge: "Optional Recap",
     importance: "Optional Bonus",
     kidHook: "A puzzle-adventure recap of Seasons 1–7 inside Zane's computer brain!",
   },
@@ -58,7 +59,7 @@ const SIDE_QUEST_BRANCHES: Record<string, SideQuestMeta> = {
   },
   virtues: {
     parentId: "s14",
-    badge: "Fun Bonus",
+    badge: "Optional Bonus",
     importance: "Optional Bonus",
     kidHook: "Cool training mini-adventures where the Ninja jump across portals to rescue Wu!",
   },
@@ -98,16 +99,23 @@ export function isMainStoryCollection(col: Collection): boolean {
   return col.kind === "season" || MAIN_SPECIAL_IDS.has(col.id);
 }
 
+let persistedShowSideQuests = true;
+let persistedOrderMode: "chronological" | "release" = "chronological";
+let persistedSelectedColId: string | null = null;
+const persistedCollapsedEras = new Set<string>();
+
 export function renderTimelineTreeView(
   container: HTMLElement,
   eras: EraSummary[],
   collections: Collection[],
   onSelectCollection: (collectionId: string) => void,
+  onProgressChanged?: () => void,
 ): void {
   container.replaceChildren();
 
-  let showSideQuests = true;
-  let orderMode: "chronological" | "release" = "chronological";
+  let showSideQuests = persistedShowSideQuests;
+  let orderMode: "chronological" | "release" = persistedOrderMode;
+  const collapsedEras = persistedCollapsedEras;
 
   const sortedCollections = (): Collection[] =>
     [...collections].sort((a, b) =>
@@ -121,12 +129,12 @@ export function renderTimelineTreeView(
     collections[0] ??
     null;
 
-  let selectedCol: Collection | null = firstUnwatchedMain;
+  let selectedCol: Collection | null =
+    (persistedSelectedColId ? collections.find((c) => c.id === persistedSelectedColId) : null) ??
+    firstUnwatchedMain;
 
-  // Controls bar: Main Story Only vs All + Side Quests | Story Order vs Release Order | Jump to Next Up
   const controls = document.createElement("div");
   controls.className = "filter-box";
-
   const btnRow = document.createElement("div");
   btnRow.className = "world-tab-bar";
 
@@ -148,6 +156,7 @@ export function renderTimelineTreeView(
     if (c) {
       const isMain = isMainStoryCollection(c);
       const sideMeta = SIDE_QUEST_BRANCHES[c.id];
+      const isDone = c.total_episodes > 0 && c.watched_episodes >= c.total_episodes;
 
       const art = document.createElement("img");
       art.className = "inspector-art";
@@ -165,8 +174,8 @@ export function renderTimelineTreeView(
       rolePill.textContent = isMain
         ? "🌟 MAIN STORY"
         : sideMeta?.importance === "Canon Bridge"
-          ? "🌿 CANON BRIDGE"
-          : "🌿 OPTIONAL SIDE QUEST";
+          ? "🔗 CANON BRIDGE"
+          : "🌿 OPTIONAL BONUS";
 
       const yrPill = document.createElement("span");
       yrPill.className = "brick-pill pill-blue";
@@ -201,7 +210,47 @@ export function renderTimelineTreeView(
           : "▶ Watch Episodes";
       watchBtn.addEventListener("click", () => onSelectCollection(c.id));
 
-      body.append(art, pills, desc, xpTrack, progMeta, watchBtn);
+      // 1-Click Whole Season Toggle!
+      const toggleSeasonBtn = document.createElement("button");
+      toggleSeasonBtn.type = "button";
+      toggleSeasonBtn.className = isDone ? "game-btn btn-white" : "game-btn btn-green";
+      toggleSeasonBtn.textContent = isDone
+        ? "↺ Unmark Whole Season"
+        : "✓ Mark Whole Season Watched";
+      toggleSeasonBtn.addEventListener("click", async () => {
+        toggleSeasonBtn.disabled = true;
+        try {
+          persistedSelectedColId = c.id;
+          await api.setCollectionWatched(c.id, !isDone);
+          c.watched_episodes = isDone ? 0 : c.total_episodes;
+          onProgressChanged?.();
+          renderTree();
+        } catch {
+          // Ignore errors in preview mode
+        } finally {
+          toggleSeasonBtn.disabled = false;
+        }
+      });
+
+      // 1-Click Catch-Up Button ("I already watched everything up to here!")
+      const catchUpBtn = document.createElement("button");
+      catchUpBtn.type = "button";
+      catchUpBtn.className = "game-btn btn-blue";
+      catchUpBtn.textContent = "⚡ Mark This & All Earlier Watched";
+      catchUpBtn.addEventListener("click", async () => {
+        catchUpBtn.disabled = true;
+        try {
+          persistedSelectedColId = c.id;
+          await api.markWatchedUpToCollection(c.id);
+          onProgressChanged?.();
+        } catch {
+          // Ignore errors in preview mode
+        } finally {
+          catchUpBtn.disabled = false;
+        }
+      });
+
+      body.append(art, pills, desc, xpTrack, progMeta, watchBtn, toggleSeasonBtn, catchUpBtn);
 
       if (TRUNK_LINKS[c.id]) {
         const nextNote = document.createElement("div");
@@ -247,14 +296,17 @@ export function renderTimelineTreeView(
 
   btnAll.addEventListener("click", () => {
     showSideQuests = true;
+    persistedShowSideQuests = true;
     syncControlStates();
     renderTree();
   });
 
   btnMainOnly.addEventListener("click", () => {
     showSideQuests = false;
+    persistedShowSideQuests = false;
     if (selectedCol && !isMainStoryCollection(selectedCol)) {
       selectedCol = sortedCollections().find((c) => isMainStoryCollection(c)) ?? null;
+      persistedSelectedColId = selectedCol?.id ?? null;
     }
     syncControlStates();
     renderTree();
@@ -262,22 +314,18 @@ export function renderTimelineTreeView(
 
   btnOrder.addEventListener("click", () => {
     orderMode = orderMode === "chronological" ? "release" : "chronological";
+    persistedOrderMode = orderMode;
     syncControlStates();
     renderTree();
   });
 
   btnJump.addEventListener("click", () => {
     const mainOnly = sortedCollections().filter((c) => isMainStoryCollection(c));
-    const target =
-      mainOnly.find((c) => c.watched_episodes < c.total_episodes) ?? mainOnly[0];
+    const target = mainOnly.find((c) => c.watched_episodes < c.total_episodes) ?? mainOnly[0];
     if (!target) return;
+    collapsedEras.delete(target.era_id);
     selectedCol = target;
-    for (const [id, b] of nodeButtons) {
-      const active = id === target.id;
-      b.classList.toggle("is-selected", active);
-      b.setAttribute("aria-pressed", String(active));
-    }
-    renderInspector();
+    renderTree();
     nodeButtons.get(target.id)?.scrollIntoView({ behavior: "smooth", block: "center" });
   });
 
@@ -294,10 +342,8 @@ export function renderTimelineTreeView(
     const ordered = sortedCollections();
     const mainNodes = ordered.filter((c) => isMainStoryCollection(c));
     const sideNodes = ordered.filter((c) => !isMainStoryCollection(c));
-    const nextUpId =
-      mainNodes.find((c) => c.watched_episodes < c.total_episodes)?.id ?? null;
+    const nextUpId = mainNodes.find((c) => c.watched_episodes < c.total_episodes)?.id ?? null;
 
-    // Group side quests by their chronological OR TV-release parent main-story stop
     const sidesByParent = new Map<string, Collection[]>();
     for (const s of sideNodes) {
       const meta = SIDE_QUEST_BRANCHES[s.id];
@@ -312,135 +358,151 @@ export function renderTimelineTreeView(
     }
 
     let stepNum = 1;
-    let lastEraId = "";
 
-    mainNodes.forEach((col, idx) => {
-      // Era divider banner when entering a new Era
-      if (col.era_id !== lastEraId) {
-        lastEraId = col.era_id;
-        const era = eras.find((e) => e.id === col.era_id);
-        if (era) {
-          const eraBanner = document.createElement("div");
-          eraBanner.className = "timeline-tree-era-pill";
-          const bg = document.createElement("img");
-          bg.src = getEraBanner(era.id);
-          bg.alt = "";
-          const label = document.createElement("span");
-          label.textContent = `${era.name.split("—")[0].trim()} (${era.years})`;
-          const count = document.createElement("span");
-          count.className = "brick-pill pill-gold";
-          count.textContent = `${era.watched_episodes}/${era.total_episodes} ★`;
-          eraBanner.append(bg, label, count);
-          treeWrap.appendChild(eraBanner);
+    for (const era of eras) {
+      const eraMains = mainNodes.filter((c) => c.era_id === era.id);
+      if (eraMains.length === 0) continue;
+
+      const isCollapsed = collapsedEras.has(era.id);
+      const eraBanner = document.createElement("button");
+      eraBanner.type = "button";
+      eraBanner.className = "timeline-tree-era-pill timeline-tree-era-btn";
+      eraBanner.setAttribute("aria-expanded", String(!isCollapsed));
+      eraBanner.addEventListener("click", () => {
+        if (collapsedEras.has(era.id)) {
+          collapsedEras.delete(era.id);
+        } else {
+          collapsedEras.add(era.id);
         }
-      }
-
-      const rowWrap = document.createElement("div");
-      rowWrap.className = "timeline-tree-stop-group";
-
-      // Main Story Trunk Node
-      const isDone = col.total_episodes > 0 && col.watched_episodes >= col.total_episodes;
-      const isNext = col.id === nextUpId;
-      const isSel = selectedCol?.id === col.id;
-
-      const mainBtn = document.createElement("button");
-      mainBtn.type = "button";
-      mainBtn.className = `timeline-trunk-node ${isDone ? "is-done" : ""} ${isNext ? "is-next" : ""} ${isSel ? "is-selected" : ""}`;
-      mainBtn.setAttribute("aria-pressed", String(isSel));
-      mainBtn.addEventListener("click", () => {
-        selectedCol = col;
-        for (const [id, b] of nodeButtons) {
-          const active = id === col.id;
-          b.classList.toggle("is-selected", active);
-          b.setAttribute("aria-pressed", String(active));
-        }
-        renderInspector();
+        renderTree();
       });
-      nodeButtons.set(col.id, mainBtn);
 
-      const numBadge = document.createElement("span");
-      numBadge.className = isDone ? "trunk-step-circle is-done" : "trunk-step-circle";
-      numBadge.textContent = isDone ? "★" : String(stepNum);
+      const bg = document.createElement("img");
+      bg.src = getEraBanner(era.id);
+      bg.alt = "";
+      const label = document.createElement("span");
+      label.textContent = `${isCollapsed ? "▸" : "▾"} ${era.name.split("—")[0].trim()} (${era.years})`;
+      const count = document.createElement("span");
+      count.className = "brick-pill pill-gold";
+      count.textContent = `${era.watched_episodes}/${era.total_episodes} ★`;
+      eraBanner.append(bg, label, count);
+      treeWrap.appendChild(eraBanner);
 
-      const textCol = document.createElement("div");
-      textCol.className = "trunk-node-text";
-      const title = document.createElement("strong");
-      title.textContent = col.title.replace(/^Season \d+:\s*/i, `${col.code}: `);
-      const sub = document.createElement("span");
-      sub.className = "blister-va";
-      sub.textContent = `${col.watched_episodes}/${col.total_episodes} watched · ${col.release_year}`;
-      textCol.append(title, sub);
+      if (isCollapsed) {
+        stepNum += eraMains.length;
+        continue;
+      }
 
-      const tag = document.createElement("span");
-      tag.className = isDone
-        ? "brick-pill pill-green"
-        : isNext
-          ? "brick-pill pill-gold"
-          : "brick-pill pill-blue";
-      tag.textContent = isDone ? "DONE" : isNext ? "NEXT UP" : col.code;
+      const spine = document.createElement("div");
+      spine.className = "timeline-trunk-spine";
 
-      mainBtn.append(numBadge, textCol, tag);
-      rowWrap.appendChild(mainBtn);
+      for (const col of eraMains) {
+        const rowWrap = document.createElement("div");
+        rowWrap.className = "timeline-tree-stop-group";
 
-      // Branching Optional / Bridge Side Quests off this exact main story stop!
-      const attachedSides = sidesByParent.get(col.id) ?? [];
-      if (showSideQuests && attachedSides.length > 0) {
-        const branchBox = document.createElement("div");
-        branchBox.className = "timeline-side-branches";
+        const isDone = col.total_episodes > 0 && col.watched_episodes >= col.total_episodes;
+        const isNext = col.id === nextUpId;
+        const isSel = selectedCol?.id === col.id;
 
-        for (const side of attachedSides) {
-          const meta = SIDE_QUEST_BRANCHES[side.id];
-          const sDone = side.total_episodes > 0 && side.watched_episodes >= side.total_episodes;
-          const sSel = selectedCol?.id === side.id;
+        const mainBtn = document.createElement("button");
+        mainBtn.type = "button";
+        mainBtn.className = `timeline-trunk-node ${isDone ? "is-done" : ""} ${isNext ? "is-next" : ""} ${isSel ? "is-selected" : ""}`;
+        mainBtn.setAttribute("aria-pressed", String(isSel));
+        mainBtn.addEventListener("click", () => {
+          selectedCol = col;
+          persistedSelectedColId = col.id;
+          for (const [id, b] of nodeButtons) {
+            const active = id === col.id;
+            b.classList.toggle("is-selected", active);
+            b.setAttribute("aria-pressed", String(active));
+          }
+          renderInspector();
+        });
+        nodeButtons.set(col.id, mainBtn);
 
-          const sBtn = document.createElement("button");
-          sBtn.type = "button";
-          sBtn.className = `timeline-side-node ${sDone ? "is-done" : ""} ${sSel ? "is-selected" : ""}`;
-          sBtn.setAttribute("aria-pressed", String(sSel));
-          sBtn.addEventListener("click", () => {
-            selectedCol = side;
-            for (const [id, b] of nodeButtons) {
-              const active = id === side.id;
-              b.classList.toggle("is-selected", active);
-              b.setAttribute("aria-pressed", String(active));
-            }
-            renderInspector();
-          });
-          nodeButtons.set(side.id, sBtn);
+        const numBadge = document.createElement("span");
+        numBadge.className = isDone ? "trunk-step-circle is-done" : "trunk-step-circle";
+        numBadge.textContent = isDone ? "★" : String(stepNum);
 
-          const branchIcon = document.createElement("span");
-          branchIcon.setAttribute("aria-hidden", "true");
-          branchIcon.textContent = "🌿";
+        const thumb = document.createElement("img");
+        thumb.className = "timeline-trunk-thumb";
+        thumb.src = getSeasonBackdrop(col.id, col.era_id);
+        thumb.alt = "";
+        thumb.loading = "lazy";
 
-          const sText = document.createElement("div");
-          sText.className = "trunk-node-text";
-          const sTitle = document.createElement("strong");
-          sTitle.textContent = side.title;
-          const sSub = document.createElement("span");
-          sSub.className = "blister-va";
-          sSub.textContent = `${meta?.badge ?? "Side Quest"} · ${side.watched_episodes}/${side.total_episodes} eps`;
-          sText.append(sTitle, sSub);
+        const textCol = document.createElement("div");
+        textCol.className = "trunk-node-text";
+        const title = document.createElement("strong");
+        title.textContent = col.title.replace(/^Season \d+:\s*/i, `${col.code}: `);
+        const sub = document.createElement("span");
+        sub.className = "blister-va";
+        sub.textContent = `${col.watched_episodes}/${col.total_episodes} watched · ${col.release_year}`;
+        textCol.append(title, sub);
 
-          sBtn.append(branchIcon, sText);
-          branchBox.appendChild(sBtn);
+        const tag = document.createElement("span");
+        tag.className = isDone
+          ? "brick-pill pill-green"
+          : isNext
+            ? "brick-pill pill-gold"
+            : "brick-pill pill-blue";
+        tag.textContent = isDone ? "DONE" : isNext ? "NEXT UP" : col.code;
+
+        mainBtn.append(numBadge, thumb, textCol, tag);
+        rowWrap.appendChild(mainBtn);
+
+        const attachedSides = sidesByParent.get(col.id) ?? [];
+        if (showSideQuests && attachedSides.length > 0) {
+          const branchBox = document.createElement("div");
+          branchBox.className = "timeline-side-branches";
+
+          for (const side of attachedSides) {
+            const meta = SIDE_QUEST_BRANCHES[side.id];
+            const isBridge = meta?.importance === "Canon Bridge";
+            const sDone = side.total_episodes > 0 && side.watched_episodes >= side.total_episodes;
+            const sSel = selectedCol?.id === side.id;
+
+            const sBtn = document.createElement("button");
+            sBtn.type = "button";
+            sBtn.className = `timeline-side-node ${isBridge ? "is-bridge" : ""} ${sDone ? "is-done" : ""} ${sSel ? "is-selected" : ""}`;
+            sBtn.setAttribute("aria-pressed", String(sSel));
+            sBtn.addEventListener("click", () => {
+              selectedCol = side;
+              persistedSelectedColId = side.id;
+              for (const [id, b] of nodeButtons) {
+                const active = id === side.id;
+                b.classList.toggle("is-selected", active);
+                b.setAttribute("aria-pressed", String(active));
+              }
+              renderInspector();
+            });
+            nodeButtons.set(side.id, sBtn);
+
+            const branchIcon = document.createElement("span");
+            branchIcon.setAttribute("aria-hidden", "true");
+            branchIcon.textContent = isBridge ? "🔗" : "🌿";
+
+            const sText = document.createElement("div");
+            sText.className = "trunk-node-text";
+            const sTitle = document.createElement("strong");
+            sTitle.textContent = side.title;
+            const sSub = document.createElement("span");
+            sSub.className = "blister-va";
+            sSub.textContent = `${meta?.badge ?? "Optional"} · ${side.watched_episodes}/${side.total_episodes} eps`;
+            sText.append(sTitle, sSub);
+
+            sBtn.append(branchIcon, sText);
+            branchBox.appendChild(sBtn);
+          }
+
+          rowWrap.appendChild(branchBox);
         }
 
-        rowWrap.appendChild(branchBox);
+        spine.appendChild(rowWrap);
+        stepNum += 1;
       }
 
-      treeWrap.appendChild(rowWrap);
-
-      // Trunk connector arrow between main story stops
-      if (idx < mainNodes.length - 1) {
-        const conn = document.createElement("div");
-        conn.className = "timeline-trunk-connector";
-        conn.setAttribute("aria-hidden", "true");
-        conn.textContent = "┃ ▼";
-        treeWrap.appendChild(conn);
-      }
-
-      stepNum += 1;
-    });
+      treeWrap.appendChild(spine);
+    }
 
     renderInspector();
     layout.append(treeWrap, inspector);

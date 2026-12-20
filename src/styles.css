@@ -894,6 +894,7 @@ body.reduced-motion * {
   width: min(1120px, 96vw);
   max-height: 92vh;
   padding: 0;
+  overflow: hidden;
   border: 4px solid var(--border-ink);
   border-radius: var(--radius-hero);
   background: var(--baseplate-cream);
@@ -910,6 +911,43 @@ body.reduced-motion * {
   flex-direction: column;
   max-height: 92vh;
   overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.quest-dialog-shell::-webkit-scrollbar {
+  display: none;
+}
+
+/* TRUE Edge-to-Edge Video Fullscreen inside the App */
+.quest-dialog.is-video-fullscreen {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000000;
+}
+
+.quest-dialog.is-video-fullscreen .quest-dialog-shell {
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  background: #000000;
+}
+
+.quest-dialog.is-video-fullscreen .quest-dialog-bar,
+.quest-dialog.is-video-fullscreen .quest-dialog-body {
+  display: none;
+}
+
+.quest-dialog.is-video-fullscreen .quest-video-stage {
+  flex: 1;
+  aspect-ratio: auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .quest-dialog-bar {
@@ -1450,10 +1488,53 @@ body.reduced-motion * {
 }
 
 .lore-tree-connector {
-  text-align: center;
-  font-size: 16px;
-  color: var(--brick-gold-dark);
-  line-height: 1;
+  width: 4px;
+  height: 22px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--brick-gold) 0%, var(--brick-gold-dark) 100%);
+}
+
+.lore-tree-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  padding-top: 6px;
+}
+
+.timeline-trunk-spine {
+  position: relative;
+  margin-left: 16px;
+  padding-left: 22px;
+  border-left: 5px solid var(--brick-gold-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.timeline-trunk-thumb {
+  width: 72px;
+  height: 44px;
+  border-radius: 8px;
+  border: 2px solid var(--border-ink);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.timeline-side-node.is-bridge {
+  border-style: solid;
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.timeline-tree-era-btn {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .big-idea-card {
@@ -1658,7 +1739,7 @@ body.reduced-motion * {
   position: absolute;
   inset: 0;
   z-index: 4;
-  background: radial-gradient(circle at center, rgba(15, 23, 42, 0.84) 0%, rgba(15, 23, 42, 0.96) 100%);
+  background: rgba(15, 23, 42, 0.58);
   display: flex;
   flex-direction: column;
   align-items: center;

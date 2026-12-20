@@ -1338,12 +1338,43 @@ impl Database {
         let affected = tx.execute(
             "
             INSERT INTO watch_progress (episode_id, position_sec, watched, last_watched_at)
-            SELECT id, 0, ?2, ?3 FROM episodes WHERE collection_id = ?1
+            SELECT id, CASE WHEN ?2 = 1 THEN duration_sec ELSE 0 END, ?2, ?3 FROM episodes WHERE collection_id = ?1
             ON CONFLICT(episode_id) DO UPDATE SET
+                position_sec = excluded.position_sec,
                 watched = excluded.watched,
                 last_watched_at = excluded.last_watched_at
             ",
             params![collection_id, watched as i32, now],
+        )?;
+        tx.commit()?;
+        Ok(affected)
+    }
+
+    pub fn mark_watched_up_to_collection(&mut self, collection_id: &str) -> DbResult<usize> {
+        let max_order: Option<i64> = self
+            .conn
+            .query_row(
+                "SELECT MAX(chronological_order) FROM episodes WHERE collection_id = ?1",
+                params![collection_id],
+                |r| r.get(0),
+            )
+            .optional()?
+            .flatten();
+        let Some(cutoff) = max_order else {
+            return Err(DbError::NotFound(collection_id.to_string()));
+        };
+        let now = Utc::now().to_rfc3339();
+        let tx = self.conn.transaction()?;
+        let affected = tx.execute(
+            "
+            INSERT INTO watch_progress (episode_id, position_sec, watched, last_watched_at)
+            SELECT id, duration_sec, 1, ?2 FROM episodes WHERE chronological_order <= ?1
+            ON CONFLICT(episode_id) DO UPDATE SET
+                position_sec = excluded.position_sec,
+                watched = 1,
+                last_watched_at = excluded.last_watched_at
+            ",
+            params![cutoff, now],
         )?;
         tx.commit()?;
         Ok(affected)

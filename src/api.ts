@@ -33,6 +33,23 @@ export function resolveLocalMediaSrc(path: string): string {
   return path;
 }
 
+export async function setWindowFullscreen(enabled: boolean): Promise<boolean> {
+  if (isTauriRuntime()) {
+    const win = getCurrentWindow();
+    await win.setFullscreen(enabled);
+    return enabled;
+  }
+  if (enabled && !document.fullscreenElement) {
+    await document.documentElement.requestFullscreen();
+    return true;
+  }
+  if (!enabled && document.fullscreenElement) {
+    await document.exitFullscreen();
+    return false;
+  }
+  return enabled;
+}
+
 export async function toggleWindowFullscreen(): Promise<boolean> {
   if (isTauriRuntime()) {
     const win = getCurrentWindow();
@@ -189,7 +206,12 @@ export const api = {
     return invoke<void>("set_watched", { episodeId, watched });
   },
   setCollectionWatched(collectionId: string, watched: boolean): Promise<number> {
+    if (!isTauriRuntime()) return Promise.resolve(0);
     return invoke<number>("set_collection_watched", { collectionId, watched });
+  },
+  markWatchedUpToCollection(collectionId: string): Promise<number> {
+    if (!isTauriRuntime()) return Promise.resolve(0);
+    return invoke<number>("mark_watched_up_to_collection", { collectionId });
   },
   setLocalFilePath(episodeId: string, path: string | null): Promise<void> {
     return invoke<void>("set_local_file_path", { episodeId, path });

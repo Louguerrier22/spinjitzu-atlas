@@ -4,6 +4,8 @@ import { renderRealmPortalsMapView } from "./realmPortalsMap";
 import { renderTimelineTreeView } from "./timelineTree";
 import type { Collection, EraSummary, UniverseCodex } from "./types";
 
+let persistedMapSubMode: "portals" | "timeline_tree" | "islands" = "portals";
+
 export function renderRealmsAndMapView(
   container: HTMLElement,
   codex: UniverseCodex,
@@ -11,10 +13,11 @@ export function renderRealmsAndMapView(
   onSelectCollection: (collectionId: string) => void,
   onSelectCharacter: (characterId: string) => void,
   onOpenEpisode?: (episodeId: string) => void,
+  onProgressChanged?: () => void,
 ): void {
   container.replaceChildren();
 
-  let subMode: "portals" | "timeline_tree" | "islands" = "portals";
+  let subMode: "portals" | "timeline_tree" | "islands" = persistedMapSubMode;
 
   const switcher = document.createElement("div");
   switcher.className = "world-tab-bar";
@@ -48,16 +51,19 @@ export function renderRealmsAndMapView(
 
   bPortals.addEventListener("click", () => {
     subMode = "portals";
+    persistedMapSubMode = subMode;
     syncSwitcher();
     renderBody();
   });
   bTree.addEventListener("click", () => {
     subMode = "timeline_tree";
+    persistedMapSubMode = subMode;
     syncSwitcher();
     renderBody();
   });
   bWeb.addEventListener("click", () => {
     subMode = "islands";
+    persistedMapSubMode = subMode;
     syncSwitcher();
     renderBody();
   });
@@ -74,11 +80,12 @@ export function renderRealmsAndMapView(
         },
         onSelectCollection,
         onSelectCharacter,
+        onProgressChanged,
       });
       return;
     }
     if (subMode === "timeline_tree") {
-      renderTimelineTreeView(bodyHost, questData.eras, questData.collections, onSelectCollection);
+      renderTimelineTreeView(bodyHost, questData.eras, questData.collections, onSelectCollection, onProgressChanged);
       return;
     }
     renderQuestMapView(bodyHost, questData, onSelectCollection, onSelectCharacter);
@@ -93,6 +100,7 @@ interface LoreTreeNode {
   id: string;
   tier: number;
   emoji: string;
+  artImage?: string;
   label: string;
   tag: string;
   accent: string;
@@ -110,6 +118,7 @@ const LORE_TREE_TIERS: { title: string; nodes: LoreTreeNode[] }[] = [
         id: "source-dragons",
         tier: 1,
         emoji: "🐉",
+        artImage: "/assets/codex/source-dragons.jpg",
         label: "The 7 Source Dragons",
         tag: "Power Batteries",
         accent: "#f59e0b",
@@ -124,6 +133,7 @@ const LORE_TREE_TIERS: { title: string; nodes: LoreTreeNode[] }[] = [
         id: "oni-and-dragons",
         tier: 1,
         emoji: "⚔️",
+        artImage: "/assets/codex/rising-dragon.jpg",
         label: "Dragons & Oni",
         tag: "Creation vs. Destruction",
         accent: "#7c3aed",
@@ -142,6 +152,7 @@ const LORE_TREE_TIERS: { title: string; nodes: LoreTreeNode[] }[] = [
         id: "fsm",
         tier: 2,
         emoji: "✨",
+        artImage: "/assets/codex/golden-weapons.jpg",
         label: "First Spinjitzu Master",
         tag: "Built Ninjago",
         accent: "#eab308",
@@ -226,6 +237,7 @@ const LORE_TREE_TIERS: { title: string; nodes: LoreTreeNode[] }[] = [
         id: "the-merge",
         tier: 5,
         emoji: "💥",
+        artImage: "/assets/codex/the-merge.jpg",
         label: "THE MERGE",
         tag: "16 Worlds Become 1!",
         accent: "#0284c7",
@@ -369,14 +381,14 @@ const BIG_IDEAS: BigIdeaCard[] = [
 export function renderCodexView(
   container: HTMLElement,
   codex: UniverseCodex,
-  eras: EraSummary[],
-  collections: Collection[],
+  _eras: EraSummary[],
+  _collections: Collection[],
   onSelectCollection: (collectionId: string) => void,
   onSelectCharacter?: (characterId: string) => void,
 ): void {
   container.replaceChildren();
 
-  type CodexTabId = "tree" | "ideas" | "powers" | "places" | "gear" | "timeline";
+  type CodexTabId = "tree" | "ideas" | "powers" | "gear";
   let tab: CodexTabId = "tree";
   let selectedTreeNode: LoreTreeNode = LORE_TREE_TIERS[0].nodes[0];
   let search = "";
@@ -390,7 +402,7 @@ export function renderCodexView(
   const searchInput = document.createElement("input");
   searchInput.type = "search";
   searchInput.className = "input";
-  searchInput.placeholder = "Search powers, places, gear, teams, or seasons...";
+  searchInput.placeholder = "Search powers, weapons, or teams...";
   searchInput.addEventListener("input", () => {
     search = searchInput.value.trim().toLowerCase();
     renderContent();
@@ -408,9 +420,7 @@ export function renderCodexView(
     ["tree", "🌳 How Ninjago Works", "btn-green"],
     ["ideas", "💡 Big Ideas", "btn-gold"],
     ["powers", `⚡ Powers (${codex.powers.length})`, "btn-blue"],
-    ["places", `🗺️ Places (${codex.realms.length})`, "btn-purple"],
     ["gear", `🗡️ Gear & Teams`, "btn-red"],
-    ["timeline", `🌳 Timeline Tree`, "btn-gold"],
   ];
   for (const [id, label, cls] of defs) {
     const b = document.createElement("button");
@@ -431,7 +441,7 @@ export function renderCodexView(
       item.btn.className = `game-btn ${active ? item.cls : "btn-white"}`;
       item.btn.setAttribute("aria-pressed", String(active));
     }
-    searchInput.hidden = tab === "tree" || tab === "ideas" || tab === "timeline";
+    searchInput.hidden = tab === "tree" || tab === "ideas";
   }
 
   function renderContent(): void {
@@ -541,19 +551,15 @@ export function renderCodexView(
           });
           nodeButtons.set(node.id, { btn, accent: node.accent });
 
-          if (node.characterId) {
-            const portrait = document.createElement("img");
-            portrait.className = "lore-tree-avatar";
-            portrait.src = getCharacterPortrait(node.characterId, "Ninja", "Energy");
-            portrait.alt = "";
-            btn.appendChild(portrait);
-          } else {
-            const em = document.createElement("span");
-            em.className = "lore-tree-emoji";
-            em.setAttribute("aria-hidden", "true");
-            em.textContent = node.emoji;
-            btn.appendChild(em);
-          }
+          const avatar = document.createElement("img");
+          avatar.className = "lore-tree-avatar";
+          avatar.src = node.artImage
+            ? node.artImage
+            : node.characterId
+              ? getCharacterPortrait(node.characterId, "Ninja", "Energy")
+              : "/assets/codex/spinjitzu.jpg";
+          avatar.alt = "";
+          btn.appendChild(avatar);
 
           const textWrap = document.createElement("div");
           textWrap.className = "lore-tree-node-text";
@@ -572,11 +578,10 @@ export function renderCodexView(
         treePanel.appendChild(tierBox);
 
         if (idx < LORE_TREE_TIERS.length - 1) {
-          const arrow = document.createElement("div");
-          arrow.className = "lore-tree-connector";
-          arrow.setAttribute("aria-hidden", "true");
-          arrow.textContent = "▼";
-          treePanel.appendChild(arrow);
+          const stem = document.createElement("div");
+          stem.className = "lore-tree-connector";
+          stem.setAttribute("aria-hidden", "true");
+          treePanel.appendChild(stem);
         }
       });
 
@@ -667,130 +672,75 @@ export function renderCodexView(
       return;
     }
 
-    // 4. PLACES (THE 16 REALMS — Simple & Visual)
-    if (tab === "places") {
-      const grid = document.createElement("div");
-      grid.className = "episode-grid";
-      const items = codex.realms.filter(
-        (r) =>
-          !search ||
-          r.name.toLowerCase().includes(search) ||
-          r.summary.toLowerCase().includes(search) ||
-          r.inhabitants.toLowerCase().includes(search),
-      );
-      for (const r of items) {
-        const card = document.createElement("article");
-        card.className = "game-panel";
-        card.style.borderTop = `6px solid ${r.accent}`;
-
-        const top = document.createElement("div");
-        top.className = "section-header";
-        const h = document.createElement("h3");
-        h.className = "quest-card-title";
-        h.textContent = r.name;
-        const st = document.createElement("span");
-        st.className = r.status === "Destroyed" ? "brick-pill pill-red" : "brick-pill pill-green";
-        st.textContent = r.status;
-        top.append(h, st);
-
-        const who = document.createElement("div");
-        who.className = "section-meta";
-        who.textContent = `Who lives here: ${r.inhabitants}`;
-
-        const sum = document.createElement("p");
-        sum.style.margin = "0";
-        sum.textContent = r.summary;
-
-        card.append(top, who, sum);
-        if (r.featured_collections.length > 0) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "game-btn btn-gold";
-          btn.textContent = "Watch Episodes Here";
-          btn.addEventListener("click", () => onSelectCollection(r.featured_collections[0]));
-          card.appendChild(btn);
-        }
-        grid.appendChild(card);
-      }
-      contentHost.appendChild(grid);
-      return;
+    // 4. GEAR & TEAMS (Artifacts + Factions cleanly grouped)
+    const h1 = document.createElement("h2");
+    h1.className = "section-heading";
+    h1.textContent = "Legendary Weapons & Artifacts";
+    const aGrid = document.createElement("div");
+    aGrid.className = "episode-grid";
+    const artifacts = codex.artifacts.filter(
+      (a) =>
+        !search ||
+        a.name.toLowerCase().includes(search) ||
+        a.power.toLowerCase().includes(search) ||
+        a.holder.toLowerCase().includes(search),
+    );
+    for (const a of artifacts) {
+      const card = document.createElement("article");
+      card.className = "game-panel";
+      const h = document.createElement("h3");
+      h.className = "quest-card-title";
+      h.textContent = a.name;
+      const holder = document.createElement("div");
+      holder.className = "section-meta";
+      holder.textContent = `Wielder: ${a.holder}`;
+      const desc = document.createElement("p");
+      desc.style.margin = "0";
+      desc.textContent = a.power;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "game-btn btn-white";
+      btn.textContent = "See Debut Season";
+      btn.addEventListener("click", () => onSelectCollection(a.debut_collection));
+      card.append(h, holder, desc, btn);
+      aGrid.appendChild(card);
     }
 
-    // 5. GEAR & TEAMS (Artifacts + Factions cleanly grouped)
-    if (tab === "gear") {
-      const h1 = document.createElement("h2");
-      h1.className = "section-heading";
-      h1.textContent = "Legendary Weapons & Artifacts";
-      const aGrid = document.createElement("div");
-      aGrid.className = "episode-grid";
-      const artifacts = codex.artifacts.filter(
-        (a) =>
-          !search ||
-          a.name.toLowerCase().includes(search) ||
-          a.power.toLowerCase().includes(search) ||
-          a.holder.toLowerCase().includes(search),
-      );
-      for (const a of artifacts) {
-        const card = document.createElement("article");
-        card.className = "game-panel";
-        const h = document.createElement("h3");
-        h.className = "quest-card-title";
-        h.textContent = a.name;
-        const holder = document.createElement("div");
-        holder.className = "section-meta";
-        holder.textContent = `Wielder: ${a.holder}`;
-        const desc = document.createElement("p");
-        desc.style.margin = "0";
-        desc.textContent = a.power;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "game-btn btn-white";
-        btn.textContent = "See Debut Season";
-        btn.addEventListener("click", () => onSelectCollection(a.debut_collection));
-        card.append(h, holder, desc, btn);
-        aGrid.appendChild(card);
-      }
-
-      const h2 = document.createElement("h2");
-      h2.className = "section-heading";
-      h2.textContent = "Hero & Villain Teams";
-      const fGrid = document.createElement("div");
-      fGrid.className = "episode-grid";
-      const factions = codex.factions.filter(
-        (f) =>
-          !search ||
-          f.name.toLowerCase().includes(search) ||
-          f.leader.toLowerCase().includes(search) ||
-          f.summary.toLowerCase().includes(search),
-      );
-      for (const f of factions) {
-        const card = document.createElement("article");
-        card.className = "game-panel";
-        const top = document.createElement("div");
-        top.className = "section-header";
-        const h = document.createElement("h3");
-        h.className = "quest-card-title";
-        h.textContent = f.name;
-        const badge = document.createElement("span");
-        badge.className = f.alignment.includes("Heroes") ? "brick-pill pill-green" : "brick-pill pill-red";
-        badge.textContent = f.alignment.includes("Heroes") ? "Heroes" : "Villains";
-        top.append(h, badge);
-        const leader = document.createElement("div");
-        leader.className = "section-meta";
-        leader.textContent = `Leader: ${f.leader}`;
-        const sum = document.createElement("p");
-        sum.style.margin = "0";
-        sum.textContent = f.summary;
-        card.append(top, leader, sum);
-        fGrid.appendChild(card);
-      }
-
-      contentHost.append(h1, aGrid, h2, fGrid);
-      return;
+    const h2 = document.createElement("h2");
+    h2.className = "section-heading";
+    h2.textContent = "Hero & Villain Teams";
+    const fGrid = document.createElement("div");
+    fGrid.className = "episode-grid";
+    const factions = codex.factions.filter(
+      (f) =>
+        !search ||
+        f.name.toLowerCase().includes(search) ||
+        f.leader.toLowerCase().includes(search) ||
+        f.summary.toLowerCase().includes(search),
+    );
+    for (const f of factions) {
+      const card = document.createElement("article");
+      card.className = "game-panel";
+      const top = document.createElement("div");
+      top.className = "section-header";
+      const h = document.createElement("h3");
+      h.className = "quest-card-title";
+      h.textContent = f.name;
+      const badge = document.createElement("span");
+      badge.className = f.alignment.includes("Heroes") ? "brick-pill pill-green" : "brick-pill pill-red";
+      badge.textContent = f.alignment.includes("Heroes") ? "Heroes" : "Villains";
+      top.append(h, badge);
+      const leader = document.createElement("div");
+      leader.className = "section-meta";
+      leader.textContent = `Leader: ${f.leader}`;
+      const sum = document.createElement("p");
+      sum.style.margin = "0";
+      sum.textContent = f.summary;
+      card.append(top, leader, sum);
+      fGrid.appendChild(card);
     }
 
-    // 6. INTERACTIVE OFFICIAL TIMELINE TREE (Main Story Trunk + Optional Side-Quest Branches)
-    renderTimelineTreeView(contentHost, eras, collections, onSelectCollection);
+    contentHost.append(h1, aGrid, h2, fGrid);
   }
 
   syncTabs();

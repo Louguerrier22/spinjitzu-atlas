@@ -72,7 +72,31 @@ export interface RealmPortalsProps {
   onOpenEpisode: (episodeId: string) => void;
   onSelectCollection: (collectionId: string) => void;
   onSelectCharacter: (characterId: string) => void;
+  onProgressChanged?: () => void;
 }
+
+const REALM_CHARACTER_IDS: Record<string, string[]> = {
+  ninjago: ["lloyd", "kai", "jay", "zane", "cole", "nya", "wu", "garmadon"],
+  first_realm: ["wu", "garmadon", "kai", "jay", "zane", "cole"],
+  underworld: ["garmadon", "wu", "kai", "jay", "zane", "cole"],
+  madness: ["garmadon", "lloyd", "kai", "arin", "sora"],
+  cloud_kingdom: ["lloyd", "kai", "nya", "arin", "sora", "morro"],
+  cursed_realm: ["morro", "nya", "lloyd", "chen", "garmadon"],
+  djinjago: ["nadakhan", "jay", "nya", "sora", "arin"],
+  departed_realm: ["cole", "garmadon", "harumi", "morro", "pythor"],
+  chima: ["wyldfyre", "ras", "kai", "lloyd", "riyu"],
+  never_realm: ["zane", "kai", "lloyd", "nya", "cole", "jay"],
+  imperium: ["sora", "arin", "lloyd", "riyu", "ras"],
+  mysterium: ["lloyd", "arin", "sora", "wyldfyre", "cole"],
+  land_of_lost_things: ["cole", "nya", "jay", "arin", "sora"],
+  administration: ["jay", "zane", "arin", "sora"],
+  city_of_temples: ["lloyd", "kai", "nya", "wyldfyre", "sora", "arin", "ras"],
+  spectral_lands: ["lloyd", "arin", "sora", "wyldfyre", "ras", "riyu"],
+};
+
+let persistedIsMerged = false;
+let persistedShowBonusIslands = true;
+let persistedZoomedRealmId: string | null = null;
 
 export function renderRealmPortalsMapView(
   container: HTMLElement,
@@ -80,9 +104,11 @@ export function renderRealmPortalsMapView(
 ): void {
   container.replaceChildren();
 
-  let isMerged = false;
-  let showBonusIslands = true;
-  let zoomedRealm: RealmEntry | null = null;
+  let isMerged = persistedIsMerged;
+  let showBonusIslands = persistedShowBonusIslands;
+  let zoomedRealm: RealmEntry | null = persistedZoomedRealmId
+    ? props.realms.find((r) => r.id === persistedZoomedRealmId) ?? null
+    : null;
   let zoomRequestNonce = 0;
 
   const colMap = new Map(props.collections.map((c) => [c.id, c]));
@@ -185,12 +211,14 @@ export function renderRealmPortalsMapView(
   backBtn.addEventListener("click", () => {
     zoomRequestNonce += 1;
     zoomedRealm = null;
+    persistedZoomedRealmId = null;
     syncTopControls();
     renderSkyMap();
   });
 
   mergeBtn.addEventListener("click", () => {
     isMerged = !isMerged;
+    persistedIsMerged = isMerged;
     syncTopControls();
     // Update portals IN PLACE so the GPU transform transition actually animates smoothly!
     applySkyMergeState();
@@ -198,6 +226,7 @@ export function renderRealmPortalsMapView(
 
   bonusBtn.addEventListener("click", () => {
     showBonusIslands = !showBonusIslands;
+    persistedShowBonusIslands = showBonusIslands;
     syncTopControls();
     if (zoomedRealm) {
       renderRealmZoom(zoomedRealm);
@@ -262,6 +291,7 @@ export function renderRealmPortalsMapView(
       btn.setAttribute("aria-label", `Zoom into ${realm.name}`);
       btn.addEventListener("click", () => {
         zoomedRealm = realm;
+        persistedZoomedRealmId = realm.id;
         syncTopControls();
         renderRealmZoom(realm);
       });
@@ -359,8 +389,12 @@ export function renderRealmPortalsMapView(
     const chStrip = document.createElement("div");
     chStrip.className = "realm-char-strip";
 
-    const matchingChars = props.characters.slice(0, 8);
-    for (const item of matchingChars) {
+    const targetIds = REALM_CHARACTER_IDS[realm.id] ?? ["lloyd", "kai", "jay", "zane", "cole", "nya"];
+    const charById = new Map(props.characters.map((c) => [c.character.id, c]));
+    const displayChars = targetIds
+      .map((id) => charById.get(id))
+      .filter((c): c is CharacterSummary => Boolean(c));
+    for (const item of displayChars) {
       const ch = item.character;
       const chip = document.createElement("button");
       chip.type = "button";
@@ -408,12 +442,36 @@ export function renderRealmPortalsMapView(
       const title = document.createElement("h3");
       title.className = "section-heading";
       title.textContent = isBonus ? `🌿 Optional Bonus: ${col.title}` : col.title;
+
+      const hdrActions = document.createElement("div");
+      hdrActions.className = "inline-actions";
+
+      const isColDone = col.total_episodes > 0 && col.watched_episodes >= col.total_episodes;
+      const markColBtn = document.createElement("button");
+      markColBtn.type = "button";
+      markColBtn.className = isColDone ? "game-btn btn-white" : "game-btn btn-green";
+      markColBtn.textContent = isColDone ? "↺ Undo Season" : "✓ Mark Season Done";
+      markColBtn.addEventListener("click", async () => {
+        markColBtn.disabled = true;
+        try {
+          await api.setCollectionWatched(col.id, !isColDone);
+          col.watched_episodes = isColDone ? 0 : col.total_episodes;
+          props.onProgressChanged?.();
+          renderRealmZoom(realm);
+        } catch {
+          // Ignore errors in preview mode
+        } finally {
+          markColBtn.disabled = false;
+        }
+      });
+
       const openAllBtn = document.createElement("button");
       openAllBtn.type = "button";
       openAllBtn.className = "game-btn btn-blue";
       openAllBtn.textContent = "Open in Episodes";
       openAllBtn.addEventListener("click", () => props.onSelectCollection(col.id));
-      hdr.append(title, openAllBtn);
+      hdrActions.append(markColBtn, openAllBtn);
+      hdr.append(title, hdrActions);
 
       const stonesWrap = document.createElement("div");
       stonesWrap.className = "stepping-stone-grid";
@@ -473,6 +531,10 @@ export function renderRealmPortalsMapView(
   }
 
   syncTopControls();
-  renderSkyMap();
+  if (zoomedRealm) {
+    renderRealmZoom(zoomedRealm);
+  } else {
+    renderSkyMap();
+  }
   container.append(topControls, stageHost);
 }

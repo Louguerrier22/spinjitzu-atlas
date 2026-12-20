@@ -1,4 +1,4 @@
-import { api, resolveLocalMediaSrc, toggleWindowFullscreen } from "./api";
+import { api, resolveLocalMediaSrc, setWindowFullscreen } from "./api";
 import { getCharacterPortrait } from "./assets";
 import type { EpisodeDetail, Preferences } from "./types";
 
@@ -136,6 +136,7 @@ export class EpisodePlayer {
   private activeSegmentBounds: { start: number; end: number; duration: number } | null = null;
   private nativeChapterBarEl: HTMLElement | null = null;
   private renderNonce = 0;
+  private isVideoFullscreen = false;
 
   constructor(callbacks: PlayerCallbacks) {
     this.callbacks = callbacks;
@@ -151,10 +152,18 @@ export class EpisodePlayer {
 
     document.getElementById("btn-close-player")?.addEventListener("click", () => this.close());
     document.getElementById("btn-fullscreen")?.addEventListener("click", () => {
-      toggleWindowFullscreen().catch(() => {});
+      this.setVideoFullscreen(!this.isVideoFullscreen);
+    });
+
+    this.dialog.addEventListener("cancel", (e) => {
+      if (this.isVideoFullscreen) {
+        e.preventDefault();
+        this.setVideoFullscreen(false);
+      }
     });
 
     this.dialog.addEventListener("close", () => {
+      this.setVideoFullscreen(false);
       this.flushVideoProgress();
       this.cleanup();
     });
@@ -179,7 +188,10 @@ export class EpisodePlayer {
       }
       if (e.key === "f" || e.key === "F") {
         e.preventDefault();
-        toggleWindowFullscreen().catch(() => {});
+        this.setVideoFullscreen(!this.isVideoFullscreen);
+      } else if (e.key === "Escape" && this.isVideoFullscreen) {
+        e.preventDefault();
+        this.setVideoFullscreen(false);
       } else if (e.key === " " || e.key === "k" || e.key === "K") {
         if (e.key === " " && e.target instanceof HTMLButtonElement) return;
         if (this.activeYtPlayer) {
@@ -213,6 +225,16 @@ export class EpisodePlayer {
         }
       }
     });
+  }
+
+  private setVideoFullscreen(enabled: boolean): void {
+    this.isVideoFullscreen = enabled;
+    this.dialog.classList.toggle("is-video-fullscreen", enabled);
+    const fsBtn = this.nativeChapterBarEl?.querySelector<HTMLButtonElement>("[data-fs-btn]");
+    if (fsBtn) {
+      fsBtn.textContent = enabled ? "⤢ Exit Fullscreen" : "⛶ Fullscreen";
+    }
+    setWindowFullscreen(enabled).catch(() => {});
   }
 
   private toggleYtPlayPause(): void {
@@ -456,10 +478,11 @@ export class EpisodePlayer {
       const fsBtn = document.createElement("button");
       fsBtn.type = "button";
       fsBtn.className = "native-ctrl-btn";
-      fsBtn.setAttribute("aria-label", "Toggle fullscreen");
-      fsBtn.textContent = "⛶";
+      fsBtn.dataset.fsBtn = "1";
+      fsBtn.setAttribute("aria-label", "Toggle video fullscreen");
+      fsBtn.textContent = this.isVideoFullscreen ? "⤢ Exit Fullscreen" : "⛶ Fullscreen";
       fsBtn.addEventListener("click", () => {
-        toggleWindowFullscreen().catch(() => {});
+        this.setVideoFullscreen(!this.isVideoFullscreen);
       });
 
       nativeBar.append(playPauseBtn, back10Btn, fwd10Btn, timeLabel, slider, muteBtn, volSlider, fsBtn);
@@ -750,11 +773,14 @@ export class EpisodePlayer {
     watchedBtn.className = ep.watched ? "game-btn btn-white" : "game-btn btn-green";
     watchedBtn.textContent = ep.watched ? "Watched ★ (Undo)" : "Mark Watched (+100 Studs)";
     watchedBtn.addEventListener("click", () => {
+      const nextWatched = !ep.watched;
       api
-        .setWatched(ep.id, !ep.watched)
+        .setWatched(ep.id, nextWatched)
         .then(() => {
+          ep.watched = nextWatched;
+          watchedBtn.className = ep.watched ? "game-btn btn-white" : "game-btn btn-green";
+          watchedBtn.textContent = ep.watched ? "Watched ★ (Undo)" : "Mark Watched (+100 Studs)";
           this.callbacks.onProgressChanged();
-          this.callbacks.onNavigateEpisode(ep.id);
         })
         .catch((err) => this.callbacks.onNotice(String(err), true));
     });

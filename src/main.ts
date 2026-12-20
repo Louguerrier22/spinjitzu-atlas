@@ -705,12 +705,12 @@ function renderBrowse(): void {
   statusSelect.id = "filter-status";
   statusSelect.className = "select";
   for (const [label, val] of [
-    ["All Quests", "all"],
-    ["Unwatched", "unwatched"],
-    ["In Progress", "in_progress"],
+    ["All Episodes", "all"],
+    ["To Watch", "unwatched"],
+    ["Started", "in_progress"],
     ["Watched ★", "watched"],
-    ["Playable Now", "available"],
-    ["Not on YT", "unavailable"],
+    ["Playable in App", "available"],
+    ["External Streaming", "unavailable"],
   ]) {
     statusSelect.add(new Option(label, val));
   }
@@ -723,7 +723,7 @@ function renderBrowse(): void {
 
   grid.append(
     wrap("filter-search", "Search", searchInput),
-    wrap("filter-era", "World", eraSelect),
+    wrap("filter-era", "Era", eraSelect),
     wrap("filter-col", "Season", colSelect),
     wrap("filter-kind", "Type", kindSelect),
     wrap("filter-status", "Status", statusSelect),
@@ -741,15 +741,35 @@ function renderBrowse(): void {
   bar.appendChild(count);
 
   if (state.query.collection_id && state.query.collection_id !== "all") {
-    const markBtn = document.createElement("button");
-    markBtn.type = "button";
-    markBtn.className = "game-btn btn-green";
-    markBtn.textContent = "Mark Whole Season Watched ★";
-    markBtn.addEventListener("click", async () => {
-      await api.setCollectionWatched(state.query.collection_id!, true);
+    const colId = state.query.collection_id;
+    const colInfo = state.dashboard?.collections.find((c) => c.id === colId);
+    const isColDone = Boolean(colInfo && colInfo.total_episodes > 0 && colInfo.watched_episodes >= colInfo.total_episodes);
+
+    const seasonActions = document.createElement("div");
+    seasonActions.className = "inline-actions";
+
+    const toggleSeasonBtn = document.createElement("button");
+    toggleSeasonBtn.type = "button";
+    toggleSeasonBtn.className = isColDone ? "game-btn btn-white" : "game-btn btn-green";
+    toggleSeasonBtn.textContent = isColDone
+      ? "↺ Unmark Whole Season"
+      : "✓ Mark Whole Season Watched";
+    toggleSeasonBtn.addEventListener("click", async () => {
+      await api.setCollectionWatched(colId, !isColDone);
       await refreshAfterWatchChange();
     });
-    bar.appendChild(markBtn);
+
+    const catchUpBtn = document.createElement("button");
+    catchUpBtn.type = "button";
+    catchUpBtn.className = "game-btn btn-blue";
+    catchUpBtn.textContent = "⚡ Mark This & Earlier Watched";
+    catchUpBtn.addEventListener("click", async () => {
+      await api.markWatchedUpToCollection(colId);
+      await refreshAfterWatchChange();
+    });
+
+    seasonActions.append(toggleSeasonBtn, catchUpBtn);
+    bar.appendChild(seasonActions);
   }
   container.appendChild(bar);
 
@@ -839,6 +859,9 @@ async function loadMindMap(): Promise<void> {
       },
       (characterId) => openCharacter(characterId),
       (episodeId) => openEpisode(episodeId),
+      () => {
+        refreshAfterWatchChange().catch(() => {});
+      },
     );
   } catch (err) {
     showNotice(`Failed to load Realms Map: ${String(err)}`, true);
