@@ -10,6 +10,7 @@ import {
 import { renderCodexView, renderRealmsAndMapView } from "./codexView";
 import { buildEpisodeCover } from "./covers";
 import { createIcon, type IconName } from "./icons";
+import { hasCompletedOnboarding, openOnboardingWalkthrough } from "./onboarding";
 import { EpisodePlayer, formatDuration } from "./player";
 import type {
   CatalogPage,
@@ -1007,6 +1008,27 @@ function openSettingsModal(): void {
   const container = els.settingsBody;
   container.replaceChildren();
 
+  // First-Start Walkthrough Replay Card
+  const tourCard = document.createElement("section");
+  tourCard.className = "game-panel";
+  const tTitle = document.createElement("h3");
+  tTitle.className = "section-heading";
+  tTitle.textContent = "🎓 Kid-Friendly Welcome Walkthrough";
+  const tDesc = document.createElement("p");
+  tDesc.className = "section-meta";
+  tDesc.style.margin = "0";
+  tDesc.textContent =
+    "Pick your exact Season & Episode, check off seasons you already watched, and set up your watch style step by step.";
+  const tBtn = document.createElement("button");
+  tBtn.type = "button";
+  tBtn.className = "game-btn btn-gold";
+  tBtn.textContent = "▶ Run Welcome Walkthrough Again";
+  tBtn.addEventListener("click", () => {
+    if (els.settingsDialog.open) els.settingsDialog.close();
+    launchWalkthrough();
+  });
+  tourCard.append(tTitle, tDesc, tBtn);
+
   // Preferences panel
   const prefs = { ...dash.preferences };
   const prefCard = document.createElement("section");
@@ -1178,10 +1200,26 @@ function openSettingsModal(): void {
     "Spinjitzu Atlas is an unofficial, non-commercial, MIT open-source fan companion. LEGO®, NINJAGO®, the Minifigure, and SPINJITZU® are trademarks of The LEGO Group, which does not sponsor, authorize, or endorse this app. Zero copyrighted videos or official logos are hosted or downloaded.";
   legalCard.append(lTitle, lText);
 
-  container.append(prefCard, healthCard, impCard, legalCard);
+  container.append(tourCard, prefCard, healthCard, impCard, legalCard);
   if (!els.settingsDialog.open) {
     els.settingsDialog.showModal();
   }
+}
+
+function launchWalkthrough(): void {
+  if (!state.dashboard) return;
+  openOnboardingWalkthrough({
+    dashboard: state.dashboard,
+    onFinished: async (msg) => {
+      await refreshDashboard();
+      if (state.dashboard) {
+        state.query.order_mode = state.dashboard.preferences.order_mode;
+        updateOrderUi();
+      }
+      await refreshAfterWatchChange();
+      showNotice(msg);
+    },
+  });
 }
 
 async function loadCatalog(): Promise<void> {
@@ -1294,6 +1332,9 @@ async function init(): Promise<void> {
     updateOrderUi();
   }
   switchView("home");
+  if (!hasCompletedOnboarding() && state.dashboard) {
+    launchWalkthrough();
+  }
 }
 
 init();

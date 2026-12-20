@@ -2040,3 +2040,165 @@ body.reduced-motion * {
   font-weight: 800;
   line-height: 1.2;
 }
+
+/* Kid-Friendly First-Start Onboarding Walkthrough */
+.onboarding-step-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#onboarding-dialog .quest-dialog-bar {
+  padding: 10px 14px;
+  gap: 8px;
+}
+
+#onboarding-dialog .quest-dialog-title {
+  font-size: clamp(14px, 4vw, 18px);
+  white-space: normal;
+  line-height: 1.2;
+}
+
+#onboarding-step-badge {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.onboarding-sticky-nav {
+  position: sticky;
+  bottom: 0;
+  background: var(--baseplate-cream);
+  border-top: 3px solid var(--border-brick);
+  padding: 12px 0 4px;
+  margin-top: 4px;
+  z-index: 4;
+}
+
+.onboarding-dot {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--border-brick);
+  background: var(--card-paper);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.onboarding-dot.is-active {
+  background: var(--brick-gold);
+  border-color: var(--border-ink);
+  color: var(--ink-dojo);
+}
+
+.onboarding-dot.is-done {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+
+.onboarding-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  border: 4px solid var(--border-ink);
+  background: #1e293b;
+  min-height: 150px;
+  display: flex;
+  align-items: flex-end;
+  padding: 18px;
+}
+
+.onboarding-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+}
+
+.onboarding-hero-text {
+  position: relative;
+  z-index: 1;
+  color: #ffffff;
+}
+
+.onboarding-hero-text h3 {
+  margin: 0 0 4px 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+
+.onboarding-hero-text p {
+  margin: 0;
+  color: #fef9c3;
+  font-weight: 700;
+}
+
+.onboarding-tour-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.onboarding-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.onboarding-choice-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 3px solid var(--border-brick);
+  background: var(--card-paper);
+  color: var(--ink-dojo);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.onboarding-choice-card.is-selected {
+  border-color: var(--brick-red);
+  background: #fef9c3;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
+}
+
+.onboarding-era-details {
+  border: 3px solid var(--border-brick);
+  border-radius: 14px;
+  background: var(--card-paper);
+  padding: 10px 14px;
+}
+
+.onboarding-era-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 900;
+  cursor: pointer;
+  list-style: none;
+}
+
+.onboarding-season-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 2px solid var(--baseplate-warm);
+}
+
+.onboarding-season-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}

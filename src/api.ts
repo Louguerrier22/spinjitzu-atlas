@@ -213,6 +213,10 @@ export const api = {
     if (!isTauriRuntime()) return Promise.resolve(0);
     return invoke<number>("mark_watched_up_to_collection", { collectionId });
   },
+  markWatchedBeforeEpisode(episodeId: string): Promise<number> {
+    if (!isTauriRuntime()) return Promise.resolve(0);
+    return invoke<number>("mark_watched_before_episode", { episodeId });
+  },
   setLocalFilePath(episodeId: string, path: string | null): Promise<void> {
     return invoke<void>("set_local_file_path", { episodeId, path });
   },

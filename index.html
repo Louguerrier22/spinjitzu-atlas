@@ -128,6 +128,21 @@
       </div>
     </dialog>
 
+    <dialog id="onboarding-dialog" class="quest-dialog" aria-labelledby="onboarding-dialog-title">
+      <div class="quest-dialog-shell">
+        <header class="quest-dialog-bar">
+          <div class="quest-title-wrap">
+            <span id="onboarding-step-badge" class="brick-pill pill-gold">STEP 1 OF 4</span>
+            <h2 id="onboarding-dialog-title" class="quest-dialog-title">Welcome to Spinjitzu Atlas</h2>
+          </div>
+          <div class="inline-actions">
+            <button type="button" id="btn-skip-onboarding" class="game-btn btn-white">Skip for now</button>
+          </div>
+        </header>
+        <div id="onboarding-dialog-body" class="quest-dialog-body"></div>
+      </div>
+    </dialog>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

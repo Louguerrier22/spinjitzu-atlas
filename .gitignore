@@ -10,6 +10,7 @@ src-tauri/target/
 *.log
 
 # OS & editor files
+.brainiac/
 .DS_Store
 Thumbs.db
 .vscode/

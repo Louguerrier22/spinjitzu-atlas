@@ -1380,6 +1380,39 @@ impl Database {
         Ok(affected)
     }
 
+    pub fn mark_watched_before_episode(&mut self, episode_id: &str) -> DbResult<usize> {
+        let cutoff: Option<i64> = self
+            .conn
+            .query_row(
+                "SELECT chronological_order FROM episodes WHERE id = ?1",
+                params![episode_id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        let Some(order) = cutoff else {
+            return Err(DbError::NotFound(episode_id.to_string()));
+        };
+        let now = Utc::now().to_rfc3339();
+        let tx = self.conn.transaction()?;
+        let affected = tx.execute(
+            "
+            INSERT INTO watch_progress (episode_id, position_sec, watched, last_watched_at)
+            SELECT id, duration_sec, 1, ?2 FROM episodes WHERE chronological_order < ?1
+            ON CONFLICT(episode_id) DO UPDATE SET
+                position_sec = excluded.position_sec,
+                watched = 1,
+                last_watched_at = excluded.last_watched_at
+            ",
+            params![order, now],
+        )?;
+        tx.execute(
+            "UPDATE watch_progress SET position_sec = 0, watched = 0, last_watched_at = NULL WHERE episode_id IN (SELECT id FROM episodes WHERE chronological_order >= ?1)",
+            params![order],
+        )?;
+        tx.commit()?;
+        Ok(affected)
+    }
+
     pub fn set_local_file_path(&self, episode_id: &str, path: Option<&str>) -> DbResult<()> {
         let exists: bool = self
             .conn
