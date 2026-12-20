@@ -2,11 +2,20 @@ import { describe, expect, it } from "vitest";
 import { computeMindMapLayout } from "./mindmap";
 import {
   buildOfficialYoutubeEmbedUrl,
+  clampVolume,
   computeSegmentBounds,
   formatDuration,
+  loadSavedAudioSettings,
 } from "./player";
 
 describe("player helpers", () => {
+  it("clamps volume cleanly and loads safe defaults", () => {
+    expect(clampVolume(-10)).toBe(0);
+    expect(clampVolume(150)).toBe(100);
+    expect(clampVolume(42.6)).toBe(43);
+    expect(clampVolume(Number.NaN)).toBe(80);
+    expect(loadSavedAudioSettings()).toEqual({ volume: 80, muted: false });
+  });
   it("formats durations cleanly", () => {
     expect(formatDuration(0)).toBe("0:00");
     expect(formatDuration(75)).toBe("1:15");

@@ -3,6 +3,41 @@ import { getCharacterPortrait } from "./assets";
 import type { EpisodeDetail, Preferences } from "./types";
 
 const YT_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
+const VOLUME_STORAGE_KEY = "spinjitzu_player_volume";
+const MUTED_STORAGE_KEY = "spinjitzu_player_muted";
+
+export interface SavedAudioSettings {
+  volume: number;
+  muted: boolean;
+}
+
+export function clampVolume(value: number): number {
+  if (!Number.isFinite(value)) return 80;
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+export function loadSavedAudioSettings(): SavedAudioSettings {
+  try {
+    if (typeof localStorage === "undefined") return { volume: 80, muted: false };
+    const rawVol = localStorage.getItem(VOLUME_STORAGE_KEY);
+    const rawMuted = localStorage.getItem(MUTED_STORAGE_KEY);
+    const volume = rawVol !== null ? clampVolume(Number(rawVol)) : 80;
+    const muted = rawMuted === "true";
+    return { volume, muted };
+  } catch {
+    return { volume: 80, muted: false };
+  }
+}
+
+export function saveAudioSettings(volume: number, muted: boolean): void {
+  try {
+    if (typeof localStorage === "undefined") return;
+    localStorage.setItem(VOLUME_STORAGE_KEY, String(clampVolume(volume)));
+    localStorage.setItem(MUTED_STORAGE_KEY, String(muted));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 export function formatDuration(totalSec: number): string {
   const safe = Math.max(0, Math.floor(totalSec));
@@ -63,6 +98,7 @@ declare global {
           videoId: string;
           playerVars?: Record<string, string | number>;
           events?: {
+            onReady?: () => void;
             onStateChange?: (event: { data: number }) => void;
           };
         },
@@ -169,11 +205,8 @@ export class EpisodePlayer {
     });
     this.btnUpNextCancel.addEventListener("click", () => this.cancelUpNext());
     this.btnUpNextNow.addEventListener("click", () => {
-      const nextId = this.currentDetail?.next_episode_id;
       this.cancelUpNext();
-      if (nextId) {
-        this.callbacks.onNavigateEpisode(nextId);
-      }
+      this.advanceToNextEpisode();
     });
 
     window.addEventListener("keydown", (e) => {
@@ -221,10 +254,27 @@ export class EpisodePlayer {
       } else if (e.key === "n" || e.key === "N") {
         if (this.currentDetail?.next_episode_id) {
           e.preventDefault();
-          this.callbacks.onNavigateEpisode(this.currentDetail.next_episode_id);
+          this.advanceToNextEpisode();
         }
       }
     });
+  }
+
+  private advanceToNextEpisode(): void {
+    const detail = this.currentDetail;
+    const nextId = detail?.next_episode_id;
+    if (!detail || !nextId) return;
+    const currentEp = detail.episode;
+    if (!currentEp.watched) {
+      currentEp.watched = true;
+      api
+        .setWatched(currentEp.id, true)
+        .then(() => {
+          this.callbacks.onProgressChanged();
+        })
+        .catch(() => {});
+    }
+    this.callbacks.onNavigateEpisode(nextId);
   }
 
   private setVideoFullscreen(enabled: boolean): void {
@@ -445,19 +495,25 @@ export class EpisodePlayer {
         }
       });
 
+      const savedAudio = loadSavedAudioSettings();
+      let currentVolume = savedAudio.volume;
+      let isMuted = savedAudio.muted;
+
       const muteBtn = document.createElement("button");
       muteBtn.type = "button";
       muteBtn.className = "native-ctrl-btn";
       muteBtn.setAttribute("aria-label", "Mute or unmute");
-      muteBtn.textContent = "🔊";
+      muteBtn.textContent = isMuted || currentVolume === 0 ? "🔇" : "🔊";
       muteBtn.addEventListener("click", () => {
-        if (!this.activeYtPlayer) return;
-        if (this.activeYtPlayer.isMuted?.()) {
-          this.activeYtPlayer.unMute?.();
-          muteBtn.textContent = "🔊";
-        } else {
-          this.activeYtPlayer.mute?.();
+        isMuted = !isMuted;
+        saveAudioSettings(currentVolume, isMuted);
+        if (isMuted) {
+          this.activeYtPlayer?.mute?.();
           muteBtn.textContent = "🔇";
+        } else {
+          this.activeYtPlayer?.unMute?.();
+          this.activeYtPlayer?.setVolume?.(currentVolume);
+          muteBtn.textContent = currentVolume === 0 ? "🔇" : "🔊";
         }
       });
 
@@ -466,13 +522,19 @@ export class EpisodePlayer {
       volSlider.className = "native-vol-slider";
       volSlider.min = "0";
       volSlider.max = "100";
-      volSlider.value = "100";
+      volSlider.value = String(currentVolume);
       volSlider.setAttribute("aria-label", "Volume");
       volSlider.addEventListener("input", () => {
-        const vol = Number(volSlider.value);
-        this.activeYtPlayer?.unMute?.();
-        this.activeYtPlayer?.setVolume?.(vol);
-        muteBtn.textContent = vol === 0 ? "🔇" : "🔊";
+        currentVolume = clampVolume(Number(volSlider.value));
+        isMuted = currentVolume === 0;
+        saveAudioSettings(currentVolume, isMuted);
+        if (isMuted) {
+          this.activeYtPlayer?.mute?.();
+        } else {
+          this.activeYtPlayer?.unMute?.();
+          this.activeYtPlayer?.setVolume?.(currentVolume);
+        }
+        muteBtn.textContent = isMuted ? "🔇" : "🔊";
       });
 
       const fsBtn = document.createElement("button");
@@ -541,6 +603,19 @@ export class EpisodePlayer {
             videoId,
             playerVars,
             events: {
+              onReady: () => {
+                if (nonce !== this.renderNonce) return;
+                try {
+                  ytPlayer.setVolume?.(currentVolume);
+                  if (isMuted) {
+                    ytPlayer.mute?.();
+                  } else {
+                    ytPlayer.unMute?.();
+                  }
+                } catch {
+                  // Ignore readiness errors
+                }
+              },
               onStateChange: (ev) => {
                 if (nonce !== this.renderNonce) return;
                 const states = window.YT?.PlayerState;
@@ -635,6 +710,12 @@ export class EpisodePlayer {
       video.controls = true;
       video.preload = "metadata";
       video.src = resolveLocalMediaSrc(ep.local_file_path);
+      const savedAudio = loadSavedAudioSettings();
+      video.volume = savedAudio.volume / 100;
+      video.muted = savedAudio.muted;
+      video.addEventListener("volumechange", () => {
+        saveAudioSettings(Math.round(video.volume * 100), video.muted);
+      });
       const bounds = computeSegmentBounds(0, null, ep.duration_sec);
       video.addEventListener("loadedmetadata", () => {
         if (!ep.watched && ep.position_sec > 0 && ep.position_sec < video.duration - 5) {
@@ -791,7 +872,7 @@ export class EpisodePlayer {
       nextBtn.type = "button";
       nextBtn.className = "game-btn btn-gold";
       nextBtn.textContent = "Next Quest (N)";
-      nextBtn.addEventListener("click", () => this.callbacks.onNavigateEpisode(detail.next_episode_id!));
+      nextBtn.addEventListener("click", () => this.advanceToNextEpisode());
       navRow.appendChild(nextBtn);
     }
 
