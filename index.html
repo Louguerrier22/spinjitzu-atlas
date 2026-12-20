@@ -3,118 +3,121 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Spinjitzu Atlas — Open-Source Ninjago Platform</title>
+    <title>Spinjitzu Atlas</title>
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    <div id="app" class="app-shell">
-      <aside class="nav-rail" aria-label="Primary navigation">
+    <div id="app" class="atlas-shell">
+      <aside class="monastery-rail" aria-label="Primary navigation">
         <div class="brand-lockup">
-          <div class="brand-mark" aria-hidden="true">SA</div>
+          <svg class="brand-seal" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+            <rect x="2" y="2" width="28" height="28" rx="6" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="1.4" />
+            <polygon points="13.5,11.5 21,16 13.5,20.5" fill="currentColor" />
+          </svg>
           <div>
             <div class="brand-name">Spinjitzu Atlas</div>
-            <div class="brand-sub">Open-Source Ninjago Hub</div>
+            <div class="brand-sub">Local Ninjago Archive</div>
           </div>
         </div>
-        <nav class="nav-list" role="tablist" aria-label="Sections">
-          <button type="button" class="nav-btn is-active" data-view="home" role="tab" aria-selected="true">
-            <span class="nav-icon" aria-hidden="true">&#9654;</span>
+
+        <nav class="rail-nav" aria-label="Views">
+          <button type="button" class="rail-link is-active" data-view="home" aria-current="page">
+            <span class="rail-icon" data-icon="home"></span>
             <span>Home</span>
           </button>
-          <button type="button" class="nav-btn" data-view="browse" role="tab" aria-selected="false">
-            <span class="nav-icon" aria-hidden="true">&#9776;</span>
+          <button type="button" class="rail-link" data-view="browse">
+            <span class="rail-icon" data-icon="catalog"></span>
             <span>Catalog</span>
           </button>
-          <button type="button" class="nav-btn" data-view="mindmap" role="tab" aria-selected="false">
-            <span class="nav-icon" aria-hidden="true">&#9673;</span>
+          <button type="button" class="rail-link" data-view="mindmap">
+            <span class="rail-icon" data-icon="mindmap"></span>
             <span>Mind Map</span>
           </button>
-          <button type="button" class="nav-btn" data-view="characters" role="tab" aria-selected="false">
-            <span class="nav-icon" aria-hidden="true">&#9733;</span>
+          <button type="button" class="rail-link" data-view="characters">
+            <span class="rail-icon" data-icon="characters"></span>
             <span>Characters &amp; Figs</span>
           </button>
-          <button type="button" class="nav-btn" data-view="arcs" role="tab" aria-selected="false">
-            <span class="nav-icon" aria-hidden="true">&#8644;</span>
+          <button type="button" class="rail-link" data-view="arcs">
+            <span class="rail-icon" data-icon="arcs"></span>
             <span>Timeline Arcs</span>
           </button>
-          <button type="button" class="nav-btn" data-view="import" role="tab" aria-selected="false">
-            <span class="nav-icon" aria-hidden="true">&#8635;</span>
+          <button type="button" class="rail-link" data-view="import">
+            <span class="rail-icon" data-icon="sync"></span>
             <span>Import &amp; Health</span>
           </button>
-          <button type="button" class="nav-btn" data-view="settings" role="tab" aria-selected="false">
-            <span class="nav-icon" aria-hidden="true">&#9881;</span>
+          <button type="button" class="rail-link" data-view="settings">
+            <span class="rail-icon" data-icon="settings"></span>
             <span>Settings</span>
           </button>
         </nav>
-        <div class="rail-footer" id="rail-progress" aria-live="polite"></div>
+
+        <div class="rail-summary" id="rail-progress" aria-live="polite"></div>
       </aside>
 
-      <main id="main-content" class="main-stage" tabindex="-1">
-        <header class="top-bar">
-          <div class="top-bar-left">
-            <h1 id="page-title" class="page-title">Home</h1>
-            <span id="order-badge" class="pill pill-accent">Story Chronology</span>
+      <main id="main-content" class="atlas-main" tabindex="-1">
+        <header class="stage-bar">
+          <div class="stage-bar-left">
+            <h1 id="page-title" class="stage-heading">Home</h1>
           </div>
-          <div class="top-bar-actions">
-            <div class="order-toggle" role="group" aria-label="Timeline order">
-              <button type="button" id="btn-order-chrono" class="seg-btn is-active" aria-pressed="true">Chronology</button>
-              <button type="button" id="btn-order-release" class="seg-btn" aria-pressed="false">Release</button>
-            </div>
+          <div class="order-switch" role="group" aria-label="Episode ordering">
+            <button type="button" id="btn-order-chrono" class="order-btn is-active" aria-pressed="true">Chronology</button>
+            <button type="button" id="btn-order-release" class="order-btn" aria-pressed="false">Release</button>
           </div>
         </header>
 
-        <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+        <div id="status-banner" class="notice-strip" role="status" aria-live="polite" hidden></div>
 
-        <section id="view-home" class="view-panel"></section>
-        <section id="view-browse" class="view-panel" hidden></section>
-        <section id="view-mindmap" class="view-panel" hidden></section>
-        <section id="view-characters" class="view-panel" hidden></section>
-        <section id="view-arcs" class="view-panel" hidden></section>
-        <section id="view-import" class="view-panel" hidden></section>
-        <section id="view-settings" class="view-panel" hidden></section>
+        <section id="view-home" class="atlas-view"></section>
+        <section id="view-browse" class="atlas-view" hidden></section>
+        <section id="view-mindmap" class="atlas-view" hidden></section>
+        <section id="view-characters" class="atlas-view" hidden></section>
+        <section id="view-arcs" class="atlas-view" hidden></section>
+        <section id="view-import" class="atlas-view" hidden></section>
+        <section id="view-settings" class="atlas-view" hidden></section>
       </main>
     </div>
 
-    <dialog id="player-dialog" class="player-dialog" aria-labelledby="player-title">
-      <div class="player-shell">
-        <header class="player-header">
-          <div class="player-meta">
-            <span id="player-code" class="pill pill-accent"></span>
-            <h2 id="player-title" class="player-title"></h2>
+    <dialog id="player-dialog" class="theater-dialog" aria-labelledby="player-title">
+      <div class="theater-shell">
+        <header class="theater-bar">
+          <div class="theater-title-group">
+            <span id="player-code" class="code-tag"></span>
+            <h2 id="player-title" class="theater-title"></h2>
           </div>
-          <div class="player-header-actions">
-            <button type="button" id="btn-fullscreen" class="btn btn-ghost" title="Toggle Fullscreen (F)">Fullscreen</button>
-            <button type="button" id="btn-close-player" class="btn btn-ghost" aria-label="Close player">Close</button>
+          <div class="theater-actions">
+            <button type="button" id="btn-fullscreen" class="btn-subtle" title="Toggle Fullscreen (F)">Fullscreen</button>
+            <button type="button" id="btn-close-player" class="btn-subtle" aria-label="Close player">Close</button>
           </div>
         </header>
 
-        <div id="player-stage" class="player-stage"></div>
+        <div id="player-stage" class="theater-stage"></div>
 
-        <div id="up-next-bar" class="up-next-bar" hidden>
+        <div id="up-next-bar" class="up-next-strip" hidden>
           <span id="up-next-text"></span>
-          <div class="up-next-actions">
-            <button type="button" id="btn-up-next-now" class="btn btn-primary">Play Next</button>
-            <button type="button" id="btn-up-next-cancel" class="btn btn-ghost">Cancel</button>
+          <div class="inline-actions">
+            <button type="button" id="btn-up-next-now" class="btn-gold">Play next</button>
+            <button type="button" id="btn-up-next-cancel" class="btn-subtle">Cancel</button>
           </div>
         </div>
 
-        <div id="player-details" class="player-details"></div>
+        <div id="player-details" class="theater-body"></div>
       </div>
     </dialog>
 
-    <dialog id="character-dialog" class="player-dialog" aria-labelledby="char-dialog-title">
-      <div class="player-shell">
-        <header class="player-header">
-          <div class="player-meta">
-            <span id="char-dialog-badge" class="pill pill-accent"></span>
-            <h2 id="char-dialog-title" class="player-title"></h2>
+    <dialog id="character-dialog" class="theater-dialog" aria-labelledby="char-dialog-title">
+      <div class="theater-shell">
+        <header class="theater-bar">
+          <div class="theater-title-group">
+            <span id="char-dialog-badge" class="code-tag"></span>
+            <h2 id="char-dialog-title" class="theater-title"></h2>
           </div>
-          <div class="player-header-actions">
-            <button type="button" id="btn-close-character" class="btn btn-ghost" aria-label="Close character profile">Close</button>
+          <div class="theater-actions">
+            <button type="button" id="btn-close-character" class="btn-subtle" aria-label="Close character profile">Close</button>
           </div>
         </header>
-        <div id="character-dialog-body" class="player-details"></div>
+        <div id="character-dialog-body" class="theater-body"></div>
       </div>
     </dialog>
 

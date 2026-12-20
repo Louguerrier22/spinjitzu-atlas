@@ -21,22 +21,22 @@ export function computeMindMapLayout(
     const cols = payload.nodes.filter((n) => n.kind === "collection");
 
     if (root) {
-      positioned.push({ node: root, x: 560, y: 80, r: 34 });
+      positioned.push({ node: root, x: 560, y: 74, r: 32 });
     }
 
     const eraSpacing = 270;
     const startX = 155;
     eras.forEach((era, idx) => {
       const ex = startX + idx * eraSpacing;
-      const ey = 210;
-      positioned.push({ node: era, x: ex, y: ey, r: 26 });
+      const ey = 196;
+      positioned.push({ node: era, x: ex, y: ey, r: 24 });
 
       const eraCols = cols.filter((c) => c.group === era.ref_id);
       eraCols.forEach((col, cIdx) => {
-        const colOffset = (cIdx % 2 === 0 ? -52 : 52);
+        const colOffset = cIdx % 2 === 0 ? -54 : 54;
         const cx = ex + colOffset;
-        const cy = 320 + cIdx * 76;
-        positioned.push({ node: col, x: cx, y: cy, r: 18 });
+        const cy = 304 + cIdx * 72;
+        positioned.push({ node: col, x: cx, y: cy, r: 17 });
       });
     });
 
@@ -45,7 +45,6 @@ export function computeMindMapLayout(
     return { nodes: positioned, edges };
   }
 
-  // Characters & Relationships radial web grouped by faction
   const chars = payload.nodes.filter((n) => n.kind === "character");
   const centerX = 560;
   const centerY = 390;
@@ -68,7 +67,7 @@ export function computeMindMapLayout(
       node: ch,
       x: Math.round(centerX + Math.cos(angle) * 340),
       y: Math.round(centerY + Math.sin(angle) * 290),
-      r: 20,
+      r: 19,
     });
   });
 
@@ -94,51 +93,54 @@ export function renderMindMapView(
   let filterText = "";
   let selected: MindMapNode | null = null;
 
-  const toolbar = document.createElement("div");
-  toolbar.className = "mindmap-toolbar";
+  const controls = document.createElement("div");
+  controls.className = "mindmap-controls";
 
   const modeGroup = document.createElement("div");
-  modeGroup.className = "order-toggle";
+  modeGroup.className = "order-switch";
   const btnTimeline = document.createElement("button");
   btnTimeline.type = "button";
-  btnTimeline.className = "seg-btn is-active";
-  btnTimeline.textContent = "Timeline & Arcs Map";
+  btnTimeline.className = "order-btn is-active";
+  btnTimeline.textContent = "Timeline & Arcs";
   const btnChars = document.createElement("button");
   btnChars.type = "button";
-  btnChars.className = "seg-btn";
+  btnChars.className = "order-btn";
   btnChars.textContent = "Character Web";
   modeGroup.append(btnTimeline, btnChars);
 
   const searchInput = document.createElement("input");
   searchInput.type = "search";
   searchInput.className = "input mindmap-search";
-  searchInput.placeholder = "Highlight node (e.g. Lloyd, Seabound, Oni)...";
+  searchInput.placeholder = "Highlight node";
+  searchInput.setAttribute("aria-label", "Highlight mind map node");
 
   const zoomGroup = document.createElement("div");
-  zoomGroup.className = "detail-row";
-  const btnZoomIn = document.createElement("button");
-  btnZoomIn.type = "button";
-  btnZoomIn.className = "btn";
-  btnZoomIn.textContent = "+";
-  btnZoomIn.title = "Zoom in";
+  zoomGroup.className = "inline-actions";
   const btnZoomOut = document.createElement("button");
   btnZoomOut.type = "button";
-  btnZoomOut.className = "btn";
-  btnZoomOut.textContent = "-";
-  btnZoomOut.title = "Zoom out";
+  btnZoomOut.className = "btn-subtle";
+  btnZoomOut.textContent = "Zoom out";
+  const btnZoomIn = document.createElement("button");
+  btnZoomIn.type = "button";
+  btnZoomIn.className = "btn-subtle";
+  btnZoomIn.textContent = "Zoom in";
   const btnReset = document.createElement("button");
   btnReset.type = "button";
-  btnReset.className = "btn";
+  btnReset.className = "btn-subtle";
   btnReset.textContent = "Reset";
   zoomGroup.append(btnZoomOut, btnZoomIn, btnReset);
 
-  toolbar.append(modeGroup, searchInput, zoomGroup);
+  controls.append(modeGroup, searchInput, zoomGroup);
+
+  const workspace = document.createElement("div");
+  workspace.className = "mindmap-workspace";
 
   const stageWrap = document.createElement("div");
-  stageWrap.className = "mindmap-stage";
+  stageWrap.className = "mindmap-canvas-wrap";
 
-  const inspector = document.createElement("div");
-  inspector.className = "surface-card mindmap-inspector";
+  const inspector = document.createElement("aside");
+  inspector.className = "panel-surface";
+  inspector.setAttribute("aria-label", "Selected node inspector");
 
   const svgNS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(svgNS, "svg");
@@ -150,6 +152,7 @@ export function renderMindMapView(
   const viewport = document.createElementNS(svgNS, "g");
   svg.appendChild(viewport);
   stageWrap.appendChild(svg);
+  workspace.append(stageWrap, inspector);
 
   function applyTransform(): void {
     viewport.setAttribute("transform", `translate(${panX}, ${panY}) scale(${zoom})`);
@@ -157,39 +160,52 @@ export function renderMindMapView(
 
   function renderInspector(): void {
     inspector.replaceChildren();
+    const heading = document.createElement("h2");
+    heading.className = "section-heading";
+    heading.textContent = selected ? selected.label : "Map Inspector";
+    inspector.appendChild(heading);
+
     if (!selected) {
       const hint = document.createElement("p");
-      hint.className = "ep-card-meta";
-      hint.textContent = "Drag to pan, scroll or use +/- to zoom, and click any node to inspect or jump directly to its episodes or character profile.";
+      hint.className = "section-meta";
+      hint.textContent =
+        "Drag to pan, scroll or use Zoom controls, and select any node with click or Enter to inspect its story arc or character dossier.";
       inspector.appendChild(hint);
+
+      const legend = document.createElement("div");
+      legend.className = "connection-row";
+      const l1 = document.createElement("div");
+      l1.className = "status-label";
+      l1.textContent = "Dashed gold lines: story arc bridges";
+      const l2 = document.createElement("div");
+      l2.className = "status-label is-official";
+      l2.textContent = "Blue lines: character relationships";
+      legend.append(l1, l2);
+      inspector.appendChild(legend);
       return;
     }
 
-    const head = document.createElement("div");
-    head.className = "ep-card-head";
-    const kindPill = document.createElement("span");
-    kindPill.className = "pill pill-accent";
-    kindPill.textContent = selected.kind.toUpperCase();
-    const title = document.createElement("strong");
-    title.textContent = selected.label;
-    const sub = document.createElement("span");
-    sub.className = "ep-card-meta";
+    const kind = document.createElement("div");
+    kind.className = "code-tag";
+    kind.textContent = selected.kind;
+
+    const sub = document.createElement("p");
+    sub.className = "section-meta";
     sub.textContent = selected.subtitle;
-    head.append(kindPill, title, sub);
-    inspector.appendChild(head);
+    inspector.append(kind, sub);
 
     if (selected.kind === "collection") {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "btn btn-primary";
-      btn.textContent = "Open Collection Episodes";
+      btn.className = "btn-gold";
+      btn.textContent = "Open collection episodes";
       btn.addEventListener("click", () => onSelectCollection(selected!.ref_id));
       inspector.appendChild(btn);
     } else if (selected.kind === "character") {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "btn btn-primary";
-      btn.textContent = "Open Character, Voice Actor & Minifigures";
+      btn.className = "btn-gold";
+      btn.textContent = "Open character & minifigures";
       btn.addEventListener("click", () => onSelectCharacter(selected!.ref_id));
       inspector.appendChild(btn);
     }
@@ -201,7 +217,9 @@ export function renderMindMapView(
     const byId = new Map(nodes.map((p) => [p.node.id, p]));
     const needle = filterText.trim().toLowerCase();
 
-    // Draw edges first
+    const maxY = nodes.reduce((acc, p) => Math.max(acc, p.y + p.r + 44), 780);
+    svg.setAttribute("viewBox", `0 0 1120 ${maxY}`);
+
     for (const edge of edges) {
       const a = byId.get(edge.from);
       const b = byId.get(edge.to);
@@ -215,15 +233,15 @@ export function renderMindMapView(
       line.setAttribute(
         "stroke",
         edge.kind === "story_bridge"
-          ? "#F5A623"
+          ? "#E5A93B"
           : edge.kind === "character_relation"
-            ? "#38BDF8"
-            : "#334155",
+            ? "#4DA8DA"
+            : "#3B342C",
       );
-      line.setAttribute("stroke-width", edge.kind === "story_bridge" ? "2" : "1.4");
-      line.setAttribute("stroke-opacity", edge.kind === "hierarchy" ? "0.55" : "0.75");
+      line.setAttribute("stroke-width", edge.kind === "story_bridge" ? "1.9" : "1.3");
+      line.setAttribute("stroke-opacity", edge.kind === "hierarchy" ? "0.6" : "0.75");
       if (edge.kind === "story_bridge") {
-        line.setAttribute("stroke-dasharray", "5 3");
+        line.setAttribute("stroke-dasharray", "5 4");
       }
       viewport.appendChild(line);
 
@@ -232,20 +250,15 @@ export function renderMindMapView(
         const midY = (a.y + b.y) / 2;
         const lbl = document.createElementNS(svgNS, "text");
         lbl.setAttribute("x", String(midX));
-        lbl.setAttribute("y", String(midY - 4));
+        lbl.setAttribute("y", String(midY - 5));
         lbl.setAttribute("text-anchor", "middle");
-        lbl.setAttribute("fill", "#94A3B8");
+        lbl.setAttribute("fill", "#A59A8B");
         lbl.setAttribute("font-size", "10");
         lbl.textContent = edge.label;
         viewport.appendChild(lbl);
       }
     }
 
-    // Dynamic viewBox height so every node fits without clipping
-    const maxY = nodes.reduce((acc, p) => Math.max(acc, p.y + p.r + 40), 780);
-    svg.setAttribute("viewBox", `0 0 1120 ${maxY}`);
-
-    // Draw nodes
     for (const p of nodes) {
       const matches =
         needle.length === 0 ||
@@ -269,24 +282,24 @@ export function renderMindMapView(
 
       const circle = document.createElementNS(svgNS, "circle");
       circle.setAttribute("r", String(p.r));
-      circle.setAttribute("fill", "#131722");
-      circle.setAttribute("stroke", p.node.accent || "#F5A623");
-      circle.setAttribute("stroke-width", selected?.id === p.node.id ? "3.5" : "2");
+      circle.setAttribute("fill", "var(--monastery-wood)");
+      circle.setAttribute("stroke", p.node.accent || "var(--spinjitzu-gold)");
+      circle.setAttribute("stroke-width", selected?.id === p.node.id ? "3" : "1.7");
 
       const text = document.createElementNS(svgNS, "text");
-      text.setAttribute("y", String(p.r + 14));
+      text.setAttribute("y", String(p.r + 15));
       text.setAttribute("text-anchor", "middle");
-      text.setAttribute("fill", "#F1F5F9");
+      text.setAttribute("fill", "var(--parchment-ink)");
       text.setAttribute("font-size", p.node.kind === "root" ? "13" : "11");
-      text.setAttribute("font-weight", p.node.kind === "collection" ? "500" : "700");
+      text.setAttribute("font-weight", p.node.kind === "collection" ? "400" : "600");
       text.textContent = p.node.label.length > 26 ? `${p.node.label.slice(0, 24)}…` : p.node.label;
 
       const badge = document.createElementNS(svgNS, "text");
       badge.setAttribute("y", "4");
       badge.setAttribute("text-anchor", "middle");
-      badge.setAttribute("fill", p.node.accent || "#F5A623");
+      badge.setAttribute("fill", p.node.accent || "var(--spinjitzu-gold)");
       badge.setAttribute("font-size", "10");
-      badge.setAttribute("font-weight", "700");
+      badge.setAttribute("font-weight", "600");
       badge.textContent = p.node.label.slice(0, 3).toUpperCase();
 
       g.append(circle, badge, text);
@@ -303,7 +316,6 @@ export function renderMindMapView(
     applyTransform();
   }
 
-  // Pan & zoom pointer interactions
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
@@ -381,5 +393,5 @@ export function renderMindMapView(
 
   renderInspector();
   draw();
-  container.append(toolbar, stageWrap, inspector);
+  container.append(controls, workspace);
 }

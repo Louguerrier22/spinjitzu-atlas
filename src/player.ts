@@ -176,7 +176,7 @@ export class EpisodePlayer {
 
     const ep = detail.episode;
     this.codeEl.textContent = ep.code;
-    this.titleEl.textContent = `${ep.title} — ${ep.collection_title}`;
+    this.titleEl.textContent = `${ep.title} (${ep.collection_title})`;
 
     this.renderStage(detail);
     this.renderDetails(detail);
@@ -226,7 +226,7 @@ export class EpisodePlayer {
     if (!nextId || !this.preferences?.autoplay_next) return;
     this.cancelUpNext();
     let remaining = 5;
-    this.upNextText.textContent = `Episode completed. Advancing to next episode in ${remaining}s…`;
+    this.upNextText.textContent = `Episode completed. Playing next episode in ${remaining}s`;
     this.upNextBar.hidden = false;
     this.countdownTimer = window.setInterval(() => {
       remaining -= 1;
@@ -234,7 +234,7 @@ export class EpisodePlayer {
         this.cancelUpNext();
         this.callbacks.onNavigateEpisode(nextId);
       } else {
-        this.upNextText.textContent = `Episode completed. Advancing to next episode in ${remaining}s…`;
+        this.upNextText.textContent = `Episode completed. Playing next episode in ${remaining}s`;
       }
     }, 1000);
   }
@@ -243,7 +243,6 @@ export class EpisodePlayer {
     const ep = detail.episode;
     this.stageEl.replaceChildren();
 
-    // 1. Verified Official YouTube Source (English prioritized by backend)
     if (ep.primary_youtube_id && YT_ID_PATTERN.test(ep.primary_youtube_id)) {
       const bounds = computeSegmentBounds(ep.primary_start_sec, ep.primary_end_sec, ep.duration_sec);
       this.activeSegmentBounds = bounds;
@@ -293,7 +292,6 @@ export class EpisodePlayer {
           });
           this.activeYtPlayer = ytPlayer;
 
-          // Poll real YouTube playback time ONLY while actively playing
           this.saveTimer = window.setInterval(() => {
             const states = window.YT?.PlayerState;
             if (!states || !this.activeYtPlayer) return;
@@ -315,7 +313,6 @@ export class EpisodePlayer {
           }, 5000);
         })
         .catch(() => {
-          // Fallback to static official privacy-enhanced iframe without wall-clock progress guessing
           const embedUrl = buildOfficialYoutubeEmbedUrl(videoId, startAt, ep.primary_end_sec);
           if (!embedUrl || this.currentDetail?.episode.id !== episodeId) return;
           const iframe = document.createElement("iframe");
@@ -329,7 +326,6 @@ export class EpisodePlayer {
       return;
     }
 
-    // 2. Local User-Owned Media File (BYO legal offline copy)
     if (ep.local_file_path) {
       const video = document.createElement("video");
       video.controls = true;
@@ -343,7 +339,11 @@ export class EpisodePlayer {
       });
       video.addEventListener("ended", () => {
         api
-          .saveWatchProgress(ep.id, Math.floor(video.duration || bounds.duration), Math.floor(video.duration || bounds.duration))
+          .saveWatchProgress(
+            ep.id,
+            Math.floor(video.duration || bounds.duration),
+            Math.floor(video.duration || bounds.duration),
+          )
           .then(() => {
             this.callbacks.onProgressChanged();
             this.startUpNextCountdown();
@@ -352,29 +352,31 @@ export class EpisodePlayer {
       });
       this.activeVideoEl = video;
       this.stageEl.appendChild(video);
-
       this.saveTimer = window.setInterval(() => this.flushVideoProgress(), 5000);
       return;
     }
 
-    // 3. Honest Unavailable State (never invent fake YouTube sources)
     const box = document.createElement("div");
-    box.className = "unavailable-stage";
+    box.className = "unavailable-panel";
 
-    const badge = document.createElement("span");
-    badge.className = "pill pill-danger";
-    badge.textContent = ep.availability_status === "broken" ? "Official YouTube Link Broken" : "Unavailable on Official YouTube";
+    const status = document.createElement("div");
+    status.className = "status-label is-unavailable";
+    status.textContent =
+      ep.availability_status === "broken"
+        ? "Official YouTube link broken"
+        : "Unavailable on official YouTube";
 
     const msg = document.createElement("p");
+    msg.className = "hero-synopsis";
     msg.textContent = ep.availability_note;
 
     const linksRow = document.createElement("div");
-    linksRow.className = "detail-row";
+    linksRow.className = "inline-actions";
     for (const link of detail.official_links) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "btn btn-primary";
-      btn.textContent = `Watch on ${link.provider}`;
+      btn.className = "btn-gold";
+      btn.textContent = `Open on ${link.provider}`;
       btn.addEventListener("click", () => {
         api.openOfficialSource(link.url).catch((err) => {
           this.callbacks.onNotice(String(err), true);
@@ -385,8 +387,8 @@ export class EpisodePlayer {
 
     const markBtn = document.createElement("button");
     markBtn.type = "button";
-    markBtn.className = "btn";
-    markBtn.textContent = ep.watched ? "Mark as Unwatched" : "Mark as Watched (Watched Elsewhere)";
+    markBtn.className = "btn-subtle";
+    markBtn.textContent = ep.watched ? "Mark unwatched" : "Mark watched elsewhere";
     markBtn.addEventListener("click", () => {
       api
         .setWatched(ep.id, !ep.watched)
@@ -397,7 +399,7 @@ export class EpisodePlayer {
         .catch((err) => this.callbacks.onNotice(String(err), true));
     });
 
-    box.append(badge, msg, linksRow, markBtn);
+    box.append(status, msg, linksRow, markBtn);
     this.stageEl.appendChild(box);
   }
 
@@ -436,45 +438,39 @@ export class EpisodePlayer {
     const ep = detail.episode;
     this.detailsEl.replaceChildren();
 
-    const metaRow = document.createElement("div");
-    metaRow.className = "detail-row";
+    const columns = document.createElement("div");
+    columns.className = "theater-columns";
 
-    const pills: [string, string][] = [
-      [`Chrono #${ep.chronological_order}`, "pill"],
-      [`Release #${ep.release_order}`, "pill"],
-      [ep.release_date, "pill"],
-      [formatDuration(ep.duration_sec), "pill"],
-      [ep.canon_status.replace("_", " "), "pill pill-info"],
-      [ep.watched ? "Watched" : ep.position_sec > 0 ? `Resume ${formatDuration(ep.position_sec)}` : "Unwatched", ep.watched ? "pill pill-ok" : "pill pill-accent"],
-    ];
-    for (const [text, cls] of pills) {
-      const span = document.createElement("span");
-      span.className = cls;
-      span.textContent = text;
-      metaRow.appendChild(span);
-    }
+    // Left column: episode info, navigation, local file linker, timeline bridges
+    const left = document.createElement("div");
+    left.style.display = "flex";
+    left.style.flexDirection = "column";
+    left.style.gap = "14px";
+
+    const meta = document.createElement("div");
+    meta.className = "section-meta";
+    meta.textContent = `Chronology #${ep.chronological_order} · Release #${ep.release_order} · ${ep.release_date} · ${formatDuration(ep.duration_sec)} · ${ep.canon_status.replace("_", " ")}`;
 
     const synopsis = document.createElement("p");
     synopsis.className = "hero-synopsis";
     synopsis.textContent = ep.synopsis;
 
-    // Action row: Prev / Toggle Watched / Next
     const navRow = document.createElement("div");
-    navRow.className = "detail-row";
+    navRow.className = "inline-actions";
 
     if (detail.prev_episode_id) {
       const prevBtn = document.createElement("button");
       prevBtn.type = "button";
-      prevBtn.className = "btn";
-      prevBtn.textContent = "Previous Episode";
+      prevBtn.className = "btn-subtle";
+      prevBtn.textContent = "Previous";
       prevBtn.addEventListener("click", () => this.callbacks.onNavigateEpisode(detail.prev_episode_id!));
       navRow.appendChild(prevBtn);
     }
 
     const watchedBtn = document.createElement("button");
     watchedBtn.type = "button";
-    watchedBtn.className = "btn";
-    watchedBtn.textContent = ep.watched ? "Mark Unwatched" : "Mark Watched";
+    watchedBtn.className = "btn-subtle";
+    watchedBtn.textContent = ep.watched ? "Mark unwatched" : "Mark watched";
     watchedBtn.addEventListener("click", () => {
       api
         .setWatched(ep.id, !ep.watched)
@@ -489,136 +485,135 @@ export class EpisodePlayer {
     if (detail.next_episode_id) {
       const nextBtn = document.createElement("button");
       nextBtn.type = "button";
-      nextBtn.className = "btn btn-primary";
-      nextBtn.textContent = "Next Episode (N)";
+      nextBtn.className = "btn-gold";
+      nextBtn.textContent = "Next episode (N)";
       nextBtn.addEventListener("click", () => this.callbacks.onNavigateEpisode(detail.next_episode_id!));
       navRow.appendChild(nextBtn);
     }
 
-    // Optional Local User-Owned Media File Linker
-    const localForm = document.createElement("div");
-    localForm.className = "surface-card";
+    const localCard = document.createElement("div");
+    localCard.className = "connection-row";
     const localLabel = document.createElement("label");
     localLabel.setAttribute("for", "local-file-input");
-    localLabel.textContent = "Optional: Link your own local video file for offline playback (stored locally only)";
+    localLabel.className = "section-meta";
+    localLabel.textContent = "Optional local video file for offline playback";
     const localRow = document.createElement("div");
-    localRow.className = "detail-row";
+    localRow.className = "inline-actions";
     const localInput = document.createElement("input");
     localInput.id = "local-file-input";
     localInput.type = "text";
     localInput.className = "input";
-    localInput.placeholder = "e.g. D:\\Videos\\Ninjago\\S01E01.mp4";
+    localInput.style.flex = "1";
+    localInput.placeholder = "Path inside Videos, Documents, or Downloads";
     localInput.value = ep.local_file_path ?? "";
     const saveLocalBtn = document.createElement("button");
     saveLocalBtn.type = "button";
-    saveLocalBtn.className = "btn";
-    saveLocalBtn.textContent = "Save Local Path";
+    saveLocalBtn.className = "btn-subtle";
+    saveLocalBtn.textContent = "Save path";
     saveLocalBtn.addEventListener("click", () => {
       const val = localInput.value.trim();
       api
         .setLocalFilePath(ep.id, val.length > 0 ? val : null)
         .then(() => {
-          this.callbacks.onNotice(val ? "Local file linked for playback." : "Local file unlinked.");
+          this.callbacks.onNotice(val ? "Local file linked for playback" : "Local file unlinked");
           this.callbacks.onProgressChanged();
           this.callbacks.onNavigateEpisode(ep.id);
         })
         .catch((err) => this.callbacks.onNotice(String(err), true));
     });
     localRow.append(localInput, saveLocalBtn);
-    localForm.append(localLabel, localRow);
+    localCard.append(localLabel, localRow);
 
-    this.detailsEl.append(metaRow, synopsis, navRow, localForm);
+    left.append(meta, synopsis, navRow, localCard);
 
-    // Episode Characters, Voice Actors & LEGO Minifigures
-    if (detail.cast.length > 0) {
-      const castHeading = document.createElement("h3");
-      castHeading.className = "section-title";
-      castHeading.textContent = "Characters, Voice Actors & LEGO Minifigures";
-      const castGrid = document.createElement("div");
-      castGrid.className = "cast-grid";
-
-      for (const member of detail.cast) {
-        const ch = member.character;
-        const card = document.createElement("div");
-        card.className = "cast-card";
-
-        const top = document.createElement("div");
-        top.className = "ep-card-head";
-        const nameWrap = document.createElement("div");
-        nameWrap.className = "detail-row";
-        const swatch = document.createElement("span");
-        swatch.className = "cast-swatch";
-        swatch.style.background = ch.accent_color;
-        const nameBtn = document.createElement("button");
-        nameBtn.type = "button";
-        nameBtn.className = "btn btn-ghost";
-        nameBtn.style.minHeight = "28px";
-        nameBtn.style.padding = "2px 6px";
-        nameBtn.textContent = ch.name;
-        nameBtn.addEventListener("click", () => {
-          this.close();
-          this.callbacks.onSelectCharacter(ch.id);
-        });
-        nameWrap.append(swatch, nameBtn);
-
-        const rolePill = document.createElement("span");
-        rolePill.className = "pill pill-accent";
-        rolePill.textContent = member.role;
-        top.append(nameWrap, rolePill);
-
-        const va = document.createElement("div");
-        va.className = "ep-card-meta";
-        va.textContent = `VA: ${ch.voice_actor} • Element: ${ch.element}`;
-
-        card.append(top, va);
-
-        if (member.minifigures.length > 0) {
-          const fig = member.minifigures[0];
-          const chip = document.createElement("div");
-          chip.className = "minifig-chip";
-          chip.textContent = `Minifig: ${fig.variant_name} (${fig.catalog_code} • ${fig.set_reference})`;
-          card.appendChild(chip);
-        }
-
-        castGrid.appendChild(card);
-      }
-
-      this.detailsEl.append(castHeading, castGrid);
-    }
-
-    // Related Story Arcs & Timeline Connections
     if (detail.connections.length > 0) {
       const connHeading = document.createElement("h3");
-      connHeading.className = "section-title";
-      connHeading.textContent = "Related Story Arcs & Timeline Connections";
-      const connList = document.createElement("div");
-      connList.className = "connection-list";
+      connHeading.className = "section-heading";
+      connHeading.textContent = "Related story arcs";
+      left.appendChild(connHeading);
 
       for (const c of detail.connections) {
-        const item = document.createElement("div");
-        item.className = "connection-item";
+        const row = document.createElement("div");
+        row.className = "connection-row";
         const top = document.createElement("div");
-        top.className = "detail-row";
-        const rel = document.createElement("span");
-        rel.className = "pill pill-info";
-        rel.textContent = c.relation.replace(/_/g, " ");
-        const jumpBtn = document.createElement("button");
-        jumpBtn.type = "button";
-        jumpBtn.className = "btn btn-ghost";
-        jumpBtn.textContent = c.target_collection_title;
-        jumpBtn.addEventListener("click", () => {
+        top.className = "episode-top-line";
+        const targetBtn = document.createElement("button");
+        targetBtn.type = "button";
+        targetBtn.className = "btn-subtle";
+        targetBtn.textContent = c.target_collection_title;
+        targetBtn.addEventListener("click", () => {
           this.close();
           this.callbacks.onSelectCollection(c.target_collection_id);
         });
-        top.append(rel, jumpBtn);
+        const rel = document.createElement("span");
+        rel.className = "code-tag";
+        rel.textContent = c.relation.replace(/_/g, " ");
+        top.append(targetBtn, rel);
         const desc = document.createElement("div");
-        desc.className = "ep-card-meta";
+        desc.className = "section-meta";
         desc.textContent = c.summary;
-        item.append(top, desc);
-        connList.appendChild(item);
+        row.append(top, desc);
+        left.appendChild(row);
+      }
+    }
+
+    // Right column: Episode Cast, Voice Actors & Era Minifigures
+    const right = document.createElement("aside");
+    right.style.display = "flex";
+    right.style.flexDirection = "column";
+    right.style.gap = "10px";
+
+    const castHead = document.createElement("h3");
+    castHead.className = "section-heading";
+    castHead.textContent = "Cast, voice actors & minifigures";
+    right.appendChild(castHead);
+
+    for (const member of detail.cast) {
+      const ch = member.character;
+      const card = document.createElement("div");
+      card.className = "minifig-row";
+
+      const top = document.createElement("div");
+      top.className = "episode-top-line";
+      const nameWrap = document.createElement("div");
+      nameWrap.className = "inline-actions";
+      const dot = document.createElement("span");
+      dot.className = "element-dot";
+      dot.style.background = ch.accent_color;
+      const nameBtn = document.createElement("button");
+      nameBtn.type = "button";
+      nameBtn.className = "btn-subtle";
+      nameBtn.style.minHeight = "30px";
+      nameBtn.style.padding = "4px 10px";
+      nameBtn.textContent = ch.name;
+      nameBtn.addEventListener("click", () => {
+        this.close();
+        this.callbacks.onSelectCharacter(ch.id);
+      });
+      nameWrap.append(dot, nameBtn);
+
+      const role = document.createElement("span");
+      role.className = "code-tag";
+      role.textContent = member.role;
+      top.append(nameWrap, role);
+
+      const va = document.createElement("div");
+      va.className = "section-meta";
+      va.textContent = `${ch.voice_actor} · ${ch.element}`;
+      card.append(top, va);
+
+      if (member.minifigures.length > 0) {
+        const fig = member.minifigures[0];
+        const figLine = document.createElement("div");
+        figLine.className = "status-label";
+        figLine.textContent = `Minifig: ${fig.variant_name} (${fig.catalog_code} · ${fig.set_reference})`;
+        card.appendChild(figLine);
       }
 
-      this.detailsEl.append(connHeading, connList);
+      right.appendChild(card);
     }
+
+    columns.append(left, right);
+    this.detailsEl.appendChild(columns);
   }
 }
