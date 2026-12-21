@@ -82,7 +82,7 @@ export function buildOfficialYoutubeEmbedUrl(
 
 export interface PlayerCallbacks {
   onProgressChanged: () => void;
-  onNavigateEpisode: (episodeId: string) => void;
+  onNavigateEpisode: (episodeId: string) => Promise<void>;
   onSelectCollection: (collectionId: string) => void;
   onSelectCharacter: (characterId: string) => void;
   onNotice: (message: string, isError?: boolean) => void;
@@ -151,6 +151,12 @@ function ensureYouTubeIframeApi(): Promise<void> {
   return ytApiPromise;
 }
 
+export function inClosingCredits(position: number, duration: number): boolean {
+  if (!Number.isFinite(duration) || duration < 600) return false;
+  const credits = duration < 1200 ? 15 : 20;
+  return position >= duration - credits + 2 && position < duration;
+}
+
 export class EpisodePlayer {
   private dialog: HTMLDialogElement;
   private codeEl: HTMLElement;
@@ -166,6 +172,8 @@ export class EpisodePlayer {
   private currentDetail: EpisodeDetail | null = null;
   private preferences: Preferences | null = null;
   private saveTimer: number | null = null;
+  private advancing = false;
+  private stayHere = false;
   private countdownTimer: number | null = null;
   private activeVideoEl: HTMLVideoElement | null = null;
   private activeYtPlayer: YoutubePlayerInstance | null = null;
@@ -203,9 +211,11 @@ export class EpisodePlayer {
       this.flushVideoProgress();
       this.cleanup();
     });
-    this.btnUpNextCancel.addEventListener("click", () => this.cancelUpNext());
-    this.btnUpNextNow.addEventListener("click", () => {
+    this.btnUpNextCancel.addEventListener("click", () => {
+      this.stayHere = true;
       this.cancelUpNext();
+    });
+    this.btnUpNextNow.addEventListener("click", () => {
       this.advanceToNextEpisode();
     });
 
@@ -260,10 +270,14 @@ export class EpisodePlayer {
     });
   }
 
-  private advanceToNextEpisode(): void {
+  private async advanceToNextEpisode(): Promise<void> {
     const detail = this.currentDetail;
     const nextId = detail?.next_episode_id;
-    if (!detail || !nextId) return;
+    if (!detail || !nextId || this.advancing) return;
+    this.advancing = true;
+    const prompted = !this.upNextBar.hidden;
+    if (prompted && this.countdownTimer === null) this.flushVideoProgress();
+    this.cancelUpNext();
     const currentEp = detail.episode;
     if (!currentEp.watched) {
       currentEp.watched = true;
@@ -274,7 +288,12 @@ export class EpisodePlayer {
         })
         .catch(() => {});
     }
-    this.callbacks.onNavigateEpisode(nextId);
+    try {
+      await this.callbacks.onNavigateEpisode(nextId);
+    } finally {
+      this.advancing = false;
+      if (prompted && this.currentDetail === detail && !this.stayHere) this.upNextBar.hidden = false;
+    }
   }
 
   private setVideoFullscreen(enabled: boolean): void {
@@ -310,7 +329,9 @@ export class EpisodePlayer {
     this.codeEl.textContent = ep.code;
     this.titleEl.textContent = `${ep.title} (${ep.collection_title})`;
 
+    this.stayHere = false;
     this.renderStage(detail);
+    this.stageEl.appendChild(this.upNextBar);
     this.renderDetails(detail);
 
     if (!this.dialog.open) {
@@ -356,23 +377,28 @@ export class EpisodePlayer {
       window.clearInterval(this.countdownTimer);
       this.countdownTimer = null;
     }
+    this.upNextText.textContent = "";
     this.upNextBar.hidden = true;
+  }
+
+  private updateCreditPrompt(position: number, duration: number): void {
+    if (this.advancing || this.countdownTimer !== null || this.stayHere || !this.currentDetail?.next_episode_id) return;
+    this.upNextBar.hidden = !inClosingCredits(position, duration);
   }
 
   private startUpNextCountdown(): void {
     const nextId = this.currentDetail?.next_episode_id;
-    if (!nextId || !this.preferences?.autoplay_next) return;
+    if (this.advancing || this.stayHere || !nextId || !this.preferences?.autoplay_next) return;
     this.cancelUpNext();
     let remaining = 5;
-    this.upNextText.textContent = `Quest Complete! +100 Studs! Next episode starts in ${remaining}s`;
+    this.upNextText.textContent = `Next episode in ${remaining}s`;
     this.upNextBar.hidden = false;
     this.countdownTimer = window.setInterval(() => {
       remaining -= 1;
       if (remaining <= 0) {
-        this.cancelUpNext();
-        this.callbacks.onNavigateEpisode(nextId);
+        this.advanceToNextEpisode();
       } else {
-        this.upNextText.textContent = `Quest Complete! +100 Studs! Next episode starts in ${remaining}s`;
+        this.upNextText.textContent = `Next episode in ${remaining}s`;
       }
     }, 1000);
   }
@@ -490,6 +516,7 @@ export class EpisodePlayer {
       slider.addEventListener("input", () => {
         const rel = Number(slider.value) || 0;
         timeLabel.textContent = `${formatDuration(rel)} / ${formatDuration(bounds.duration)}`;
+        this.updateCreditPrompt(rel, bounds.duration);
         if (this.activeYtPlayer?.seekTo) {
           this.activeYtPlayer.seekTo(bounds.start + rel, true);
         }
@@ -669,6 +696,7 @@ export class EpisodePlayer {
             const relPos = Math.max(0, Math.min(bounds.duration, Math.floor(current - bounds.start)));
             timeLabel.textContent = `${formatDuration(relPos)} / ${formatDuration(bounds.duration)}`;
             slider.value = String(relPos);
+            this.updateCreditPrompt(relPos, bounds.duration);
 
             tickCount += 1;
             if (tickCount % 5 === 0) {
@@ -722,7 +750,14 @@ export class EpisodePlayer {
           video.currentTime = ep.position_sec;
         }
       });
+      const nonce = this.renderNonce;
+      video.addEventListener("timeupdate", () => {
+        if (nonce === this.renderNonce && !video.ended) {
+          this.updateCreditPrompt(video.currentTime, video.duration);
+        }
+      });
       video.addEventListener("ended", () => {
+        if (nonce !== this.renderNonce) return;
         api
           .saveWatchProgress(
             ep.id,
@@ -730,6 +765,7 @@ export class EpisodePlayer {
             Math.floor(video.duration || bounds.duration),
           )
           .then(() => {
+            if (nonce !== this.renderNonce) return;
             this.callbacks.onProgressChanged();
             this.startUpNextCountdown();
           })

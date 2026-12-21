@@ -1016,17 +1016,36 @@ body.reduced-motion * {
 }
 
 .up-next-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  background: #fef08a;
-  border-top: 3px solid var(--brick-gold-dark);
-  border-bottom: 3px solid var(--brick-gold-dark);
+  position: absolute;
+  z-index: 6;
+  right: clamp(8px, 2vw, 24px);
+  bottom: clamp(8px, 2vw, 24px);
+  max-width: calc(100% - 16px);
+  text-align: right;
+  color: white;
   font-weight: 800;
-  color: #78350f;
+}
+
+.quest-video-stage:has(video) .up-next-banner {
+  bottom: 60px;
+}
+
+.up-next-banner .inline-actions {
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.up-next-banner .game-btn {
+  font-size: clamp(12px, 1.4vw, 15px);
+  padding: 9px 12px;
+}
+
+.up-next-banner span:not(:empty) {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 75%);
 }
 
 .quest-dialog-body {

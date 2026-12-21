@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { computeMindMapLayout } from "./mindmap";
 import {
   buildOfficialYoutubeEmbedUrl,
   clampVolume,
+  inClosingCredits,
+  EpisodePlayer,
   computeSegmentBounds,
   formatDuration,
   loadSavedAudioSettings,
@@ -67,4 +69,39 @@ describe("mindmap layout", () => {
     expect(chars.nodes).toHaveLength(2);
     expect(chars.edges).toHaveLength(1);
   });
+});
+
+describe("credit prompts", () => {
+  it("uses chapter-relative timing for short and full episodes", () => {
+    expect(inClosingCredits(646, 660)).toBe(false);
+    expect(inClosingCredits(647, 660)).toBe(true);
+    expect(inClosingCredits(1301, 1320)).toBe(false);
+    expect(inClosingCredits(1302, 1320)).toBe(true);
+  });
+
+  it("avoids guessing for clips and unknown lengths", () => {
+    expect(inClosingCredits(119, 120)).toBe(false);
+    expect(inClosingCredits(100, NaN)).toBe(false);
+    expect(inClosingCredits(0, 0)).toBe(false);
+  });
+});
+
+it("captures progress once while the next episode is loading", async () => {
+  const navigate = vi.fn(async () => {});
+  const flush = vi.fn();
+  const player = Object.assign(Object.create(EpisodePlayer.prototype), {
+    currentDetail: { episode: { watched: true }, next_episode_id: "next" },
+    callbacks: { onNavigateEpisode: navigate },
+    flushVideoProgress: flush,
+    cancelUpNext: vi.fn(),
+    countdownTimer: null,
+    upNextBar: { hidden: false },
+  });
+  const pending = player.advanceToNextEpisode();
+  player.advanceToNextEpisode();
+  expect(flush).toHaveBeenCalledOnce();
+  expect(navigate).toHaveBeenCalledOnce();
+  await pending;
+  player.advanceToNextEpisode();
+  expect(navigate).toHaveBeenCalledTimes(2);
 });
