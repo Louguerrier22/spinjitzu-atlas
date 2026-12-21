@@ -1,10 +1,12 @@
-# Importing from the Ninjago Timeline Site
+# Importing & Backing Up Your Watch Progress
 
-Open **Import & Health** in Spinjitzu Atlas to migrate your watch progress and verified official YouTube sources.
+Open **Settings (⚙️)** in the top-right corner of Spinjitzu Atlas to import progress from the Ninjago Timeline site, paste a JSON/CSV backup, or export your current history.
 
-## Supported Formats
+> **Tip:** If you are just catching up manually, use **Settings (⚙️) → Run Welcome Walkthrough Again** to pick your exact Season and Episode from a dropdown instead of formatting a file.
 
-### 1. Spinjitzu Atlas / Timeline JSON
+## Supported Import Formats
+
+### 1. Timeline JSON (Progress + Official Sources)
 
 ```json
 {
@@ -13,7 +15,7 @@ Open **Import & Health** in Spinjitzu Atlas to migrate your watch progress and v
       "code": "PE01",
       "watched": true,
       "position_sec": 660,
-      "youtube_id": "11CharYtId_",
+      "youtube_id": "caQEkGE7w4Y",
       "channel_name": "LEGO",
       "language": "en",
       "start_sec": 0,
@@ -27,7 +29,7 @@ Open **Import & Health** in Spinjitzu Atlas to migrate your watch progress and v
 }
 ```
 
-### 2. Watched List JSON
+### 2. Simple Watched List JSON
 
 ```json
 {
@@ -35,7 +37,7 @@ Open **Import & Health** in Spinjitzu Atlas to migrate your watch progress and v
 }
 ```
 
-### 3. Browser `localStorage` Map
+### 3. Browser `localStorage` Export
 
 ```json
 {
@@ -54,6 +56,6 @@ S01E01,true,1320
 S01E02,false,310
 ```
 
-## Episode Matching
+## How Episodes Match
 
-Entries are matched case-insensitively by `episode_id` (e.g., `s01-e01`), episode `code` (e.g., `S01E01`, `PE01`, `DR1E01`), or exact episode `title`. Unmatched entries are counted in the import report without failing the import.
+Spinjitzu Atlas matches entries case-insensitively by episode ID (`s01-e01`), episode code (`S01E01`, `PE01`, `DR1E01`), or exact episode title. Unrecognized rows are skipped and reported without cancelling the rest of the import.

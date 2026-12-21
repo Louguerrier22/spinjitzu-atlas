@@ -1,77 +1,143 @@
+<div align="center">
+
+<img src="public/assets/brand/logo-mark.png" alt="Spinjitzu Atlas crest" width="110" />
+
 # Spinjitzu Atlas
 
-**Spinjitzu Atlas** is a lightweight, native Rust open-source desktop platform (Tauri v2 + SQLite + zero-framework TypeScript) for watching, mapping, and exploring the entire LEGO Ninjago universe locally.
+**A fast, kid-friendly desktop app for watching, tracking, and exploring the entire LEGO Ninjago universe.**
 
-## Features
+Built with Rust, Tauri v2, SQLite, and vanilla TypeScript. Everything stays on your computer.
 
-- **Complete Ninjago Universe Catalog (343 entries across 4 Eras & 31 Collections):** Pilots, 2011 Mini-Movies, Seasons 1–15 (*Rise of the Snakes* through *Crystalized*), *Chen's Chair*, *Tall Tales*, *Wu's Teas*, *Day of the Departed*, *Decoded*, *Tales from the Monastery of Spinjitzu*, *Prime Empire Original Shorts*, *The Island*, *The Virtues of Spinjitzu*, *Dragons Rising* Seasons 1–3, and *The Elemental Mechs*.
-- **200+ Live-Verified Official LEGO YouTube Episodes Out of the Box:** Pre-seeded with official English uploads from LEGO's YouTube channel (`youtube-nocookie.com` embeds), cleanly split into standalone episodes via exact chapter timestamps (`start_sec..end_sec`). Episodes not on official YouTube are never invented—they link honestly to official streaming platforms (LEGO.com, Netflix, Tubi) or optional user-owned local files.
-- **100% App-Controlled Theater Player:** Custom Play/Pause, `-10s / +10s` skip, episode-only timeline slider, persistent volume & mute, edge-to-edge video fullscreen (`F`), semi-transparent pause screen, auto-watched detection (≥90% / last 30s), and 5-second "Up Next" auto-advance.
-- **Kid-Friendly First-Start Welcome Walkthrough:** Interactive 4-step setup wizard on first launch (replayable anytime in Settings) with Era/Season/Episode dropdowns, multi-season checkboxes, watch order, autoplay, and starting volume.
-- **16 Realms Floating Portals Map & Merge Animation:** Interactive cosmic sky map of all 16 Realms with golden storyline travel paths, glowing dotted **Bonus Side-Quest Islands**, a live **`Trigger The Merge!`** snap animation, and zoom-in **Stepping-Stone Episode Paths** with lore-accurate character portraits.
-- **Official Timeline Tree:** Visual branching tree with a golden Main Story trunk, distinct `Canon Bridge` vs `Optional Bonus` branches, collapsible Eras, Story vs. TV Release Order toggle, and 1-click **Mark Whole Season** / **Mark This & Earlier Watched** catch-up buttons.
-- **Minifigure Toybox & Episode-Driven Unlocks:** 23 characters with unique portraits, English voice actors, elemental powers, 28 official LEGO minifigures (`njo...` catalog codes & set numbers), IRL ownership checklists, and automatic hero unlocks & leveling as you watch.
-- **Picture-Book Universe Codex:** Interactive **"How Ninjago Works"** visual Story Tree, 6 custom-illustrated **"Big Ideas"** concept cards (*Spinjitzu, The Merge, Source Dragons, 4 Golden Weapons, Rising Dragon vs. Shatterspin, Mechs & Bounty*), Elemental Powers, Artifacts, and Factions.
-- **Daily Automatic Catalog Sync, Importer & Backup:** Non-blocking background verification (bounded concurrency of 6, 8s timeout) via YouTube oEmbed, plus JSON / `localStorage` / CSV / HTTPS URL import and JSON watch-history export.
-- **Ultra-Lightweight & Fast:** Uses the OS WebView (WebView2 on Windows, WebKit on macOS/Linux — no bundled Chromium), zero frontend runtime frameworks (~46 KB gzipped UI bundle), SQLite WAL mode, and LTO-stripped Rust release binaries.
+![Rust](https://img.shields.io/badge/Rust-Tauri%20v2-orange?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=flat-square)
+![Catalog](https://img.shields.io/badge/Catalog-343%20Episodes%20%7C%2016%20Realms-gold?style=flat-square)
 
-## Tech Stack
+<br />
 
-| Layer | Technology |
+<img src="public/assets/hero/monastery-hero.jpg" alt="Sunlit Monastery of Spinjitzu adventure hub artwork" width="880" />
+
+</div>
+
+---
+
+## What It Does
+
+Spinjitzu Atlas puts every Ninjago season, special, and short into one local app so kids and fans can pick up where they left off without hunting through playlists or losing their place.
+
+| Feature | How It Works |
 |---|---|
-| Desktop Runtime & IPC | Tauri v2 (Rust, OS WebView2 / WebKit) |
-| Local Database | Bundled SQLite (`rusqlite`) with WAL mode & indexed queries |
-| Async & HTTP | `tokio` + `reqwest` (`rustls-tls`, bounded concurrency) |
-| Frontend & Mind Map | Zero-framework TypeScript + SVG + CSS Custom Properties + Vite |
+| **343 Episodes in Order** | Covers all 4 eras and 31 collections from the 2011 Pilots through *Dragons Rising* Season 3. Switch between **Story Order** and **TV Release Order** anytime. |
+| **200+ Official LEGO YouTube Episodes** | Plays verified official English uploads from LEGO's YouTube channel (`youtube-nocookie.com`). Long season compilations are split cleanly by exact chapter timestamps so each episode plays like a standalone video. |
+| **App-Controlled Theater Player** | Handles Play/Pause, `-10s / +10s` skip, episode-only timeline scrubbing, saved volume and mute, edge-to-edge video fullscreen, and a 5-second Up Next countdown. |
+| **First-Start Welcome Walkthrough** | Opens on first launch to let you pick your exact Season and Episode (or check off seasons you already saw) and set your watch style. Replay it anytime from **Settings**. |
+| **16 Realms Floating Portals Map** | Explore all 16 Realms across a cosmic sky connected by storyline paths, trigger **The Merge** to watch the realms snap together, toggle optional **Bonus Side-Quest Islands**, and zoom into any realm's stepping-stone episode path. |
+| **Official Timeline Tree** | Follow the golden Main Story trunk with separate `Canon Bridge` and `Optional Bonus` branches, collapsible eras, and 1-click **Mark Whole Season** or **Mark This & Earlier Watched** buttons. |
+| **Minifigure Toybox** | Unlock and level up 23 characters as you watch their episodes, browse voice actors and 28 official LEGO minifigure variants (`njo...` codes and set numbers), and check off minifigures you own in real life. |
+| **Picture-Book Universe Codex** | Explore the visual **How Ninjago Works** story tree, illustrated **Big Ideas** cards, Elemental Powers, Legendary Artifacts, and Hero/Villain Teams. |
 
-## Prerequisites
+---
 
-- **Rust** 1.80+ (`rustup` / `cargo`)
-- **Node.js** 20+ (`npm`)
-- **Windows:** WebView2 Runtime (built into Windows 10/11) and MSVC Build Tools
-- **Linux:** `libwebkit2gtk-4.1-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`
+## Inside the Atlas
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="public/assets/codex/the-merge.jpg" alt="Sixteen floating realms merging in a starry sky" width="420" /><br />
+      <strong>16 Realms Portals &amp; The Merge</strong><br />
+      <sub>Follow the story from realm to realm, snap all 16 worlds together, and zoom into stepping-stone episode paths.</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="public/assets/codex/spinjitzu.jpg" alt="Glowing golden Spinjitzu whirlwind in a sunlit dojo" width="420" /><br />
+      <strong>Picture-Book Codex</strong><br />
+      <sub>Simple kid-friendly guides explaining Spinjitzu, Source Dragons, the 4 Golden Weapons, and Rising Dragon vs. Shatterspin.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="public/assets/codex/source-dragons.jpg" alt="Seven glowing elemental dragons soaring in the sky" width="420" /><br />
+      <strong>Official Timeline Tree</strong><br />
+      <sub>Clear Main Story trunk with toggleable Canon Bridges and optional comedy shorts, plus 1-click season catch-up.</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="public/assets/codex/mechs-and-bounty.jpg" alt="Flying wooden ship and colorful elemental mechs in the clouds" width="420" /><br />
+      <strong>Fast &amp; Private Desktop App</strong><br />
+      <sub>Runs on your OS WebView with local SQLite storage and a ~46 KB gzipped frontend bundle.</sub>
+    </td>
+  </tr>
+</table>
+
+<div align="center">
+  <img src="public/assets/minifigs/energy.jpg" alt="Green Ninja portrait" width="88" />
+  <img src="public/assets/minifigs/fire.jpg" alt="Fire Ninja portrait" width="88" />
+  <img src="public/assets/minifigs/water.jpg" alt="Water Ninja portrait" width="88" />
+  <img src="public/assets/minifigs/lightning.jpg" alt="Lightning Ninja portrait" width="88" />
+  <img src="public/assets/minifigs/ice.jpg" alt="Ice Ninja portrait" width="88" />
+  <img src="public/assets/minifigs/earth.jpg" alt="Earth Ninja portrait" width="88" />
+  <img src="public/assets/minifigs/arin.jpg" alt="Arin portrait" width="88" />
+  <img src="public/assets/minifigs/sora.jpg" alt="Sora portrait" width="88" />
+  <br />
+  <sub>Unlock and level up all 23 characters in the Minifigure Toybox as you watch.</sub>
+</div>
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- **Rust** 1.80+ ([rustup.rs](https://rustup.rs/))
+- **Node.js** 20+ ([nodejs.org](https://nodejs.org/))
+- **Windows:** WebView2 Runtime (included in Windows 10/11) and MSVC Build Tools
 - **macOS:** Xcode Command Line Tools
+- **Linux:** `libwebkit2gtk-4.1-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`
 
-## Development
+### Run or Build Locally
 
 ```bash
-# Install frontend dev tools
+# 1. Install frontend packages
 npm install
 
-# Run native desktop app in dev mode
+# 2. Launch the desktop app in development mode
 npm run tauri dev
 
-# Type-check & build frontend bundle
-npm run build
-
-# Run frontend unit tests
-npm test
-
-# Run Rust unit & integration tests
-cargo test --manifest-path src-tauri/Cargo.toml
-
-# Build optimized native installer
+# 3. Build an optimized desktop binary and installer
 npm run tauri build
 ```
 
-## Keyboard Shortcuts (Player)
+### Run Tests
+
+```bash
+npm run build
+npm test
+cargo test --manifest-path src-tauri/Cargo.toml
+```
+
+---
+
+## Player Shortcuts
 
 | Key | Action |
 |---|---|
-| `Space` / `K` | Play or pause |
-| `←` / `→` | Rewind or skip forward 10 seconds |
+| `Space` or `K` | Play / Pause |
+| `←` / `→` | Rewind or skip ahead 10 seconds |
 | `F` | Toggle edge-to-edge video fullscreen |
-| `N` | Mark current episode watched and jump to next episode |
-| `Esc` | Exit video fullscreen (or close dialog) |
+| `N` | Mark current episode watched and play the next one |
+| `Esc` | Exit fullscreen (or close the active modal) |
 
-## Documentation
+---
 
-- [Architecture & Performance](docs/architecture.md)
-- [Catalog & Source Schema](docs/catalog-schema.md)
-- [Importing from Ninjago Timeline](docs/importing.md)
-- [Design DNA & Threat Model](docs/design-dna.md)
+## Guides & Docs
+
+- [How It's Built (Architecture & Speed)](docs/architecture.md)
+- [Catalog & Official Source Schema](docs/catalog-schema.md)
+- [Importing Your Watch Progress](docs/importing.md)
+- [Design DNA & Security](docs/design-dna.md)
 - [Contributing Guide](CONTRIBUTING.md)
+- [Legal & Fair Play Notice](LEGAL.md)
 
-## Disclaimer & Legal Notice
+---
 
-Spinjitzu Atlas is an independent, unofficial, non-commercial open-source fan companion licensed under the MIT License. **LEGO®, NINJAGO®, the Minifigure, and SPINJITZU® are trademarks of The LEGO Group, which does not sponsor, authorize, or endorse this application.** This application does not host, bundle, or download copyrighted video files or official LEGO imagery. See [LEGAL.md](LEGAL.md) for the full copyright and trademark notice.
+## Legal & Fair Play
+
+Spinjitzu Atlas is an unofficial, non-commercial, MIT-licensed open-source fan companion. **LEGO®, NINJAGO®, the Minifigure, and SPINJITZU® are trademarks of The LEGO Group, which does not sponsor, authorize, or endorse this application.** This app embeds official LEGO YouTube uploads and links to official streaming platforms; it hosts and downloads zero copyrighted videos or official LEGO logos. See [LEGAL.md](LEGAL.md) for full details.
