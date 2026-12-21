@@ -2,15 +2,31 @@
 node_modules/
 dist/
 src-tauri/target/
+coverage/
+.vitest/
 
-# Local SQLite databases & logs
+# Packaged installers & binaries
+*.exe
+*.msi
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+
+# Local SQLite databases, secrets & logs
 *.db
 *.db-wal
 *.db-shm
 *.log
+.env
+.env.*
+*.pem
+*.key
 
-# OS & editor files
+# Agent / test artifacts & OS files
 .brainiac/
+.playwright-mcp/
+tmp/
 .DS_Store
 Thumbs.db
 .vscode/

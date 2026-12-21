@@ -4,18 +4,16 @@
 
 ## Features
 
-- **Complete Ninjago Universe Catalog (300+ entries):** Pilots, 2011 Mini-Movies, Seasons 1–15 (*Rise of the Snakes* through *Crystalized*), *Chen's Chair*, *Tall Tales*, *Wu's Teas*, *Day of the Departed*, *Decoded*, *Tales from the Monastery of Spinjitzu*, *Prime Empire Original Shorts*, *The Island*, *The Virtues of Spinjitzu*, *Dragons Rising* Seasons 1–3, and *The Elemental Mechs*.
-- **Interactive Universe Mind Map:** Pan-and-zoom SVG mind map with **Timeline & Arcs Mode** (Universe → Eras → Seasons/Specials/Shorts + golden story bridges) and **Character Web Mode** (elemental heroes, mentors, and villains with relationship edges).
-- **Episode Cast, Voice Actors & Official LEGO Minifigures:** Every episode lists its featured characters, elemental powers, voice actors, and era-matched LEGO minifigure variants (BrickLink/catalog codes, LEGO set numbers, and accessories), plus a searchable **Characters & Figs** encyclopedia.
-- **Story Chronology & Release Order:** Switch instantly between canon narrative chronology and original broadcast release dates.
-- **Official YouTube Sources Only:** Prioritizes official English uploads via privacy-enhanced `youtube-nocookie.com` embeds and strictly rejects unofficial reupload channels.
-- **Honest Availability & Legal Fallbacks:** Episodes without a verified official YouTube upload are clearly marked **Unavailable**—never invented—with one-click links to official platforms (LEGO YouTube, LEGO.com, Netflix, Tubi) and optional local user-owned file playback.
-- **Compilation Timestamp Splitting:** Plays exact `[start_sec, end_sec]` segments inside official multi-episode compilations.
-- **Resume, Auto-Watched & Auto-Advance:** Saves playback timestamps locally in SQLite, automatically marks episodes watched at 90% or within 30 seconds of completion, and provides a 5-second "Up Next" auto-advance bar.
-- **Continue Watching & Next Unwatched:** Immediate hero spotlight and per-era completion progress bars.
-- **Daily Automatic Catalog Sync & Broken-Link Verification:** Non-blocking background verification with bounded concurrency (6 concurrent checks, 8s timeout) via YouTube oEmbed.
-- **Ninjago Timeline Importer & Exporter:** Import watch progress and verified official sources from JSON, browser `localStorage` dumps, CSV, or HTTPS URLs; export your SQLite watch history to JSON anytime.
-- **Ultra-Lightweight & Fast:** Uses the OS WebView (WebView2 on Windows, WebKit on macOS/Linux — no bundled Chromium), zero frontend runtime frameworks (<20 KB gzipped UI bundle), SQLite WAL mode, and LTO-stripped Rust release binaries.
+- **Complete Ninjago Universe Catalog (343 entries across 4 Eras & 31 Collections):** Pilots, 2011 Mini-Movies, Seasons 1–15 (*Rise of the Snakes* through *Crystalized*), *Chen's Chair*, *Tall Tales*, *Wu's Teas*, *Day of the Departed*, *Decoded*, *Tales from the Monastery of Spinjitzu*, *Prime Empire Original Shorts*, *The Island*, *The Virtues of Spinjitzu*, *Dragons Rising* Seasons 1–3, and *The Elemental Mechs*.
+- **200+ Live-Verified Official LEGO YouTube Episodes Out of the Box:** Pre-seeded with official English uploads from LEGO's YouTube channel (`youtube-nocookie.com` embeds), cleanly split into standalone episodes via exact chapter timestamps (`start_sec..end_sec`). Episodes not on official YouTube are never invented—they link honestly to official streaming platforms (LEGO.com, Netflix, Tubi) or optional user-owned local files.
+- **100% App-Controlled Theater Player:** Custom Play/Pause, `-10s / +10s` skip, episode-only timeline slider, persistent volume & mute, edge-to-edge video fullscreen (`F`), semi-transparent pause screen, auto-watched detection (≥90% / last 30s), and 5-second "Up Next" auto-advance.
+- **Kid-Friendly First-Start Welcome Walkthrough:** Interactive 4-step setup wizard on first launch (replayable anytime in Settings) with Era/Season/Episode dropdowns, multi-season checkboxes, watch order, autoplay, and starting volume.
+- **16 Realms Floating Portals Map & Merge Animation:** Interactive cosmic sky map of all 16 Realms with golden storyline travel paths, glowing dotted **Bonus Side-Quest Islands**, a live **`Trigger The Merge!`** snap animation, and zoom-in **Stepping-Stone Episode Paths** with lore-accurate character portraits.
+- **Official Timeline Tree:** Visual branching tree with a golden Main Story trunk, distinct `Canon Bridge` vs `Optional Bonus` branches, collapsible Eras, Story vs. TV Release Order toggle, and 1-click **Mark Whole Season** / **Mark This & Earlier Watched** catch-up buttons.
+- **Minifigure Toybox & Episode-Driven Unlocks:** 23 characters with unique portraits, English voice actors, elemental powers, 28 official LEGO minifigures (`njo...` catalog codes & set numbers), IRL ownership checklists, and automatic hero unlocks & leveling as you watch.
+- **Picture-Book Universe Codex:** Interactive **"How Ninjago Works"** visual Story Tree, 6 custom-illustrated **"Big Ideas"** concept cards (*Spinjitzu, The Merge, Source Dragons, 4 Golden Weapons, Rising Dragon vs. Shatterspin, Mechs & Bounty*), Elemental Powers, Artifacts, and Factions.
+- **Daily Automatic Catalog Sync, Importer & Backup:** Non-blocking background verification (bounded concurrency of 6, 8s timeout) via YouTube oEmbed, plus JSON / `localStorage` / CSV / HTTPS URL import and JSON watch-history export.
+- **Ultra-Lightweight & Fast:** Uses the OS WebView (WebView2 on Windows, WebKit on macOS/Linux — no bundled Chromium), zero frontend runtime frameworks (~46 KB gzipped UI bundle), SQLite WAL mode, and LTO-stripped Rust release binaries.
 
 ## Tech Stack
 
@@ -60,9 +58,11 @@ npm run tauri build
 
 | Key | Action |
 |---|---|
-| `F` | Toggle fullscreen |
-| `N` | Jump to next episode in active order |
-| `Esc` | Close player or character dossier |
+| `Space` / `K` | Play or pause |
+| `←` / `→` | Rewind or skip forward 10 seconds |
+| `F` | Toggle edge-to-edge video fullscreen |
+| `N` | Mark current episode watched and jump to next episode |
+| `Esc` | Exit video fullscreen (or close dialog) |
 
 ## Documentation
 

@@ -6,8 +6,9 @@ Spinjitzu Atlas separates all state, persistence, catalog search, character/mini
 
 ```mermaid
 flowchart LR
-    UI["Vanilla TS UI (~16 KB gz)"] <-->|Tauri v2 IPC| CMD["commands.rs (Async)"]
+    UI["Vanilla TS UI (~46 KB gz)"] <-->|Tauri v2 IPC| CMD["commands.rs (Async)"]
     CMD -->|spawn_blocking| DB["db.rs (SQLite WAL)"]
+    CMD --> CODEX["codex.rs & encyclopedia.rs"]
     CMD --> IMP["importer.rs"]
     CMD --> VER["verifier.rs"]
     VER -->|Bounded Semaphore(6), 8s timeout| YT["YouTube oEmbed / Remote Feed"]
