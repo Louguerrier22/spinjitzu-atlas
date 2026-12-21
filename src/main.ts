@@ -327,24 +327,40 @@ function renderBlisterCard(item: CharacterSummary): HTMLElement {
   const actions = document.createElement("div");
   actions.className = "blister-actions";
 
-  const inspectBtn = document.createElement("button");
-  inspectBtn.type = "button";
-  inspectBtn.className = "game-btn btn-gold";
-  inspectBtn.textContent = "Inspect";
-  inspectBtn.addEventListener("click", () => openCharacter(ch.id));
+  if (item.unlocked) {
+    const inspectBtn = document.createElement("button");
+    inspectBtn.type = "button";
+    inspectBtn.className = "game-btn btn-gold";
+    inspectBtn.textContent = "View Hero";
+    inspectBtn.addEventListener("click", () => openCharacter(ch.id));
 
-  const isStarred = owned.has(`char:${ch.id}`);
-  const favBtn = document.createElement("button");
-  favBtn.type = "button";
-  favBtn.className = isStarred ? "game-btn btn-green" : "game-btn btn-white";
-  favBtn.textContent = isStarred ? "Owned ★" : "Collect";
-  favBtn.addEventListener("click", () => {
-    const now = toggleOwnedMinifig(`char:${ch.id}`);
-    favBtn.className = now ? "game-btn btn-green" : "game-btn btn-white";
-    favBtn.textContent = now ? "Owned ★" : "Collect";
-  });
+    const isStarred = owned.has(`char:${ch.id}`);
+    const favBtn = document.createElement("button");
+    favBtn.type = "button";
+    favBtn.className = isStarred ? "game-btn btn-green" : "game-btn btn-white";
+    favBtn.textContent = isStarred ? "Owned IRL ★" : "Own IRL";
+    favBtn.addEventListener("click", () => {
+      const now = toggleOwnedMinifig(`char:${ch.id}`);
+      favBtn.className = now ? "game-btn btn-green" : "game-btn btn-white";
+      favBtn.textContent = now ? "Owned IRL ★" : "Own IRL";
+    });
+    actions.append(inspectBtn, favBtn);
+  } else {
+    const unlockBtn = document.createElement("button");
+    unlockBtn.type = "button";
+    unlockBtn.className = "game-btn btn-blue";
+    unlockBtn.style.flex = "1";
+    unlockBtn.textContent = state.showLockedPreview ? "Peek Hero" : "▶ Watch to Unlock";
+    unlockBtn.addEventListener("click", () => {
+      if (state.showLockedPreview) {
+        openCharacter(ch.id);
+      } else {
+        switchView("browse");
+      }
+    });
+    actions.appendChild(unlockBtn);
+  }
 
-  actions.append(inspectBtn, favBtn);
   body.append(name, va, xpTrack, figCount, actions);
   card.append(portraitBtn, body);
   return card;
@@ -1052,13 +1068,10 @@ function openSettingsModal(): void {
   };
 
   prefCard.append(
-    makeToggle("Auto-play next episode when a quest finishes", prefs.autoplay_next, (v) => {
+    makeToggle("Auto-play next episode when an episode finishes", prefs.autoplay_next, (v) => {
       prefs.autoplay_next = v;
     }),
-    makeToggle("Run daily automatic official YouTube link check", prefs.auto_daily_check, (v) => {
-      prefs.auto_daily_check = v;
-    }),
-    makeToggle("Reduce UI animations", prefs.reduced_motion, (v) => {
+    makeToggle("Calm Mode (reduce UI animations)", prefs.reduced_motion, (v) => {
       prefs.reduced_motion = v;
     }),
   );
@@ -1091,7 +1104,7 @@ function openSettingsModal(): void {
       showNotice(String(err), true);
     }
   });
-  prefCard.append(feedField, saveBtn);
+  prefCard.append(saveBtn);
 
   // Catalog Health & Daily Verification
   const healthCard = document.createElement("section");
@@ -1200,7 +1213,29 @@ function openSettingsModal(): void {
     "Spinjitzu Atlas is an unofficial, non-commercial, MIT open-source fan companion. LEGO®, NINJAGO®, the Minifigure, and SPINJITZU® are trademarks of The LEGO Group, which does not sponsor, authorize, or endorse this app. Zero copyrighted videos or official logos are hosted or downloaded.";
   legalCard.append(lTitle, lText);
 
-  container.append(tourCard, prefCard, healthCard, impCard, legalCard);
+  const advDetails = document.createElement("details");
+  advDetails.className = "onboarding-era-details";
+  const advSummary = document.createElement("summary");
+  advSummary.className = "onboarding-era-summary";
+  advSummary.textContent = "▾ 🔧 Advanced & Parent Tools (Sync, Import & Backup)";
+  const advBody = document.createElement("div");
+  advBody.style.display = "flex";
+  advBody.style.flexDirection = "column";
+  advBody.style.gap = "14px";
+  advBody.style.marginTop = "12px";
+
+  const dailyCheckRow = makeToggle(
+    "Run daily automatic official YouTube link check",
+    prefs.auto_daily_check,
+    (v) => {
+      prefs.auto_daily_check = v;
+    },
+  );
+  healthCard.append(dailyCheckRow, feedField);
+  advBody.append(healthCard, impCard);
+  advDetails.append(advSummary, advBody);
+
+  container.append(tourCard, prefCard, advDetails, legalCard);
   if (!els.settingsDialog.open) {
     els.settingsDialog.showModal();
   }

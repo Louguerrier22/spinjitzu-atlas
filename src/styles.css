@@ -2069,7 +2069,8 @@ body.reduced-motion * {
   bottom: 0;
   background: var(--baseplate-cream);
   border-top: 3px solid var(--border-brick);
-  padding: 12px 0 4px;
+  box-shadow: 0 -8px 14px rgba(255, 248, 234, 0.94);
+  padding: 12px 0 14px;
   margin-top: 4px;
   z-index: 4;
 }

@@ -38,6 +38,25 @@ Spinjitzu Atlas puts every Ninjago season, special, and short into one local app
 
 ---
 
+## Live App Screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/adventure-hub.png" alt="Spinjitzu Atlas Adventure Hub desktop screenshot" width="420" /><br />
+      <strong>Adventure Hub</strong><br />
+      <sub>Instant Resume / Next Up spotlight, Studs rank tracker, and Era progress overview.</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/walkthrough.png" alt="Spinjitzu Atlas First-Start Welcome Walkthrough screenshot" width="420" /><br />
+      <strong>First-Start Welcome Walkthrough</strong><br />
+      <sub>Pick your exact Season &amp; Episode, check off watched seasons, and set your watch style in 30 seconds.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## Inside the Atlas
 
 <table>
