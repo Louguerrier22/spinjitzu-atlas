@@ -173,6 +173,9 @@ export class EpisodePlayer {
   private preferences: Preferences | null = null;
   private saveTimer: number | null = null;
   private advancing = false;
+  private hovering = false;
+  private paused = false;
+  private credits = false;
   private stayHere = false;
   private countdownTimer: number | null = null;
   private activeVideoEl: HTMLVideoElement | null = null;
@@ -211,9 +214,17 @@ export class EpisodePlayer {
       this.flushVideoProgress();
       this.cleanup();
     });
+    const updateHover = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      this.hovering = event.type === "pointerenter";
+      this.refreshUpNext();
+    };
+    this.stageEl.addEventListener("pointerenter", updateHover);
+    this.stageEl.addEventListener("pointerleave", updateHover);
     this.btnUpNextCancel.addEventListener("click", () => {
       this.stayHere = true;
       this.cancelUpNext();
+      this.refreshUpNext();
     });
     this.btnUpNextNow.addEventListener("click", () => {
       this.advanceToNextEpisode();
@@ -292,7 +303,7 @@ export class EpisodePlayer {
       await this.callbacks.onNavigateEpisode(nextId);
     } finally {
       this.advancing = false;
-      if (prompted && this.currentDetail === detail && !this.stayHere) this.upNextBar.hidden = false;
+      this.refreshUpNext();
     }
   }
 
@@ -330,8 +341,11 @@ export class EpisodePlayer {
     this.titleEl.textContent = `${ep.title} (${ep.collection_title})`;
 
     this.stayHere = false;
+    this.paused = false;
+    this.credits = false;
+    this.hovering = false;
     this.renderStage(detail);
-    this.stageEl.appendChild(this.upNextBar);
+    if (this.activeSegmentBounds || this.activeVideoEl) this.stageEl.appendChild(this.upNextBar);
     this.renderDetails(detail);
 
     if (!this.dialog.open) {
@@ -377,13 +391,27 @@ export class EpisodePlayer {
       window.clearInterval(this.countdownTimer);
       this.countdownTimer = null;
     }
+    this.btnUpNextCancel.hidden = true;
     this.upNextText.textContent = "";
     this.upNextBar.hidden = true;
   }
 
   private updateCreditPrompt(position: number, duration: number): void {
-    if (this.advancing || this.countdownTimer !== null || this.stayHere || !this.currentDetail?.next_episode_id) return;
-    this.upNextBar.hidden = !inClosingCredits(position, duration);
+    this.credits = inClosingCredits(position, duration);
+    this.refreshUpNext();
+  }
+
+  private refreshUpNext(): void {
+    const counting = this.countdownTimer !== null;
+    this.btnUpNextCancel.hidden = !counting;
+    this.upNextBar.hidden = this.advancing || !this.currentDetail?.next_episode_id ||
+      !(counting || this.hovering || this.paused || this.credits);
+  }
+
+  private setPaused(paused: boolean): void {
+    this.paused = paused;
+    if (!paused && this.countdownTimer !== null) this.cancelUpNext();
+    this.refreshUpNext();
   }
 
   private startUpNextCountdown(): void {
@@ -392,7 +420,6 @@ export class EpisodePlayer {
     this.cancelUpNext();
     let remaining = 5;
     this.upNextText.textContent = `Next episode in ${remaining}s`;
-    this.upNextBar.hidden = false;
     this.countdownTimer = window.setInterval(() => {
       remaining -= 1;
       if (remaining <= 0) {
@@ -401,6 +428,7 @@ export class EpisodePlayer {
         this.upNextText.textContent = `Next episode in ${remaining}s`;
       }
     }, 1000);
+    this.refreshUpNext();
   }
 
   private renderStage(detail: EpisodeDetail): void {
@@ -648,9 +676,11 @@ export class EpisodePlayer {
                 const states = window.YT?.PlayerState;
                 if (!states) return;
                 if (ev.data === states.PLAYING) {
+                  this.setPaused(false);
                   pauseCurtain.hidden = true;
                   playPauseBtn.textContent = "⏸";
                 } else if (ev.data === states.PAUSED) {
+                  this.setPaused(true);
                   pauseCurtain.hidden = false;
                   playPauseBtn.textContent = "▶";
                   this.flushVideoProgress();
@@ -728,7 +758,7 @@ export class EpisodePlayer {
           iframe.allow =
             "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
           iframe.allowFullscreen = true;
-          this.stageEl.replaceChildren(iframe);
+          this.stageEl.replaceChildren(iframe, this.upNextBar);
         });
       return;
     }
@@ -751,6 +781,12 @@ export class EpisodePlayer {
         }
       });
       const nonce = this.renderNonce;
+      video.addEventListener("pause", () => {
+        if (nonce === this.renderNonce) this.setPaused(true);
+      });
+      video.addEventListener("play", () => {
+        if (nonce === this.renderNonce) this.setPaused(false);
+      });
       video.addEventListener("timeupdate", () => {
         if (nonce === this.renderNonce && !video.ended) {
           this.updateCreditPrompt(video.currentTime, video.duration);
@@ -907,7 +943,7 @@ export class EpisodePlayer {
       const nextBtn = document.createElement("button");
       nextBtn.type = "button";
       nextBtn.className = "game-btn btn-gold";
-      nextBtn.textContent = "Next Quest (N)";
+      nextBtn.textContent = "Next Episode (N)";
       nextBtn.addEventListener("click", () => this.advanceToNextEpisode());
       navRow.appendChild(nextBtn);
     }

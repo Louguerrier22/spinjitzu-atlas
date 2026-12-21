@@ -96,12 +96,51 @@ it("captures progress once while the next episode is loading", async () => {
     cancelUpNext: vi.fn(),
     countdownTimer: null,
     upNextBar: { hidden: false },
+    btnUpNextCancel: {},
   });
   const pending = player.advanceToNextEpisode();
   player.advanceToNextEpisode();
   expect(flush).toHaveBeenCalledOnce();
   expect(navigate).toHaveBeenCalledOnce();
   await pending;
+  expect(player.upNextBar.hidden).toBe(true);
   player.advanceToNextEpisode();
   expect(navigate).toHaveBeenCalledTimes(2);
+});
+
+it("shows only Play Next on hover, pause or credits and reserves Stay Here for autoplay", () => {
+  const player = Object.assign(Object.create(EpisodePlayer.prototype), {
+    currentDetail: { next_episode_id: "next" },
+    countdownTimer: null,
+    upNextBar: {},
+    btnUpNextCancel: {},
+  });
+  player.updateCreditPrompt(100, 660);
+  expect(player.upNextBar.hidden).toBe(true);
+  player.hovering = true;
+  player.updateCreditPrompt(100, 660);
+  expect(player.upNextBar.hidden).toBe(false);
+  expect(player.btnUpNextCancel.hidden).toBe(true);
+  player.hovering = false;
+  player.paused = true;
+  player.updateCreditPrompt(101, 660);
+  expect(player.upNextBar.hidden).toBe(false);
+  player.paused = false;
+  player.updateCreditPrompt(102, 660);
+  expect(player.upNextBar.hidden).toBe(true);
+  player.updateCreditPrompt(648, 660);
+  expect(player.upNextBar.hidden).toBe(false);
+  expect(player.btnUpNextCancel.hidden).toBe(true);
+  player.countdownTimer = 1;
+  player.refreshUpNext();
+  expect(player.btnUpNextCancel.hidden).toBe(false);
+  player.stayHere = true;
+  player.countdownTimer = null;
+  player.paused = true;
+  player.refreshUpNext();
+  expect(player.upNextBar.hidden).toBe(false);
+  expect(player.btnUpNextCancel.hidden).toBe(true);
+  player.currentDetail.next_episode_id = null;
+  player.refreshUpNext();
+  expect(player.upNextBar.hidden).toBe(true);
 });

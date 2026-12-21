@@ -1035,6 +1035,25 @@ body.reduced-motion * {
   gap: 8px;
 }
 
+.up-next-banner .game-btn[hidden] {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .quest-video-stage .native-pause-curtain {
+    padding: 8px 8px 60px;
+    gap: 4px;
+  }
+
+  .native-pause-curtain .native-pause-title {
+    font-size: 16px;
+  }
+
+  .native-pause-curtain .native-pause-sub {
+    display: none;
+  }
+}
+
 .up-next-banner .game-btn {
   font-size: clamp(12px, 1.4vw, 15px);
   padding: 9px 12px;
