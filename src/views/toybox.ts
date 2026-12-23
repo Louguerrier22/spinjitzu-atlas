@@ -145,6 +145,9 @@ export function createCharacterDialog(app: App) {
     const ch = detail.character;
     const all = await loadMinifigures();
     const figures = all.figures.filter((f) => f.hero === ch.id);
+    const owned = h("p", { class: "meta", role: "status" });
+    const drawOwned = () => fill(owned, `${countOwned(figures, ownedFigures())} of ${figures.length} in your collection`);
+    drawOwned();
     shell.setTitle(ch.name, detail.unlocked ? `Level ${detail.level}` : "Locked");
     fill(
       shell.body,
@@ -195,8 +198,8 @@ export function createCharacterDialog(app: App) {
               },
             }),
           },
-          meta(`${countOwned(figures, ownedFigures())} of ${figures.length} in your collection`),
-          h("div", { class: "figure-grid" }, ...figures.filter((f) => f.image).slice(-FIGURES_IN_PROFILE).reverse().map((f) => figureCard(all, f))),
+          owned,
+          h("div", { class: "figure-grid" }, ...figures.filter((f) => f.image).slice(-FIGURES_IN_PROFILE).reverse().map((f) => figureCard(all, f, drawOwned))),
         ),
       detail.collections.length > 0 &&
         panel(

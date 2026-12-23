@@ -87,7 +87,7 @@ Spinjitzu Atlas puts all of it in one place, from the 2011 pilots to *Dragons Ri
 
 <img src="docs/screenshots/services.png" alt="Choosing Netflix first, Tubi second and YouTube as the backup" width="560" />
 
-**Already pay for Netflix, or prefer Tubi?** Tell the app in the welcome tour or in Settings, favourite first. Play then opens that service at the right episode, and YouTube steps in when it is not there. You can also switch for one episode with the buttons at the top of the player.
+**Already pay for Netflix, or prefer Tubi?** Tell the app in the welcome tour or in Settings, favourite first. Play then opens that service at the right episode, and YouTube steps in when it is not there. A video file of your own always comes first. You can also switch for one episode with the buttons at the top of the player.
 
 Services open in your browser, where you are already signed in, so the app never sees a password. Netflix needs an account, and what each service offers depends on your country.
 

@@ -84,13 +84,16 @@ export function createCollectionView(app: App) {
       );
     };
     const more = () => {
-      grid.append(...matches.slice(shown, shown + PAGE_SIZE).map((f) => figureCard(all, f, drawScore)));
+      const cards = matches.slice(shown, shown + PAGE_SIZE).map((f) => figureCard(all, f, drawScore));
+      const continuing = foot.contains(document.activeElement);
+      grid.append(...cards);
+      if (continuing) cards[0]?.querySelector<HTMLElement>(".own-btn")?.focus();
       shown = Math.min(matches.length, shown + PAGE_SIZE);
       fill(
         foot,
         shown < matches.length
           ? button({ label: `Show more (${(matches.length - shown).toLocaleString()} left)`, onClick: more })
-          : meta(`${matches.length.toLocaleString()} minifigures`),
+          : meta(`${matches.length.toLocaleString()} ${matches.length === 1 ? "minifigure" : "minifigures"}`),
       );
     };
     const apply = (change: Partial<FigureFilter>) => {

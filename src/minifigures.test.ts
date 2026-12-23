@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { countOwned, filterFigures, loadMinifigures, OTHERS, ownedFigures, toggleOwned } from "./minifigures";
+import { countOwned, filterFigures, loadMinifigures, OTHERS, ownedFigures, RENAMED, toggleOwned } from "./minifigures";
 
 const everything = { text: "", hero: "all", owned: "all" } as const;
 
@@ -32,5 +32,10 @@ describe("minifigure collection", () => {
     localStorage.setItem("spinjitzu_atlas_owned_minifigs_v1", JSON.stringify(["fig-kai-dx"]));
     const [id] = ownedFigures();
     expect(all.figures.find((f) => f.id === id)?.name).toContain("Kai DX");
+    expect(Object.keys(RENAMED)).toHaveLength(27);
+    for (const [old, now] of Object.entries(RENAMED)) {
+      const hero = all.figures.find((f) => f.id === now)?.hero;
+      expect(old.startsWith(`fig-${hero}-`), `${old} became a ${hero} figure`).toBe(true);
+    }
   });
 });

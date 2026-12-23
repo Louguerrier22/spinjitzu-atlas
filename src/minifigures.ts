@@ -22,7 +22,11 @@ export interface FigureFilter {
 const OWNED_KEY = "spinjitzu_atlas_owned_minifigs_v1";
 export const OTHERS = "others";
 
-const RENAMED: Record<string, string> = {
+export const RENAMED: Record<string, string> = {
+  "fig-nya-samurai": "fig-000871",
+  "fig-garmadon-oni": "fig-012743",
+  "fig-morro-ghost": "fig-001398",
+  "fig-pixal-samurai": "fig-001930",
   "fig-arin-dr1": "fig-013774",
   "fig-cole-ghost": "fig-002711",
   "fig-cole-hero": "fig-010644",
