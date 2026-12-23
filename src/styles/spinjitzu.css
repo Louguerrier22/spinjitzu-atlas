@@ -182,8 +182,8 @@
 
 .is-entering .episode-tile,
 .is-entering .toy-card {
-  animation: tile-spin 520ms var(--ease) backwards;
-  animation-delay: calc(var(--i, 0) * 38ms);
+  animation: tile-spin 280ms var(--ease) backwards;
+  animation-delay: calc(min(var(--i, 0), 10) * 16ms);
 }
 
 .cover-btn .cover::after {
@@ -252,7 +252,7 @@
 
 @keyframes tile-spin {
   from {
-    opacity: 0;
+    opacity: 0.4;
     transform: perspective(900px) rotateY(-75deg) translateX(-24px);
   }
 }

@@ -3,10 +3,12 @@ import { h } from "./dom";
 
 const TOAST_MS = 4500;
 const ERROR_TOAST_MS = 9000;
+const ENTRANCE_MS = 1000;
 const STUD_COLORS = ["--gold", "--red", "--blue", "--green", "--purple"];
 
 let toast: HTMLElement | null = null;
 let toastTimer = 0;
+const entrances = new WeakMap<HTMLElement, number>();
 
 export function prefersCalm(): boolean {
   return (
@@ -81,8 +83,14 @@ export function burstStuds(origin: Element): void {
   });
 }
 
-export function playEntrance(host: HTMLElement): void {
+export function endEntrance(host: HTMLElement): void {
+  window.clearTimeout(entrances.get(host));
   host.classList.remove("is-entering");
+}
+
+export function playEntrance(host: HTMLElement): void {
+  endEntrance(host);
   void host.offsetWidth;
   host.classList.add("is-entering");
+  entrances.set(host, window.setTimeout(() => endEntrance(host), ENTRANCE_MS));
 }

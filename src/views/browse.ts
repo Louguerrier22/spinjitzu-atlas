@@ -17,7 +17,7 @@ import {
   staggered,
 } from "../ui/components";
 import { fill, h } from "../ui/dom";
-import { attempt, burstStuds, playEntrance } from "../ui/feedback";
+import { attempt, burstStuds, endEntrance, playEntrance } from "../ui/feedback";
 import { episodeTile } from "./episodeCard";
 
 const ALL_PAGE_SIZE = 12;
@@ -72,10 +72,10 @@ export function createBrowseView(host: HTMLElement, app: App) {
     return Boolean(search) || [kind, watched_filter, collection_id, era_id].some((v) => v !== "all");
   };
 
-  const update = (change: Partial<App["query"]>, redrawToolbar = false) => {
+  const update = (change: Partial<App["query"]>, redrawToolbar = false, animate = true) => {
     Object.assign(app.query, { page: 1 }, change);
-    if (redrawToolbar) render();
-    else load(true);
+    if (redrawToolbar) render(animate);
+    else load(animate);
   };
 
   const pickSeason = (id: string) => update({ collection_id: id }, true);
@@ -108,9 +108,10 @@ export function createBrowseView(host: HTMLElement, app: App) {
       h(
         "div",
         { class: "toolbar-row" },
-        searchInput("Search episodes and seasons", app.query.search ?? "", (search) =>
-          update(search ? { search, collection_id: "all", era_id: "all" } : { search }, Boolean(search) && isFiltered()),
-        ),
+        searchInput("Search episodes and seasons", app.query.search ?? "", (search) => {
+          endEntrance(host);
+          update(search ? { search, collection_id: "all", era_id: "all" } : { search }, Boolean(search) && isFiltered(), false);
+        }),
         select("Status", STATUS_FILTERS, app.query.watched_filter ?? "all", (v) => update({ watched_filter: v })),
         select("Type", KIND_FILTERS, app.query.kind ?? "all", (v) => update({ kind: v })),
         segmented(
@@ -197,10 +198,11 @@ export function createBrowseView(host: HTMLElement, app: App) {
         pager(page),
       );
       if (animate) playEntrance(results);
+      else endEntrance(results);
     }, "Could not load episodes");
   }
 
-  function render(): void {
+  function render(animate = false): Promise<void> {
     const railScroll = host.querySelector(".season-rail")?.scrollLeft ?? 0;
     const searching = document.activeElement?.classList.contains("input-search");
     fill(host, toolbar(), results);
@@ -212,7 +214,7 @@ export function createBrowseView(host: HTMLElement, app: App) {
       input?.focus();
       input?.setSelectionRange(input.value.length, input.value.length);
     }
-    load(true);
+    return load(animate);
   }
 
   function toolbarKeepingScroll(): HTMLElement {

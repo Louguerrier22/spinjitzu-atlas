@@ -258,6 +258,49 @@ describe("every screen works on the real catalog", () => {
     click("#open-settings");
     await see("Open link library");
   });
+  it("crossfades between tabs instead of replaying the entrance", async () => {
+    const start = vi.fn((update: () => unknown) => {
+      update();
+      return { ready: Promise.resolve() };
+    });
+    Object.assign(document, { startViewTransition: start });
+    openTab("home");
+    openTab("browse");
+    await see("The Merge: Part 1");
+    expect(start).toHaveBeenCalledTimes(2);
+    expect(document.querySelector(".is-entering")).toBeNull();
+    delete (document as { startViewTransition?: unknown }).startViewTransition;
+  });
+
+  it("falls back to the original picture, then to the placeholder", async () => {
+    openTab("characters");
+    click(".segmented button, button", "Minifigures");
+    await vi.waitFor(() => expect(document.querySelector(".figure-art img")).not.toBeNull());
+    const image = document.querySelector<HTMLImageElement>(".figure-art img")!;
+    const art = image.parentElement!;
+    expect(image.getAttribute("src")).toMatch(/\/media\/thumbs\/sets\/.+\.jpg\/250x250p\.jpg$/);
+    image.dispatchEvent(new Event("error"));
+    expect(image.getAttribute("src")).toMatch(/\/media\/sets\/.+\.jpg$/);
+    image.dispatchEvent(new Event("error"));
+    expect(art.querySelector(".figure-missing")).not.toBeNull();
+    click("button", "Heroes");
+  });
+
+  it("does not replay the entrance while you search", async () => {
+    for (const [tab, label, expected] of [
+      ["browse", "Search episodes and seasons", "Merge"],
+      ["characters", "Search heroes, elements or voice actors", "Kai"],
+    ]) {
+      openTab(tab);
+      await vi.waitFor(() => expect(document.querySelector(`input[aria-label="${label}"]`)).not.toBeNull());
+      const input = document.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
+      input.value = expected;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await vi.waitFor(() => expect(document.querySelector(".is-entering")).toBeNull(), { timeout: 600 });
+      input.value = "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  });
 });
 
 it("always finds a crest for a cover", () => {

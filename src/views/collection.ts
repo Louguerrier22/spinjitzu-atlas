@@ -2,6 +2,7 @@ import type { App } from "../app";
 import { icon } from "../icons";
 import {
   countOwned,
+  figureThumbnail,
   filterFigures,
   loadMinifigures,
   OTHERS,
@@ -24,11 +25,17 @@ export function figureCard(all: MinifigureCollection, figure: Minifigure, onTogg
   const image =
     figure.image &&
     h("img", {
-      src: figure.image,
+      src: figureThumbnail(figure.image),
       alt: "",
       loading: "lazy",
       decoding: "async",
-      on: { error: () => image && image.replaceWith(placeholder()) },
+      on: {
+        error: () => {
+          if (!image) return;
+          if (image.getAttribute("src") !== figure.image) image.setAttribute("src", figure.image!);
+          else image.replaceWith(placeholder());
+        },
+      },
     });
   const own = h(
     "button",

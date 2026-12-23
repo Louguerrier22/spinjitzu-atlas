@@ -6,7 +6,7 @@ import { EpisodePlayer } from "./player/player";
 import type { CharacterSummary, Collection, MindMapPayload, UniverseCodex } from "./types";
 import { button, emptyState, isComplete } from "./ui/components";
 import { fill, h } from "./ui/dom";
-import { attempt, dismissToast, notify, playEntrance } from "./ui/feedback";
+import { attempt, dismissToast, endEntrance, notify, playEntrance, prefersCalm } from "./ui/feedback";
 import { celebrate } from "./ui/spinjitzu";
 import { createBrowseView } from "./views/browse";
 import { renderCodex } from "./views/codex";
@@ -28,6 +28,8 @@ const tabs = [...document.querySelectorAll<HTMLButtonElement>(".tab")];
 
 let activeView: ViewId = "home";
 let lore: Lore | null = null;
+let lorePending: Promise<Lore> | null = null;
+let switches = 0;
 
 const app: App = {
   dashboard: null!,
@@ -66,12 +68,15 @@ const startOnboarding = createOnboarding(app);
 const browse = createBrowseView(host, app);
 const toybox = createToyboxView(host, app);
 
-async function loadLore(): Promise<Lore> {
-  if (!lore) {
-    const [codex, map] = await Promise.all([api.getUniverseCodex(), api.getMindMap()]);
-    lore = { codex, map };
-  }
-  return lore;
+function loadLore(): Promise<Lore> {
+  lorePending ??= Promise.all([api.getUniverseCodex(), api.getMindMap()]).then(
+    ([codex, map]) => (lore = { codex, map }),
+    (error: unknown) => {
+      lorePending = null;
+      throw error;
+    },
+  );
+  return lorePending;
 }
 
 const views: Record<ViewId, () => unknown> = {
@@ -79,11 +84,11 @@ const views: Record<ViewId, () => unknown> = {
   browse: () => browse.render(),
   characters: () => toybox.render(),
   mindmap: async () => {
-    const { codex, map } = await loadLore();
+    const { codex, map } = lore ?? (await loadLore());
     if (activeView === "mindmap") renderRealms(host, app, codex, map);
   },
   codex: async () => {
-    const { codex } = await loadLore();
+    const { codex } = lore ?? (await loadLore());
     if (activeView === "codex") renderCodex(host, app, codex);
   },
 };
@@ -95,11 +100,30 @@ function show(view: ViewId): void {
     else tab.removeAttribute("aria-current");
   }
   dismissToast();
-  host.dataset.view = view;
-  attempt(views[view], "Could not open this page");
-  window.scrollTo(0, 0);
-  if (document.activeElement === document.body) host.focus({ preventScroll: true });
-  playEntrance(host);
+  const turn = ++switches;
+  const swap = async () => {
+    if (turn !== switches) return;
+    host.dataset.view = view;
+    const drawn = attempt(views[view], "Could not open this page");
+    window.scrollTo(0, 0);
+    if (document.activeElement === document.body) host.focus({ preventScroll: true });
+    await drawn;
+  };
+  const reveal = () => {
+    if (turn !== switches) return;
+    if ("startViewTransition" in document && !prefersCalm()) {
+      endEntrance(host);
+      document.startViewTransition(swap).ready.catch(() => {});
+    } else {
+      swap();
+      playEntrance(host);
+    }
+  };
+  if (lore || (view !== "mindmap" && view !== "codex")) reveal();
+  else attempt(async () => {
+    await loadLore();
+    reveal();
+  }, "Could not open this page");
 }
 
 function announceUnlocks(before: CharacterSummary[], after: CharacterSummary[]): void {
