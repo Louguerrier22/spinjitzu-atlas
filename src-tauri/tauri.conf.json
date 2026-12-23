@@ -21,7 +21,7 @@
         "resizable": true,
         "fullscreen": false,
         "backgroundColor": "#FFF8EA",
-        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --disable-direct-composition"
+        "additionalBrowserArgs": "--disable-features=SkiaGraphite,msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --disable-direct-composition"
       }
     ],
     "security": {

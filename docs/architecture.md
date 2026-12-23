@@ -32,6 +32,7 @@ After changing characters or the codex in Rust, refresh the preview data with `c
 ## Why It Stays Fast
 
 - **Native OS WebView:** Tauri v2 uses Windows WebView2 or macOS/Linux WebKit instead of bundling a full Chromium browser.
+- **Video drawing on Windows:** two WebView2 settings in `tauri.conf.json` belong together. `--disable-direct-composition` avoids a [WebView2 bug](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5723) where HDR screens swap between two old frames. `SkiaGraphite` stays disabled because, with the first setting on, it crashes the graphics process when the player leaves full screen. A test keeps them paired.
 - **Zero Frontend Framework Overhead:** Plain TypeScript updates the DOM directly and paginates episode lists (12 per page by default) so the app never renders 363 cards at once.
 - **Indexed SQLite (WAL Mode):** Runs with `journal_mode=WAL`, `synchronous=NORMAL`, `temp_store=MEMORY`, and indexes on chronological order, release order, eras, collections, video sources, and watch progress.
 - **Non-Blocking Database Calls:** Every SQLite query executes inside `tokio::task::spawn_blocking`, keeping scrolling and playback smooth.
