@@ -54,6 +54,13 @@ export function createSettings(app: App) {
     const host = h("div", { class: "stack" });
     const draw = () => {
       const name = cryName();
+      const status = h(
+        "p",
+        { class: "meta cry-status", role: "status" },
+        name
+          ? `Ready. ${name} plays when the tornadoes crash together.`
+          : "Record yourself shouting “Ninja, go!” or pick a short sound. It stays on this computer.",
+      );
       const picker = h("input", {
         type: "file",
         id: "battle-cry",
@@ -66,7 +73,6 @@ export function createSettings(app: App) {
               if (!ctx || !picker.files?.[0]) return;
               await saveCry(ctx, picker.files[0]);
               draw();
-              notify("Your battle cry is ready.");
             }),
         },
       });
@@ -83,11 +89,7 @@ export function createSettings(app: App) {
         host,
         toggleRow("Tornado sounds when an episode opens", entranceSoundOn(), setEntranceSound),
         field("battle-cry", "Your own battle cry", picker),
-        meta(
-          name
-            ? `${name} plays when the tornadoes crash together.`
-            : "Record yourself shouting “Ninja, go!” or pick a short sound. It stays on this computer.",
-        ),
+        status,
         actions(
           button({
             label: name ? "Record again" : "Record “Ninja, go!”",
@@ -96,9 +98,13 @@ export function createSettings(app: App) {
             onClick: async () => {
               const ctx = audioContext();
               if (!ctx) return;
-              await recordCry(ctx);
-              draw();
-              notify("Your battle cry is ready.");
+              status.classList.add("is-recording");
+              status.textContent = "Listening. Shout now!";
+              try {
+                await recordCry(ctx);
+              } finally {
+                draw();
+              }
             },
           }),
           name && button({ label: "Listen", icon: "play", onClick: play }),

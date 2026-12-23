@@ -93,6 +93,8 @@ export class EpisodePlayer {
       ),
     );
 
+    this.help.dialog.addEventListener("close", () => this.focusMainControl());
+
     this.shell.dialog.addEventListener("cancel", (event) => {
       if (this.stepBack()) event.preventDefault();
     });

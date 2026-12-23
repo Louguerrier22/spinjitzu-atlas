@@ -1,3 +1,4 @@
+import { icon } from "../icons";
 import { api } from "../api";
 import type { App } from "../app";
 import { shortEraName } from "../format";
@@ -17,7 +18,7 @@ import {
   staggered,
 } from "../ui/components";
 import { fill, h } from "../ui/dom";
-import { attempt, burstStuds, endEntrance, playEntrance } from "../ui/feedback";
+import { attempt, burstStuds, endEntrance, playEntrance, prefersCalm } from "../ui/feedback";
 import { episodeTile } from "./episodeCard";
 
 const ALL_PAGE_SIZE = 12;
@@ -97,6 +98,24 @@ export function createBrowseView(host: HTMLElement, app: App) {
     );
   }
 
+  const slide = (name: "back" | "forward", label: string, direction: 1 | -1) =>
+    h(
+      "button",
+      {
+        type: "button",
+        class: "icon-btn season-slide",
+        "aria-label": label,
+        title: label,
+        on: {
+          click: () => {
+            const rail = host.querySelector<HTMLElement>(".season-rail");
+            rail?.scrollBy({ left: direction * rail.clientWidth * 0.8, behavior: prefersCalm() ? "auto" : "smooth" });
+          },
+        },
+      },
+      icon(name),
+    );
+
   function toolbar(): HTMLElement {
     const { eras } = app.dashboard;
     const rank = app.query.order_mode === "release" ? "release_rank" : "chronological_rank";
@@ -135,7 +154,13 @@ export function createBrowseView(host: HTMLElement, app: App) {
         app.query.era_id ?? "all",
         (era_id) => update({ era_id, collection_id: "all" }, true),
       ),
-      h("div", { class: "season-rail", role: "group", "aria-label": "Seasons and specials" }, ...shown.map(seasonChip)),
+      h(
+        "div",
+        { class: "season-nav" },
+        slide("back", "Earlier seasons", -1),
+        h("div", { class: "season-rail", role: "group", "aria-label": "Seasons and specials" }, ...shown.map(seasonChip)),
+        slide("forward", "Later seasons", 1),
+      ),
     );
   }
 

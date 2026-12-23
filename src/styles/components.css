@@ -351,6 +351,26 @@ details > summary {
   min-height: var(--touch);
 }
 
+label.setting-row {
+  flex-wrap: nowrap;
+}
+
+.cry-status.is-recording {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.cry-status.is-recording::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #dc2626;
+}
+
 .toolbar-row > .setting-row {
   gap: 10px;
 }

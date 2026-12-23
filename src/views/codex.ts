@@ -134,7 +134,7 @@ export function renderCodex(host: HTMLElement, app: App, _codex?: UniverseCodex)
           h(
             "div",
             { class: selected.huge ? "codex-spin codex-spin-huge" : "codex-spin" },
-            vortex(selected.spin),
+            vortex(selected.spin, "", selected.huge ? "creation" : "tornado"),
           ),
           pill(selected.detail),
           h("p", { class: "lede" }, selected.text),
