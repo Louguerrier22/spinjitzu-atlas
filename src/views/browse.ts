@@ -187,7 +187,10 @@ export function createBrowseView(host: HTMLElement, app: App) {
         label: app.query.era_id && app.query.era_id !== "all" ? "First season of this era" : "Go to the very first season",
         icon: "previous",
         small: true,
-        onClick: () => update({ collection_id: shown[0].id }, true),
+        onClick: () => {
+          update({ collection_id: shown[0].id }, true);
+          host.querySelector<HTMLElement>('.season-chip[aria-pressed="true"]')?.focus({ preventScroll: true });
+        },
       }),
       h(
         "div",

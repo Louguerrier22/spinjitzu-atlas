@@ -23,6 +23,7 @@ const HIDE_CONTROLS_MS = 2600;
 const WAKE_GUARD_MS = 350;
 const AUTOPLAY_GRACE_MS = 4000;
 const LOADING_LIMIT_MS = 12000;
+const RETRY_MS = 2500;
 const SOUND_PRELOAD_MS = 1500;
 const SOUND_FADE_STEPS = 12;
 const SOUND_FADE_STEP_MS = 90;
@@ -62,6 +63,7 @@ export class EpisodePlayer {
   private session = 0;
   private started = false;
   private stuck = false;
+  private arrived = false;
   private saveFailed = false;
   private advancing = false;
   private paused = false;
@@ -411,6 +413,7 @@ export class EpisodePlayer {
           },
           onStateChange: ({ data }) => {
             if (session !== this.session) return;
+            if (data === yt.PlayerState.PLAYING) this.videoArrived();
             if (stage === "entering") return;
             if (data === yt.PlayerState.PLAYING) {
               if (stage === "loading") makeEntrance(yt, player);
@@ -425,7 +428,7 @@ export class EpisodePlayer {
         });
         this.startTicker(session, finish);
         window.setTimeout(() => {
-          if (session !== this.session || this.started) return;
+          if (session !== this.session || this.arrived) return;
           revealVideo();
           showPaused();
           this.stuck = true;
@@ -588,9 +591,28 @@ export class EpisodePlayer {
     this.updateCreditPrompt(target, this.length());
   }
 
+  private videoArrived(): void {
+    this.arrived = true;
+    if (!this.stuck) return;
+    this.stuck = false;
+    dismissToast();
+  }
+
+  private tryAgain(): void {
+    const session = this.session;
+    this.controls?.setPlaying(true);
+    this.yt?.playVideo();
+    window.setTimeout(
+      () => {
+        if (session === this.session && !this.arrived) this.open(this.currentDetail!, { service: this.service ?? undefined });
+      },
+      this.yt ? RETRY_MS : 0,
+    );
+  }
+
   private toggle(): void {
-    if (this.stuck && !this.started) {
-      this.open(this.currentDetail!, { service: this.service ?? undefined });
+    if (this.stuck) {
+      this.tryAgain();
       return;
     }
     if (this.curtain) {
@@ -774,6 +796,7 @@ export class EpisodePlayer {
     this.session += 1;
     this.started = false;
     this.stuck = false;
+    this.arrived = false;
     this.stopTicker();
     this.cancelUpNext();
     this.entrance?.stop();

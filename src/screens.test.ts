@@ -110,6 +110,8 @@ describe("every screen works on the real catalog", () => {
 
   describe("the tornado entrance", () => {
     const calls: string[] = [];
+    const slowChecks: (() => void)[] = [];
+    let silent = false;
     let state = -1;
     let tell = (_: { data: number }) => {};
     const change = (data: number, name: string) => {
@@ -124,7 +126,7 @@ describe("every screen works on the real catalog", () => {
         tell = events.onStateChange;
         window.setTimeout(() => {
           events.onReady();
-          change(1, "loaded");
+          if (!silent) change(1, "loaded");
         });
       }
       playVideo = () => change(1, "play");
@@ -144,12 +146,19 @@ describe("every screen works on the real catalog", () => {
     beforeEach(async () => {
       calls.length = 0;
       state = -1;
+      silent = false;
+      const later = window.setTimeout;
+      vi.spyOn(window, "setTimeout").mockImplementation(((run: () => void, ms?: number) => {
+        if (ms === 12000) slowChecks.push(run);
+        return later(run, ms);
+      }) as typeof window.setTimeout);
       Object.assign(window, { YT: { Player, PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2 } } });
       click(".season-chip", "VOS");
       await vi.waitFor(() => click(".cover-btn", "Curiosity"));
     });
 
     afterEach(() => {
+      vi.mocked(window.setTimeout).mockRestore();
       click("#player-dialog button", "Close");
       Object.assign(window, { YT: undefined });
     });
@@ -162,6 +171,35 @@ describe("every screen works on the real catalog", () => {
       expect(document.querySelector(".stage-loading.is-gone .explosion")).not.toBeNull();
       await settled();
       expect(document.querySelector<HTMLElement>(".stage-shield")!.hidden).toBe(false);
+    });
+
+    it("only calls YouTube slow when the video never arrived", async () => {
+      const slowCheck = () => slowChecks.at(-1)!();
+      await vi.waitFor(() => expect(calls).toEqual(["loaded", "pause"]));
+      pressPlay();
+      slowCheck();
+      expect(document.querySelector(".toast")?.textContent ?? "").not.toContain("slow to answer");
+      await vi.waitFor(() => expect(document.querySelector(".stage-loading.is-gone")).not.toBeNull(), { timeout: 3500 });
+      slowCheck();
+      expect(document.querySelector(".toast")?.textContent ?? "").not.toContain("slow to answer");
+      pressPlay();
+      await settled();
+      expect(calls).toEqual(["loaded", "pause", "play"]);
+    });
+
+    it("says so when YouTube never answers, and clears it once the video plays", async () => {
+      silent = true;
+      click("#player-dialog button", "Close");
+      await vi.waitFor(() => click(".cover-btn", "Curiosity"));
+      await settled();
+      calls.length = 0;
+      slowChecks.at(-1)!();
+      expect(document.querySelector(".toast")!.textContent).toContain("slow to answer");
+      silent = false;
+      pressPlay();
+      expect(calls).toEqual(["play"]);
+      await settled();
+      expect(document.querySelector(".toast")).toBeNull();
     });
 
     it("stays paused when you press pause before the episode shows", async () => {
