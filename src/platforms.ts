@@ -18,6 +18,7 @@ const PLATFORMS: Record<string, Platform> = {
   crave: { name: "Crave", short: "crave", color: "#00516b", ink: "#ffffff" },
   roku: { name: "The Roku Channel", short: "roku", color: "#5c1a99", ink: "#ffffff" },
   itvx: { name: "ITVX", short: "itv", color: "#0b2e38", ink: "#d8f34e" },
+  file: { name: "your own file", short: "file", color: "#15803d", ink: "#ffffff" },
   lego: { name: "LEGO.com", short: "LEGO", color: "#ffcf00", ink: "#231811" },
 };
 

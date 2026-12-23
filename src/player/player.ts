@@ -1,7 +1,7 @@
 import { api, resolveLocalMediaSrc, setWindowFullscreen } from "../api";
 import type { App, WatchOptions } from "../app";
 import { platformMark, platformOf } from "../platforms";
-import { IN_APP, opensInBrowser, serviceFor } from "../services";
+import { IN_APP, opensInBrowser, OWN_FILE, serviceFor, watchPlaces } from "../services";
 import type { EpisodeDetail, StreamLink, VideoSource } from "../types";
 import { button, createDialog, meta, type DialogShell } from "../ui/components";
 import { fill, h } from "../ui/dom";
@@ -48,6 +48,8 @@ export class EpisodePlayer {
   private countdownTimer: number | null = null;
   private switcher = h("div", { class: "switcher", role: "group", "aria-label": "Where to watch" });
   private service: string | null = null;
+  private switchedTo: string | null = null;
+  private launched = false;
   private session = 0;
   private started = false;
   private saveFailed = false;
@@ -81,6 +83,7 @@ export class EpisodePlayer {
     this.shell.dialog.addEventListener("close", () => {
       this.setFullscreen(false);
       this.teardown();
+      this.switchedTo = null;
       this.app.refresh();
     });
     for (const type of ["pointermove", "pointerdown", "pointerup", "keydown", "focusin"] as const) {
@@ -92,25 +95,35 @@ export class EpisodePlayer {
   open(detail: EpisodeDetail, options: WatchOptions = {}): void {
     this.teardown();
     this.currentDetail = detail;
-    this.service = options.service ?? serviceFor(detail.episode, this.app.dashboard.preferences.preferred_services);
+    const preferred = this.app.dashboard.preferences.preferred_services;
+    this.service =
+      options.service ?? serviceFor(detail.episode, this.switchedTo ? [this.switchedTo, ...preferred] : preferred);
+    this.launched = options.launch ?? false;
     this.stayHere = false;
     this.paused = false;
     this.credits = false;
     this.shell.setTitle(detail.episode.title, detail.episode.code);
     this.shell.open();
+    this.showStage(detail);
+    this.renderDetails(detail);
+    const opened = detail.official_links.find((l) => l.key === this.service);
+    if (this.launched && opened) attempt(() => openStream(opened), `Could not open ${opened.provider}`);
+  }
+
+  private showStage(detail: EpisodeDetail): void {
     this.drawSwitcher(detail);
     const link = detail.official_links.find((l) => l.key === this.service);
     if (link && opensInBrowser(detail.episode, this.service)) {
-      this.showHandoff(link, options.launch ?? false);
-      if (options.launch) attempt(() => openStream(link), `Could not open ${link.provider}`);
+      this.showHandoff(link, this.launched);
+    } else if (this.service === OWN_FILE && detail.episode.local_file_path) {
+      this.playLocal(detail.episode.local_file_path);
     } else {
       this.playFrom(playableSources(detail.sources));
     }
-    this.renderDetails(detail);
   }
 
   private drawSwitcher(detail: EpisodeDetail): void {
-    const keys = detail.episode.platforms;
+    const keys = watchPlaces(detail.episode);
     fill(
       this.switcher,
       ...keys.map((key) =>
@@ -121,7 +134,13 @@ export class EpisodePlayer {
             "aria-pressed": String(key === this.service),
             "aria-label": `Watch on ${platformOf(key).name}`,
             title: `Watch on ${platformOf(key).name}`,
-            on: { click: () => this.open(this.currentDetail!, { service: key }) },
+            on: {
+              click: () => {
+                if (key === this.service) return;
+                this.switchedTo = key;
+                this.open(this.currentDetail!, { service: key });
+              },
+            },
           },
           platformMark(key),
         ),
@@ -173,7 +192,10 @@ export class EpisodePlayer {
             button({
               label: "Play here with YouTube",
               icon: "play",
-              onClick: () => this.open(this.currentDetail!, { service: IN_APP }),
+              onClick: () => {
+                this.switchedTo = IN_APP;
+                this.open(this.currentDetail!, { service: IN_APP });
+              },
             }),
         ),
       ),
@@ -197,12 +219,14 @@ export class EpisodePlayer {
 
   private async reloadDetails(episodeId: string): Promise<void> {
     const fresh = await api.getEpisodeDetail(episodeId, this.app.query.order_mode);
-    if (this.currentDetail?.episode.id !== episodeId) return;
-    if (!this.source && !this.video) {
+    const before = this.currentDetail?.episode;
+    if (before?.id !== episodeId) return;
+    if (before.local_file_path !== fresh.episode.local_file_path) {
       this.open(fresh);
       return;
     }
     this.currentDetail = fresh;
+    if (!this.source && !this.video) this.showStage(fresh);
     this.renderDetails(fresh);
   }
 

@@ -50,6 +50,17 @@ describe("every screen works on the real catalog", () => {
     );
   });
 
+  it("stays on the streaming hand-off when you mark the episode watched", async () => {
+    await see("Now playing on Netflix");
+    vi.mocked(window.open).mockClear();
+    click("#player-dialog .btn", "Mark watched");
+    await vi.waitFor(() => expect(document.querySelector('#player-dialog .btn[aria-pressed="true"]')).not.toBeNull());
+    expect(document.querySelector("#player-dialog")!.textContent).toContain("Now playing on Netflix");
+    expect(document.querySelector(".stage-video")).toBeNull();
+    expect(window.open).not.toHaveBeenCalled();
+    click('#player-dialog .icon-btn', "Close");
+  });
+
   it("lets you change a link and go back to the built-in one", async () => {
     click(".episode-tile .icon-btn", "Edit links for The Merge: Part 1");
     await see("Opens in the browser");
