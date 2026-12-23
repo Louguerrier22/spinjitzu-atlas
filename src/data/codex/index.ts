@@ -76,15 +76,19 @@ const INDEX: Indexed[] = [
   return { entry, section, name, title, everything, squashed: name.replaceAll(" ", "") };
 });
 
+const LONG_ENOUGH_TO_JOIN = 5;
+const startsWord = (text: string, term: string) => ` ${text}`.includes(` ${term}`);
+
 export function searchCodex(query: string): SearchHit[] {
   const wanted = plain(query);
   if (!wanted) return [];
   const terms = wanted.split(" ");
   const squashedQuery = terms.join("");
+  const joined = (item: Indexed) => squashedQuery.length >= LONG_ENOUGH_TO_JOIN && item.squashed.includes(squashedQuery);
   const rank = (item: Indexed): number => {
     if (item.name.startsWith(wanted) || item.squashed.startsWith(squashedQuery)) return 0;
-    if (terms.every((t) => item.title.includes(t)) || item.squashed.includes(squashedQuery)) return 1;
-    return terms.every((t) => item.everything.includes(t)) ? 2 : 3;
+    if (terms.every((t) => startsWord(item.title, t)) || joined(item)) return 1;
+    return terms.every((t) => startsWord(item.everything, t)) ? 2 : 3;
   };
   return INDEX.map((item) => ({ item, score: rank(item) }))
     .filter(({ score }) => score < 3)

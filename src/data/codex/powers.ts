@@ -14,7 +14,7 @@ function power(
 export const POWERS: CodexSection = {
   id: "powers",
   label: "Powers",
-  icon: "bulb",
+  icon: "flame",
   groups: [
     {
       title: "Creation, Destruction and Gold",

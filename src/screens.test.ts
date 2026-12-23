@@ -266,6 +266,15 @@ describe("every screen works on the real catalog", () => {
     expect(document.querySelector(".score")!.textContent).toMatch(/^1 of \d+ collected/);
     openTab("codex");
     await see("Where Everything Came From");
+    const search = document.querySelector<HTMLInputElement>(".codex-head .input-search")!;
+    search.value = "scythe of quakes";
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+    await see("Scythe of Quakes");
+    click("#open-settings");
+    click("#settings-dialog .switch");
+    await new Promise((done) => window.setTimeout(done, 80));
+    expect(document.querySelector<HTMLInputElement>(".codex-head .input-search")!.value).toBe("scythe of quakes");
+    click("#settings-dialog button", "Close");
     click("#open-settings");
     await see("Open link library");
   });

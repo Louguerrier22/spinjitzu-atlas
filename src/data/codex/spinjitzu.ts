@@ -3,7 +3,7 @@ import type { CodexSection } from "./types";
 export const SPINJITZU: CodexSection = {
   id: "spin",
   label: "Spinjitzu",
-  icon: "bolt",
+  icon: "tornado",
   groups: [
     {
       title: "See each tornado",

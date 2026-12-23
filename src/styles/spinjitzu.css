@@ -162,6 +162,31 @@
   transition: opacity 420ms ease-in;
 }
 
+.celebration.is-small {
+  inset: 12px auto auto 50%;
+  overflow: hidden;
+  width: min(440px, calc(100vw - 24px));
+  padding: 14px 20px 16px;
+  border-radius: var(--radius-l);
+  background: rgb(18 16 46 / 0.94);
+  translate: -50% 0;
+}
+
+.celebration.is-small strong {
+  font-size: var(--text-l);
+}
+
+.celebration.is-small span {
+  font-size: var(--text-m);
+}
+
+.celebration.is-small .vortex {
+  inset: -40% auto auto 0;
+  height: 180%;
+  margin: 0;
+  opacity: 0.5;
+}
+
 .celebration.is-leaving {
   opacity: 0;
 }

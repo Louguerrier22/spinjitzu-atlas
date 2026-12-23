@@ -89,12 +89,41 @@ export function createBrowseView(host: HTMLElement, app: App) {
         type: "button",
         class: `season-chip${isComplete(col) ? " is-done" : ""}`,
         "aria-pressed": String(active),
+        tabindex: "-1",
         on: { click: () => pickSeason(active ? "all" : col.id) },
       },
       seasonArt(col),
       h("strong", {}, col.code),
       h("span", { class: "season-chip-title" }, col.title.replace(/^(Season \d+|Dragons Rising) ?[:—] /, "")),
       progressBar(col.watched_episodes, col.total_episodes, `${col.title} watched`),
+    );
+  }
+
+  function seasonRail(shown: Collection[]): HTMLElement {
+    const chips = shown.map(seasonChip);
+    const settle = (chip: HTMLElement | undefined) => {
+      for (const one of chips) one.tabIndex = one === chip ? 0 : -1;
+    };
+    settle(chips.find((chip) => chip.getAttribute("aria-pressed") === "true") ?? chips[0]);
+    return h(
+      "div",
+      {
+        class: "season-rail",
+        role: "group",
+        "aria-label": "Seasons and specials. Use the arrow keys to move.",
+        on: {
+          keydown: (event) => {
+            const at = chips.indexOf(document.activeElement as HTMLElement);
+            const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: chips.length - 1 }[event.key];
+            const chip = to === undefined ? undefined : chips[to];
+            if (at < 0 || !chip) return;
+            event.preventDefault();
+            settle(chip);
+            chip.focus();
+          },
+        },
+      },
+      ...chips,
     );
   }
 
@@ -154,11 +183,17 @@ export function createBrowseView(host: HTMLElement, app: App) {
         app.query.era_id ?? "all",
         (era_id) => update({ era_id, collection_id: "all" }, true),
       ),
+      shown.length > 0 && app.query.collection_id !== shown[0].id && button({
+        label: app.query.era_id && app.query.era_id !== "all" ? "First season of this era" : "Go to the very first season",
+        icon: "previous",
+        small: true,
+        onClick: () => update({ collection_id: shown[0].id }, true),
+      }),
       h(
         "div",
         { class: "season-nav" },
         slide("back", "Earlier seasons", -1),
-        h("div", { class: "season-rail", role: "group", "aria-label": "Seasons and specials" }, ...shown.map(seasonChip)),
+        seasonRail(shown),
         slide("forward", "Later seasons", 1),
       ),
     );

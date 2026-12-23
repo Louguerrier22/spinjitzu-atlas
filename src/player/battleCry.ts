@@ -24,8 +24,12 @@ function encode(bytes: Uint8Array): string {
   return btoa(text);
 }
 
-export function peakOf(clip: Pick<AudioBuffer, "getChannelData">): number {
-  return clip.getChannelData(0).reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 0);
+export function peakOf(clip: Pick<AudioBuffer, "getChannelData" | "numberOfChannels">): number {
+  let peak = 0;
+  for (let channel = 0; channel < clip.numberOfChannels; channel += 1) {
+    for (const sample of clip.getChannelData(channel)) peak = Math.max(peak, Math.abs(sample));
+  }
+  return peak;
 }
 
 export async function loadCry(ctx: AudioContext): Promise<AudioBuffer | null> {

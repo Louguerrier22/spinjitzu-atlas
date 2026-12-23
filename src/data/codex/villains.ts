@@ -7,7 +7,7 @@ function foe(id: string, name: string, detail: string, text: string, rest: Parti
 export const VILLAINS: CodexSection = {
   id: "villains",
   label: "Villains & teams",
-  icon: "sword",
+  icon: "skull",
   groups: [
     {
       title: "Teams",

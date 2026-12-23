@@ -11,7 +11,7 @@
 
 .stage:has(.stage-video, video) {
   aspect-ratio: 16 / 9;
-  max-height: 66dvh;
+  max-height: 62dvh;
 }
 
 .stage-video,
@@ -70,6 +70,16 @@
 .switcher button[aria-pressed="true"] {
   background: rgb(255 255 255 / 0.2);
   opacity: 1;
+}
+
+.switcher:has(button:only-child) {
+  padding: 0;
+  background: none;
+}
+
+.switcher button:only-child {
+  background: none;
+  cursor: default;
 }
 
 .elsewhere .actions {
@@ -442,6 +452,13 @@ kbd {
   text-align: center;
 }
 
+kbd.is-arrow {
+  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
 .connection {
   display: flex;
   flex-direction: column;
@@ -478,6 +495,7 @@ kbd {
 
 .is-fullscreen .stage {
   flex: 1;
+  background: #000000;
   max-height: none;
   aspect-ratio: auto;
 }
@@ -487,8 +505,8 @@ kbd {
   right: 0;
   bottom: 0;
   left: 0;
-  padding: 40px 28px 20px;
-  background: linear-gradient(0deg, rgb(5 8 18 / 0.92) 30%, transparent);
+  padding: 8px 28px 16px;
+  background: #000000;
   transition: opacity 240ms, transform 240ms var(--ease);
 }
 
@@ -498,6 +516,15 @@ kbd {
 
 .is-fullscreen .control-seek::-webkit-slider-runnable-track {
   border-radius: 6px;
+}
+
+.is-fullscreen .stage :is(.stage-video, video) {
+  transform-origin: top center;
+  transition: transform 240ms var(--ease);
+}
+
+.is-fullscreen:not(.is-idle) .stage :is(.stage-video, video) {
+  transform: scale(calc(1 - tan(atan2(124px, 100dvh))));
 }
 
 .is-fullscreen .up-next {
@@ -581,5 +608,11 @@ kbd {
 
   .stream-btn:hover {
     filter: brightness(1.15);
+  }
+}
+
+@media (pointer: coarse) and (hover: none) {
+  .control-keys {
+    display: none;
   }
 }

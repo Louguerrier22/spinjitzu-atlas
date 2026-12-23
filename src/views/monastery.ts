@@ -17,7 +17,7 @@ const SLASH_SPEED = 1.15;
 const SMASH_SPEED = 0.72;
 const STAR_SECONDS = 1.7;
 const GROUND = { terrace: 411, lawn: 473, porch: 385 };
-const ZANE = { x: 566, target: 654 };
+const ZANE = { x: 578, target: 646 };
 
 const stand = (x: number, y: number, face: 1 | -1) =>
   (_: number, time: number): Pose => ({ x, y, face, act: "idle", at: time * 0.45 + x });
@@ -152,7 +152,7 @@ function brick(ctx: Brush, x: number, y: number, size: number, turn: number, col
 function targetPost(ctx: Brush, x: number, y: number): void {
   ctx.fillStyle = "#6f4524";
   ctx.fillRect(x - 1.8, y - 20, 3.6, 20);
-  dot(ctx, x, y - 25, 9.4, "#3b2413");
+  dot(ctx, x, y - 25, 10.6, "#3b2413");
   dot(ctx, x, y - 25, 8.2, "#f5ead2");
   dot(ctx, x, y - 25, 5.4, "#d9392b");
   dot(ctx, x, y - 25, 2.4, "#ffd23f");

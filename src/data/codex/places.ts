@@ -11,7 +11,7 @@ function moment(id: string, name: string, detail: string, text: string, episode?
 export const PLACES: CodexSection = {
   id: "places",
   label: "Places & events",
-  icon: "tree",
+  icon: "pin",
   groups: [
     {
       title: "Places to know",

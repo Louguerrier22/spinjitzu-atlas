@@ -77,3 +77,11 @@ describe("codex search", () => {
     expect(searchCodex("zzzznothing")).toEqual([]);
   });
 });
+
+describe("whole words", () => {
+  it("does not find a word hidden inside another one", () => {
+    const names = searchCodex("oni").map(({ entry }) => entry.name);
+    expect(names.some((name) => /Oni/.test(name))).toBe(true);
+    expect(names).not.toContain("Aeroblades");
+  });
+});

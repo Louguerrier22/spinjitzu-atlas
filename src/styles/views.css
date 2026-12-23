@@ -23,8 +23,8 @@
   flex-direction: column;
   justify-content: end;
   gap: 8px;
-  padding: 96px 20px 20px;
-  background: linear-gradient(0deg, rgb(13 38 82 / 0.96) 30%, rgb(13 38 82 / 0.78) 62%, transparent);
+  padding: 260px 20px 20px;
+  background: linear-gradient(0deg, rgb(13 38 82 / 0.98) 44%, transparent 62%);
 }
 
 .hero-kicker {
@@ -45,6 +45,10 @@
 }
 
 .hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
   font-weight: 500;
 }
 
@@ -86,7 +90,7 @@
   display: flex;
   flex: 1 0 auto;
   align-items: center;
-  justify-content: space-between;
+  justify-content: end;
   gap: 10px;
 }
 
@@ -168,6 +172,7 @@
   scroll-snap-type: x proximity;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
+  mask-image: linear-gradient(90deg, transparent, #000000 14px calc(100% - 14px), transparent);
 }
 
 .season-chip {
@@ -991,9 +996,17 @@
 
 .codex-picker {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 178px), 1fr));
   align-content: start;
   gap: 10px;
+}
+
+.codex-swatch::before {
+  content: "";
+  position: absolute;
+  inset: 6px 5px;
+  background: linear-gradient(var(--from), var(--mid), var(--to));
+  clip-path: polygon(0 4%, 100% 0, 62% 100%, 40% 96%);
 }
 
 .codex-picker .lore-node {
@@ -1003,11 +1016,11 @@
 
 .codex-swatch {
   flex: none;
-  width: 30px;
-  height: 36px;
-  background: linear-gradient(var(--from), var(--mid), var(--to));
-  clip-path: polygon(0 4%, 100% 0, 62% 100%, 40% 96%);
-  filter: drop-shadow(0 0 1px var(--line-strong));
+  position: relative;
+  width: 38px;
+  height: 44px;
+  border-radius: 9px;
+  background: #1a1838;
 }
 
 .codex-stage .inspector {
@@ -1137,7 +1150,7 @@
   .hero-content {
     justify-content: center;
     padding: 32px 40px;
-    background: linear-gradient(90deg, rgb(13 38 82 / 0.95) 26%, rgb(13 38 82 / 0.6) 42%, transparent 58%);
+    background: linear-gradient(90deg, rgb(13 38 82 / 0.95) 24%, rgb(13 38 82 / 0.6) 38%, transparent 49%);
   }
 
   .season-slide {
@@ -1147,7 +1160,7 @@
 
   .season-rail {
     margin: 0;
-    padding: 4px 4px 12px;
+    padding: 4px 16px 12px;
   }
 }
 
@@ -1256,9 +1269,16 @@
     display: none;
   }
 
+  .codex-head .codex-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
   .codex-jump {
     flex-wrap: nowrap;
     overflow-x: auto;
+    mask-image: linear-gradient(90deg, #000000 calc(100% - 26px), transparent);
     padding-bottom: 4px;
   }
 

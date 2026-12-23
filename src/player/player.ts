@@ -61,6 +61,7 @@ export class EpisodePlayer {
   private launched = false;
   private session = 0;
   private started = false;
+  private stuck = false;
   private saveFailed = false;
   private advancing = false;
   private paused = false;
@@ -88,7 +89,7 @@ export class EpisodePlayer {
         "dl",
         { class: "shortcuts" },
         ...SHORTCUTS.map(([keys, what]) =>
-          h("div", {}, h("dt", {}, ...keys.map((key) => h("kbd", {}, key))), h("dd", {}, what)),
+          h("div", {}, h("dt", {}, ...keys.map((key) => h("kbd", { class: /[←→↑↓]/.test(key) ? "is-arrow" : "" }, key))), h("dd", {}, what)),
         ),
       ),
     );
@@ -422,7 +423,11 @@ export class EpisodePlayer {
         });
         this.startTicker(session, finish);
         window.setTimeout(() => {
-          if (session === this.session && stage === "loading") revealVideo();
+          if (session !== this.session || this.started) return;
+          revealVideo();
+          showPaused();
+          this.stuck = true;
+          notify("YouTube is slow to answer. Press Play to try again.", true);
         }, LOADING_LIMIT_MS);
       })
       .catch(() => switchTo([]));
@@ -581,6 +586,10 @@ export class EpisodePlayer {
   }
 
   private toggle(): void {
+    if (this.stuck && !this.started) {
+      this.open(this.currentDetail!, { service: this.service ?? undefined });
+      return;
+    }
     if (this.curtain) {
       this.curtain.stayPaused = !this.curtain.stayPaused;
       this.controls?.setPlaying(!this.curtain.stayPaused);
@@ -756,6 +765,7 @@ export class EpisodePlayer {
     this.saveProgress();
     this.session += 1;
     this.started = false;
+    this.stuck = false;
     this.stopTicker();
     this.cancelUpNext();
     this.entrance?.stop();

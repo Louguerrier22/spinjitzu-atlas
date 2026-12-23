@@ -156,7 +156,7 @@ async function refresh(): Promise<void> {
   await loadState();
   if (activeView === "browse") await browse.refresh();
   else if (activeView === "characters") await toybox.refresh();
-  else await views[activeView]();
+  else if (activeView !== "codex") await views[activeView]();
 }
 
 async function start(): Promise<void> {

@@ -337,7 +337,7 @@ export function celebrate(title: string, detail: string): void {
   }
   const party = h(
     "div",
-    { class: "celebration", role: "status" },
+    { class: `celebration${document.querySelector("dialog[open]") ? " is-small" : ""}`, role: "status" },
     vortex(ELEMENTS),
     h("strong", {}, title),
     h("span", {}, detail),

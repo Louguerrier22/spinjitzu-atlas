@@ -3,7 +3,7 @@ import type { CodexSection } from "./types";
 export const RIDES: CodexSection = {
   id: "rides",
   label: "Dragons & rides",
-  icon: "play",
+  icon: "wing",
   groups: [
     {
       title: "Dragons",

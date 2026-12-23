@@ -20,15 +20,15 @@ function hero(app: App, spotlight: EpisodeCard | null): HTMLElement {
         h("p", { class: "hero-kicker" }, spotlight.position_sec > 0 ? "Pick up where you left off" : "Your next episode"),
         h("h1", { class: "hero-title" }, spotlight.title),
         h(
-          "p",
+          "div",
           { class: "hero-meta" },
-          `${spotlight.collection_title} · Episode ${spotlight.episode_number} · ${formatDuration(spotlight.duration_sec)}`,
+          h("span", {}, `${spotlight.collection_title} · Episode ${spotlight.episode_number} · ${formatDuration(spotlight.duration_sec)}`),
+          platformMarks(spotlight.platforms),
         ),
         h("p", { class: "hero-text" }, spotlight.synopsis),
         actions(
           watchButton(app, spotlight),
           button({ label: "Episode details", onClick: () => app.openEpisode(spotlight.id) }),
-          platformMarks(spotlight.platforms),
         ),
       ]
     : [
