@@ -187,7 +187,7 @@
 }
 
 .stage-loading.is-entering strong {
-  animation: shout 980ms 1080ms both;
+  animation: shout 980ms 1000ms both;
 }
 
 @keyframes shout {
