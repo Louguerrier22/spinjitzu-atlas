@@ -367,6 +367,9 @@ pub fn build_seed_encyclopedia() -> SeedEncyclopedia {
         }
         collection_cast.push((col, "ras", "Antagonist"));
     }
+    for ch in ["lloyd", "arin", "sora", "riyu", "kai", "nya", "wyldfyre"] {
+        collection_cast.push(("dr_s04", ch, "Main"));
+    }
     collection_cast.push(("dr_s01", "zane", "Featured"));
     collection_cast.push(("dr_s01", "cole", "Featured"));
     collection_cast.push(("dr_s02", "cole", "Featured"));

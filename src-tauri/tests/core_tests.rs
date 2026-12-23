@@ -1,9 +1,10 @@
 use spinjitzu_atlas_lib::db::Database;
 use spinjitzu_atlas_lib::importer::import_payload;
-use spinjitzu_atlas_lib::models::{CatalogQuery, OrderMode, VideoSource};
+use spinjitzu_atlas_lib::catalog::{bundled_catalog, CatalogFile};
+use spinjitzu_atlas_lib::models::{CatalogQuery, OfficialFallbackLink, OrderMode, UserLinkEdit, UserVideo, VideoSource};
+use spinjitzu_atlas_lib::providers::{find_provider, parse_youtube_id, resolve_provider_url};
 use spinjitzu_atlas_lib::verifier::{
-    is_official_channel, is_valid_youtube_id, needs_daily_check, validate_https_public_url,
-    validate_official_external_url,
+    apply_feed, is_official_channel, is_valid_youtube_id, needs_daily_check, validate_https_public_url,
 };
 
 #[test]
@@ -24,10 +25,7 @@ fn seeds_complete_universe_with_verified_official_sources() {
         Some("PE01")
     );
 
-    // Every seeded source must be a valid 11-char YouTube ID from an official channel
-    let sources = spinjitzu_atlas_lib::catalog::build_verified_official_sources();
-    assert!(!sources.is_empty());
-    for s in &sources {
+    for s in &spinjitzu_atlas_lib::catalog::bundled_catalog().to_seed().sources {
         assert!(is_valid_youtube_id(&s.youtube_id), "invalid id {}", s.youtube_id);
         assert!(is_official_channel(&s.channel_name), "unofficial channel {}", s.channel_name);
     }
@@ -215,9 +213,12 @@ fn security_validators_block_ssrf_and_invalid_ids() {
     assert!(validate_https_public_url("https://[::ffff:169.254.169.254]/latest").is_err());
     assert!(validate_https_public_url("https://example.com/catalog.json").is_ok());
 
-    assert!(validate_official_external_url("https://www.youtube.com/@LEGO").is_ok());
-    assert!(validate_official_external_url("https://www.netflix.com/search?q=Ninjago").is_ok());
-    assert!(validate_official_external_url("https://evil.example.com/phish").is_err());
+    assert!(resolve_provider_url("https://www.netflix.com/watch/81610718").is_ok());
+    assert!(resolve_provider_url("https://evil.example.com/phish").is_err());
+    assert!(resolve_provider_url("https://netflix.com.evil.example/watch/1").is_err());
+    assert!(resolve_provider_url("https://notnetflix.com/watch/1").is_err());
+    assert!(resolve_provider_url("https://user@evil.example/netflix.com").is_err());
+    assert!(resolve_provider_url("javascript:alert(1)").is_err());
 
     assert!(is_valid_youtube_id("dQw4w9WgXcQ"));
     assert!(!is_valid_youtube_id("short"));
@@ -288,4 +289,204 @@ fn encyclopedia_provides_episode_cast_voice_actors_minifigures_and_mind_map() {
     assert!(codex.artifacts.len() >= 12);
     assert!(codex.powers.len() >= 15);
     assert!(codex.factions.len() >= 10);
+}
+
+const CATALOG_JSON: &str = include_str!("../../catalog/atlas-catalog.json");
+
+fn next_revision(edit: impl Fn(&mut serde_json::Value)) -> String {
+    let mut value: serde_json::Value = serde_json::from_str(CATALOG_JSON).expect("catalog json");
+    value["revision"] = (bundled_catalog().revision + 1).into();
+    edit(&mut value);
+    value.to_string()
+}
+
+fn netflix(id: &str) -> OfficialFallbackLink {
+    let provider = find_provider("netflix").expect("netflix");
+    OfficialFallbackLink::new(provider, provider.url_for_episode(id).expect("url"), None)
+}
+
+#[test]
+fn every_episode_opens_an_exact_episode_page_never_a_search_page() {
+    let seed = bundled_catalog().to_seed();
+    for ep in &seed.episodes {
+        let has_video = seed.sources.iter().any(|s| s.episode_id == ep.id);
+        assert!(has_video || !ep.official_links.is_empty(), "{} has no way to watch it", ep.id);
+        for link in &ep.official_links {
+            assert!(!link.url.contains("search"), "{} uses a search page: {}", ep.id, link.url);
+            assert!(resolve_provider_url(&link.url).is_ok(), "{}", link.url);
+        }
+    }
+    let find = |id: &str| seed.episodes.iter().find(|e| e.id == id).expect("episode");
+    assert_eq!(find("dr_s01-e01").official_links[0].url, "https://www.netflix.com/watch/81610718");
+    assert_eq!(find("dr_s04-e10").official_links[0].url, "https://www.netflix.com/watch/82047866");
+    assert!(find("s15-e09").official_links.iter().any(|l| l.url == "https://tubitv.com/tv-shows/200326815"));
+}
+
+#[test]
+fn no_two_episodes_share_the_same_video_segment_or_netflix_page() {
+    let seed = bundled_catalog().to_seed();
+    let mut seen = std::collections::HashMap::new();
+    for s in &seed.sources {
+        if let Some(other) = seen.insert((s.youtube_id.clone(), s.start_sec), s.episode_id.clone()) {
+            panic!("{} and {other} share video {}", s.episode_id, s.youtube_id);
+        }
+    }
+    let mut pages = std::collections::HashMap::new();
+    for ep in &seed.episodes {
+        for link in ep.official_links.iter().filter(|l| l.key == "netflix") {
+            if let Some(other) = pages.insert(link.url.clone(), ep.id.clone()) {
+                panic!("{} and {other} share {}", ep.id, link.url);
+            }
+        }
+    }
+}
+
+#[test]
+fn virtues_shorts_play_on_youtube_between_the_island_and_seabound() {
+    let db = Database::open_in_memory().expect("db");
+    let get = |id: &str| db.get_episode_detail(id, OrderMode::Chronological).expect(id).episode;
+    let virtues = get("virtues-e01");
+    assert_eq!(virtues.primary_youtube_id.as_deref(), Some("Qfo0USvZPqc"));
+    assert_eq!(virtues.chronological_order, get("the_island-e04").chronological_order + 1);
+    assert_eq!(get("virtues-e06").chronological_order + 1, get("s14-e01").chronological_order);
+    assert!(virtues.release_order > get("s14-e16").release_order);
+}
+
+#[test]
+fn story_and_release_numbers_are_unique_and_gapless() {
+    let seed = bundled_catalog().to_seed();
+    let expected: Vec<i32> = (1..=seed.episodes.len() as i32).collect();
+    let mut release: Vec<i32> = seed.episodes.iter().map(|e| e.release_order).collect();
+    release.sort();
+    let story: Vec<i32> = seed.episodes.iter().map(|e| e.chronological_order).collect();
+    assert_eq!(release, expected);
+    assert_eq!(story, expected);
+}
+
+#[test]
+fn catalog_update_keeps_watch_progress_and_personal_link_edits() {
+    let mut db = Database::open_in_memory().expect("db");
+    db.set_watched("s01-e01", true).expect("watch");
+    db.save_watch_progress("virtues-e02", 60, Some(206)).expect("progress");
+    db.set_local_file_path("s02-e01", Some("D:/v.mp4")).expect("local");
+    db.save_user_links("s01-e02", &UserLinkEdit { youtube: None, streams: vec![netflix("123")] })
+        .expect("edit");
+
+    let update = next_revision(|v| {
+        v["collections"][2]["episodes"][1]["title"] = "Home (fixed)".into();
+        v["collections"][2]["episodes"][1]["streams"] = serde_json::json!([]);
+    });
+    assert_eq!(apply_feed(&mut db, &update).expect("apply"), 363);
+    assert_eq!(apply_feed(&mut db, &update).expect("reapply"), 0);
+
+    let get = |id: &str| db.get_episode_detail(id, OrderMode::Chronological).expect(id);
+    assert!(get("s01-e01").episode.watched);
+    assert_eq!(get("virtues-e02").episode.position_sec, 60);
+    assert_eq!(get("s02-e01").episode.local_file_path.as_deref(), Some("D:/v.mp4"));
+    let edited = get("s01-e02");
+    assert_eq!(edited.episode.title, "Home (fixed)");
+    assert!(edited.episode.links_edited);
+    assert_eq!(edited.official_links, vec![netflix("123")]);
+
+    db.reset_user_links("s01-e02").expect("reset");
+    let restored = db.get_episode_detail("s01-e02", OrderMode::Chronological).expect("restored");
+    assert!(!restored.episode.links_edited);
+    assert!(restored.official_links.is_empty());
+}
+
+#[test]
+fn upgrading_an_old_install_replaces_its_catalog_and_keeps_progress() {
+    let dir = tempfile::tempdir().expect("dir");
+    let path = dir.path().join("atlas.db");
+    drop(Database::open(&path).expect("create"));
+    {
+        let raw = rusqlite::Connection::open(&path).expect("raw");
+        raw.execute_batch(
+            "DELETE FROM maintenance_meta WHERE key LIKE 'catalog_%';
+             DELETE FROM arc_connections;
+             DELETE FROM video_sources WHERE episode_id LIKE 'virtues%';
+             DELETE FROM episodes WHERE collection_id = 'dr_s04';
+             DELETE FROM collection_characters WHERE collection_id = 'dr_s04';
+             DELETE FROM collections WHERE id = 'dr_s04';
+             UPDATE episodes SET official_links_json = '[{\"provider\":\"Netflix\",\"label\":\"x\",\"url\":\"https://www.netflix.com/search?q=Ninjago\"}]';
+             INSERT INTO watch_progress (episode_id, position_sec, watched) VALUES ('virtues-e01', 0, 1), ('dr_s01-e03', 300, 0);",
+        )
+        .expect("age the database");
+    }
+    let db = Database::open(&path).expect("upgrade");
+    let virtues = db.get_episode_detail("virtues-e01", OrderMode::Chronological).expect("virtues");
+    assert!(virtues.episode.watched);
+    assert_eq!(virtues.episode.availability_status, "available");
+    let dragons = db.get_episode_detail("dr_s01-e03", OrderMode::Chronological).expect("dragons");
+    assert_eq!(dragons.episode.position_sec, 300);
+    assert_eq!(dragons.official_links[0].url, "https://www.netflix.com/watch/81610720");
+    assert!(!db.get_episode_detail("dr_s04-e20", OrderMode::Release).expect("s4").cast.is_empty());
+}
+
+#[test]
+fn personal_video_wins_until_reset_and_shows_in_the_edited_filter_and_export() {
+    let mut db = Database::open_in_memory().expect("db");
+    let video = UserVideo { youtube_id: "abcdefghijk".into(), channel_name: "LEGO".into(), start_sec: 5, end_sec: Some(90) };
+    let defaults = db.get_episode_detail("s01-e01", OrderMode::Release).expect("d").official_links;
+    db.save_user_links("s01-e01", &UserLinkEdit { youtube: Some(video), streams: defaults }).expect("save");
+    let ep = db.get_episode_detail("s01-e01", OrderMode::Release).expect("ep").episode;
+    assert_eq!(ep.primary_youtube_id.as_deref(), Some("abcdefghijk"));
+    assert_eq!((ep.primary_start_sec, ep.primary_end_sec), (5, Some(90)));
+    assert_eq!(ep.platforms, vec!["youtube", "netflix", "tubi"]);
+    assert_eq!(db.get_dashboard().expect("dash").edited_links, 1);
+
+    let edited = db
+        .query_episodes(&CatalogQuery {
+            search: None,
+            era_id: None,
+            collection_id: None,
+            kind: None,
+            watched_filter: Some("edited".into()),
+            order_mode: OrderMode::Chronological,
+            page: 1,
+            page_size: 10,
+        })
+        .expect("query");
+    assert_eq!(edited.items.iter().map(|e| e.id.as_str()).collect::<Vec<_>>(), ["s01-e01"]);
+    let export: serde_json::Value = serde_json::from_str(&db.export_link_edits_json().expect("export")).expect("json");
+    assert_eq!(export["episodes"]["s01-e01"]["youtube"]["id"], "abcdefghijk");
+    assert!(export["episodes"]["s01-e01"].get("streams").is_none());
+
+    db.reset_user_links("s01-e01").expect("reset");
+    assert_eq!(db.get_dashboard().expect("dash").edited_links, 0);
+}
+
+#[test]
+fn unsafe_or_broken_catalog_updates_are_rejected_whole() {
+    let mut db = Database::open_in_memory().expect("db");
+    let before = db.catalog_revision().expect("rev");
+    for bad in [
+        next_revision(|v| v["collections"][0]["episodes"][0]["youtube"][0]["id"] = "../evil".into()),
+        next_revision(|v| v["collections"][2]["episodes"][0]["streams"] = serde_json::json!([{ "on": "netflix", "url": "https://evil.example/x" }])),
+        next_revision(|v| v["collections"][2]["episodes"][0]["streams"] = serde_json::json!([{ "on": "netflix", "id": "1/../../x" }])),
+        next_revision(|v| v["collections"][0]["era_id"] = "nope".into()),
+        next_revision(|v| v["schema_version"] = 9.into()),
+        "not json".to_string(),
+    ] {
+        assert!(apply_feed(&mut db, &bad).is_err());
+        assert!(CatalogFile::parse(&bad).is_err());
+    }
+    assert_eq!(db.catalog_revision().expect("rev"), before);
+}
+
+#[test]
+fn youtube_links_are_read_from_every_common_shape() {
+    for raw in [
+        "Qfo0USvZPqc",
+        " https://www.youtube.com/watch?v=Qfo0USvZPqc&t=10s ",
+        "https://youtu.be/Qfo0USvZPqc?si=abc",
+        "https://m.youtube.com/watch?v=Qfo0USvZPqc",
+        "https://www.youtube.com/embed/Qfo0USvZPqc",
+        "https://www.youtube.com/shorts/Qfo0USvZPqc",
+    ] {
+        assert_eq!(parse_youtube_id(raw).as_deref(), Some("Qfo0USvZPqc"), "{raw}");
+    }
+    for raw in ["", "https://evil.example/watch?v=Qfo0USvZPqc", "https://www.youtube.com/@LEGO", "https://youtube.com.evil.example/watch?v=Qfo0USvZPqc"] {
+        assert_eq!(parse_youtube_id(raw), None, "{raw}");
+    }
 }

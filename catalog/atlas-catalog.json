@@ -1,0 +1,4037 @@
+{
+  "schema_version": 2,
+  "revision": 2026122301,
+  "updated_at": "2026-12-23T00:00:00Z",
+  "eras": [
+    {
+      "id": "classic",
+      "name": "Classic Era — Masters of Spinjitzu",
+      "years": "2011–2017",
+      "description": "Pilots through Hands of Time, including the 2011 Mini-Movies, Chen's Chair, Tall Tales, Day of the Departed, and Decoded.",
+      "sort_order": 1
+    },
+    {
+      "id": "oni",
+      "name": "The Oni Trilogy",
+      "years": "2018–2019",
+      "description": "Serialized darker arc spanning Sons of Garmadon, Hunted, Tales from the Monastery of Spinjitzu, and March of the Oni.",
+      "sort_order": 2
+    },
+    {
+      "id": "wildbrain",
+      "name": "WildBrain Era — Ninjago",
+      "years": "2019–2022",
+      "description": "11-minute format era from Secrets of the Forbidden Spinjitzu through Prime Empire, Master of the Mountain, The Island, Seabound, and Crystalized.",
+      "sort_order": 3
+    },
+    {
+      "id": "dragons_rising",
+      "name": "Dragons Rising Era",
+      "years": "2023–Present",
+      "description": "Post-Merge universe following Arin, Sora, Wyldfyre, and Master Lloyd across the Merged Realms.",
+      "sort_order": 4
+    }
+  ],
+  "collections": [
+    {
+      "id": "pilots",
+      "era_id": "classic",
+      "title": "Pilot Episodes",
+      "code": "P",
+      "kind": "special",
+      "release_year": 2011,
+      "canon_status": "canon",
+      "synopsis": "Master Wu recruits Kai, Jay, Zane, and Cole to recover the Four Golden Weapons of Spinjitzu before Lord Garmadon.",
+      "story_rank": 10,
+      "duration_sec": 660,
+      "episodes": [
+        {
+          "title": "Way of the Ninja",
+          "aired": "2011-01-14",
+          "youtube": [
+            { "id": "caQEkGE7w4Y", "start": 0, "end": 660 }
+          ]
+        },
+        {
+          "title": "The Golden Weapon",
+          "aired": "2011-01-14",
+          "youtube": [
+            { "id": "caQEkGE7w4Y", "start": 660, "end": 1320 }
+          ]
+        },
+        {
+          "title": "King of Shadows",
+          "aired": "2011-01-14",
+          "youtube": [
+            { "id": "caQEkGE7w4Y", "start": 1320, "end": 1980 }
+          ]
+        },
+        {
+          "title": "Weapons of Destiny",
+          "aired": "2011-01-14",
+          "youtube": [
+            { "id": "caQEkGE7w4Y", "start": 1980, "end": 2640 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mini_movies_2011",
+      "era_id": "classic",
+      "title": "2011 Mini-Movies",
+      "code": "MM11",
+      "kind": "short",
+      "release_year": 2011,
+      "canon_status": "canon",
+      "synopsis": "Six canonical shorts bridging the Pilot Episodes and Season 1, including how Garmadon took over the Underworld.",
+      "story_rank": 20,
+      "duration_sec": 150,
+      "episodes": [
+        {
+          "title": "Secrets of the Blacksmith",
+          "aired": "2011-08-01",
+          "youtube": [
+            { "id": "2TjEawUQiCw", "start": 0, "end": 123 }
+          ]
+        },
+        {
+          "title": "Flight of the Dragon Ninja",
+          "aired": "2011-08-08",
+          "duration_sec": 120,
+          "youtube": [
+            { "id": "sNGYhNat0bA" },
+            { "id": "2TjEawUQiCw", "start": 123, "end": 243 }
+          ]
+        },
+        {
+          "title": "The New Masters of Spinjitzu",
+          "aired": "2011-08-15",
+          "youtube": [
+            { "id": "2TjEawUQiCw", "start": 243, "end": 363 }
+          ]
+        },
+        {
+          "title": "An Underworldly Takeover",
+          "aired": "2011-08-22",
+          "youtube": [
+            { "id": "2TjEawUQiCw", "start": 363, "end": 483 }
+          ]
+        },
+        {
+          "title": "Return to the Fire Temple",
+          "aired": "2011-08-29",
+          "duration_sec": 120,
+          "youtube": [
+            { "id": "0Th1_OG5UIU" },
+            { "id": "2TjEawUQiCw", "start": 483, "end": 603 }
+          ]
+        },
+        {
+          "title": "Battle Between Brothers",
+          "aired": "2011-09-05",
+          "duration_sec": 120,
+          "youtube": [
+            { "id": "CyN82l7bKKk" },
+            { "id": "2TjEawUQiCw", "start": 603, "end": 725 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s01",
+      "era_id": "classic",
+      "title": "Season 1: Rise of the Snakes",
+      "code": "S01",
+      "kind": "season",
+      "release_year": 2011,
+      "canon_status": "canon",
+      "synopsis": "Lloyd Garmadon accidentally unleashes the five Serpentine tribes while the Ninja seek the identity of the Green Ninja.",
+      "story_rank": 30,
+      "duration_sec": 1320,
+      "episodes": [
+        {
+          "title": "Rise of the Snakes",
+          "aired": "2011-12-02",
+          "youtube": [
+            { "id": "_fO91rJ5_XE", "start": 0, "end": 1320 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70248347" },
+            { "on": "tubi", "id": "554628" }
+          ]
+        },
+        {
+          "title": "Home",
+          "aired": "2011-12-02",
+          "youtube": [
+            { "id": "_fO91rJ5_XE", "start": 1320, "end": 2640 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70248348" },
+            { "on": "tubi", "id": "554629" }
+          ]
+        },
+        {
+          "title": "Snakebit",
+          "aired": "2012-01-25",
+          "youtube": [
+            { "id": "_fO91rJ5_XE", "start": 2640, "end": 3960 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70248349" },
+            { "on": "tubi", "id": "554630" }
+          ]
+        },
+        {
+          "title": "Never Trust a Snake",
+          "aired": "2012-02-01",
+          "youtube": [
+            { "id": "_fO91rJ5_XE", "start": 3960, "end": 5280 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70248350" },
+            { "on": "tubi", "id": "554548" }
+          ]
+        },
+        {
+          "title": "Can of Worms",
+          "aired": "2012-02-08",
+          "youtube": [
+            { "id": "_fO91rJ5_XE", "start": 5280, "end": 6600 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70248351" },
+            { "on": "tubi", "id": "554633" }
+          ]
+        },
+        {
+          "title": "The Snake King",
+          "aired": "2012-02-15",
+          "youtube": [
+            { "id": "_fO91rJ5_XE", "start": 6600, "end": 7920 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70248352" },
+            { "on": "tubi", "id": "554743" }
+          ]
+        },
+        {
+          "title": "Tick Tock",
+          "aired": "2012-02-22",
+          "youtube": [
+            { "id": "_fO91rJ5_XE", "start": 7920, "end": 9240 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70248353" },
+            { "on": "tubi", "id": "554549" }
+          ]
+        },
+        {
+          "title": "Once Bitten, Twice Shy",
+          "aired": "2012-03-07",
+          "youtube": [
+            { "id": "_fO91rJ5_XE", "start": 9240, "end": 10560 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70248354" },
+            { "on": "tubi", "id": "554759" }
+          ]
+        },
+        {
+          "title": "The Royal Blacksmiths",
+          "aired": "2012-03-14",
+          "youtube": [
+            { "id": "_fO91rJ5_XE", "start": 10560, "end": 11880 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70248355" },
+            { "on": "tubi", "id": "554648" }
+          ]
+        },
+        {
+          "title": "The Green Ninja",
+          "aired": "2012-03-21",
+          "youtube": [
+            { "id": "_fO91rJ5_XE", "start": 11880, "end": 13200 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70248356" },
+            { "on": "tubi", "id": "554742" }
+          ]
+        },
+        {
+          "title": "All of Nothing",
+          "aired": "2012-03-28",
+          "youtube": [
+            { "id": "_fO91rJ5_XE", "start": 13200, "end": 14520 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70248357" },
+            { "on": "tubi", "id": "554550" }
+          ]
+        },
+        {
+          "title": "The Rise of the Great Devourer",
+          "aired": "2012-04-04",
+          "youtube": [
+            { "id": "_fO91rJ5_XE", "start": 14520, "end": 15840 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70248358" },
+            { "on": "tubi", "id": "554744" }
+          ]
+        },
+        {
+          "title": "Day of the Great Devourer",
+          "aired": "2012-04-11",
+          "youtube": [
+            { "id": "_fO91rJ5_XE", "start": 15840, "end": 17150 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "554746" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s02",
+      "era_id": "classic",
+      "title": "Season 2: Legacy of the Green Ninja",
+      "code": "S02",
+      "kind": "season",
+      "release_year": 2012,
+      "canon_status": "canon",
+      "synopsis": "Lloyd trains to face his father as the Overlord awakens on the Dark Island with the Stone Army.",
+      "story_rank": 40,
+      "duration_sec": 1320,
+      "episodes": [
+        {
+          "title": "Darkness Shall Rise",
+          "aired": "2012-07-18",
+          "youtube": [
+            { "id": "ukfZWxyfquA", "start": 0, "end": 1315 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70275718" },
+            { "on": "tubi", "id": "554753" }
+          ]
+        },
+        {
+          "title": "Pirates vs. Ninja",
+          "aired": "2012-07-25",
+          "youtube": [
+            { "id": "ukfZWxyfquA", "start": 1315, "end": 2630 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70275719" },
+            { "on": "tubi", "id": "554751" }
+          ]
+        },
+        {
+          "title": "Double Trouble",
+          "aired": "2012-08-01",
+          "youtube": [
+            { "id": "ukfZWxyfquA", "start": 2630, "end": 3945 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70275720" },
+            { "on": "tubi", "id": "554752" }
+          ]
+        },
+        {
+          "title": "Ninjaball Run",
+          "aired": "2012-08-08",
+          "youtube": [
+            { "id": "ukfZWxyfquA", "start": 3945, "end": 5260 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70275721" },
+            { "on": "tubi", "id": "554754" }
+          ]
+        },
+        {
+          "title": "Child's Play",
+          "aired": "2012-08-15",
+          "youtube": [
+            { "id": "ukfZWxyfquA", "start": 5260, "end": 6575 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70275722" },
+            { "on": "tubi", "id": "554755" }
+          ]
+        },
+        {
+          "title": "Wrong Place, Wrong Time",
+          "aired": "2012-08-22",
+          "youtube": [
+            { "id": "ukfZWxyfquA", "start": 6575, "end": 7890 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70275723" },
+            { "on": "tubi", "id": "554757" }
+          ]
+        },
+        {
+          "title": "The Stone Army",
+          "aired": "2012-10-03",
+          "youtube": [
+            { "id": "ukfZWxyfquA", "start": 7890, "end": 9205 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70275724" },
+            { "on": "tubi", "id": "554756" }
+          ]
+        },
+        {
+          "title": "The Day Ninjago Stood Still",
+          "aired": "2012-10-10",
+          "youtube": [
+            { "id": "ukfZWxyfquA", "start": 9205, "end": 10520 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70275725" },
+            { "on": "tubi", "id": "554764" }
+          ]
+        },
+        {
+          "title": "The Last Voyage",
+          "aired": "2012-10-17",
+          "youtube": [
+            { "id": "ukfZWxyfquA", "start": 10520, "end": 11835 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70275726" },
+            { "on": "tubi", "id": "554758" }
+          ]
+        },
+        {
+          "title": "Island of Darkness",
+          "aired": "2012-10-24",
+          "youtube": [
+            { "id": "ukfZWxyfquA", "start": 11835, "end": 13150 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70275727" },
+            { "on": "tubi", "id": "554776" }
+          ]
+        },
+        {
+          "title": "The Last Hope",
+          "aired": "2012-11-07",
+          "youtube": [
+            { "id": "ukfZWxyfquA", "start": 13150, "end": 14465 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70275728" },
+            { "on": "tubi", "id": "554761" }
+          ]
+        },
+        {
+          "title": "Return of the Overlord",
+          "aired": "2012-11-14",
+          "youtube": [
+            { "id": "ukfZWxyfquA", "start": 14465, "end": 15780 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70275729" },
+            { "on": "tubi", "id": "554762" }
+          ]
+        },
+        {
+          "title": "Rise of the Spinjitzu Master",
+          "aired": "2012-11-21",
+          "youtube": [
+            { "id": "ukfZWxyfquA", "start": 15780, "end": 17095 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "70275730" },
+            { "on": "tubi", "id": "554763" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s03",
+      "era_id": "classic",
+      "title": "Season 3: Rebooted",
+      "code": "S03",
+      "kind": "season",
+      "release_year": 2014,
+      "canon_status": "canon",
+      "synopsis": "In futuristic New Ninjago City, the Digital Overlord hijacks Borg Industries' Nindroids to steal Golden Power.",
+      "story_rank": 50,
+      "duration_sec": 1320,
+      "episodes": [
+        {
+          "title": "The Surge",
+          "aired": "2014-01-29",
+          "youtube": [
+            { "id": "E9u_ViQlSSY", "start": 0, "end": 1320 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80065662" },
+            { "on": "tubi", "id": "554551" }
+          ]
+        },
+        {
+          "title": "The Art of the Silent Fist",
+          "aired": "2014-01-29",
+          "youtube": [
+            { "id": "E9u_ViQlSSY", "start": 1320, "end": 2640 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80065663" },
+            { "on": "tubi", "id": "554552" }
+          ]
+        },
+        {
+          "title": "Blackout",
+          "aired": "2014-04-16",
+          "youtube": [
+            { "id": "E9u_ViQlSSY", "start": 2640, "end": 3960 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80065664" },
+            { "on": "tubi", "id": "554553" }
+          ]
+        },
+        {
+          "title": "The Curse of the Golden Master",
+          "aired": "2014-04-16",
+          "youtube": [
+            { "id": "E9u_ViQlSSY", "start": 3960, "end": 5280 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80065665" },
+            { "on": "tubi", "id": "554554" }
+          ]
+        },
+        {
+          "title": "Enter the Digiverse",
+          "aired": "2014-07-13",
+          "youtube": [
+            { "id": "E9u_ViQlSSY", "start": 5280, "end": 6600 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80065666" },
+            { "on": "tubi", "id": "554555" }
+          ]
+        },
+        {
+          "title": "Codename: Arcturus",
+          "aired": "2014-07-13",
+          "youtube": [
+            { "id": "E9u_ViQlSSY", "start": 6600, "end": 7920 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80065667" },
+            { "on": "tubi", "id": "554556" }
+          ]
+        },
+        {
+          "title": "The Void",
+          "aired": "2014-11-26",
+          "youtube": [
+            { "id": "E9u_ViQlSSY", "start": 7920, "end": 9240 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80065668" },
+            { "on": "tubi", "id": "554557" }
+          ]
+        },
+        {
+          "title": "The Titanium Ninja",
+          "aired": "2014-11-26",
+          "youtube": [
+            { "id": "E9u_ViQlSSY", "start": 9240, "end": 10561 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80065669" },
+            { "on": "tubi", "id": "554559" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s04",
+      "era_id": "classic",
+      "title": "Season 4: Tournament of Elements",
+      "code": "S04",
+      "kind": "season",
+      "release_year": 2015,
+      "canon_status": "canon",
+      "synopsis": "Learning Zane is alive, the Ninja enter Master Chen's secret island tournament among rival Elemental Masters.",
+      "story_rank": 60,
+      "duration_sec": 1320,
+      "episodes": [
+        {
+          "title": "The Invitation",
+          "aired": "2015-02-23",
+          "youtube": [
+            { "id": "167M9Fx_kG0", "start": 0, "end": 1320 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077107" },
+            { "on": "tubi", "id": "554560" }
+          ]
+        },
+        {
+          "title": "Only One Can Remain",
+          "aired": "2015-03-02",
+          "youtube": [
+            { "id": "167M9Fx_kG0", "start": 1320, "end": 2640 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077108" },
+            { "on": "tubi", "id": "554561" }
+          ]
+        },
+        {
+          "title": "Versus",
+          "aired": "2015-03-09",
+          "youtube": [
+            { "id": "167M9Fx_kG0", "start": 2640, "end": 3960 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077109" },
+            { "on": "tubi", "id": "554562" }
+          ]
+        },
+        {
+          "title": "Ninja Roll",
+          "aired": "2015-03-16",
+          "youtube": [
+            { "id": "167M9Fx_kG0", "start": 3960, "end": 5280 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077110" },
+            { "on": "tubi", "id": "554563" }
+          ]
+        },
+        {
+          "title": "Spy for a Spy",
+          "aired": "2015-03-23",
+          "youtube": [
+            { "id": "167M9Fx_kG0", "start": 5280, "end": 6600 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077111" },
+            { "on": "tubi", "id": "554564" }
+          ]
+        },
+        {
+          "title": "Spellbound",
+          "aired": "2015-03-30",
+          "youtube": [
+            { "id": "167M9Fx_kG0", "start": 6600, "end": 7920 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077112" },
+            { "on": "tubi", "id": "554565" }
+          ]
+        },
+        {
+          "title": "The Forgotten Element",
+          "aired": "2015-03-31",
+          "youtube": [
+            { "id": "167M9Fx_kG0", "start": 7920, "end": 9240 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077113" },
+            { "on": "tubi", "id": "554566" }
+          ]
+        },
+        {
+          "title": "The Day of the Dragon",
+          "aired": "2015-04-01",
+          "youtube": [
+            { "id": "167M9Fx_kG0", "start": 9240, "end": 10560 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077114" },
+            { "on": "tubi", "id": "554567" }
+          ]
+        },
+        {
+          "title": "The Greatest Fear of All",
+          "aired": "2015-04-02",
+          "youtube": [
+            { "id": "167M9Fx_kG0", "start": 10560, "end": 11880 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077115" },
+            { "on": "tubi", "id": "554568" }
+          ]
+        },
+        {
+          "title": "The Corridor of Elders",
+          "aired": "2015-04-03",
+          "youtube": [
+            { "id": "167M9Fx_kG0", "start": 11880, "end": 13200 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077116" },
+            { "on": "tubi", "id": "554569" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chen_shorts",
+      "era_id": "classic",
+      "title": "Chen's Chair Mini-Movies",
+      "code": "CHEN",
+      "kind": "short",
+      "release_year": 2015,
+      "canon_status": "non_canon",
+      "synopsis": "Comedic shorts starring Master Chen and Clouse experimenting with Chen's trap-filled throne.",
+      "story_rank": 65,
+      "duration_sec": 120,
+      "episodes": [
+        {
+          "title": "Chen's New Chair",
+          "aired": "2015-07-14",
+          "duration_sec": 35,
+          "youtube": [
+            { "id": "NZHsuPCG0zc" }
+          ]
+        },
+        {
+          "title": "Chair Play Chen",
+          "aired": "2015-07-25",
+          "duration_sec": 45,
+          "youtube": [
+            { "id": "NeE_sRZ_PVc" }
+          ]
+        },
+        {
+          "title": "Chair Up Chen",
+          "aired": "2015-07-25",
+          "duration_sec": 51,
+          "youtube": [
+            { "id": "xHyakhJsVVE" }
+          ]
+        },
+        {
+          "title": "Chairful What You Wish For",
+          "aired": "2015-08-01",
+          "duration_sec": 31,
+          "youtube": [
+            { "id": "PahlTKaJvrM" }
+          ]
+        },
+        {
+          "title": "Bad Chair Day",
+          "aired": "2015-08-01",
+          "duration_sec": 45,
+          "youtube": [
+            { "id": "ERZbsu0zUoo" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s05",
+      "era_id": "classic",
+      "title": "Season 5: Possession",
+      "code": "S05",
+      "kind": "season",
+      "release_year": 2015,
+      "canon_status": "canon",
+      "synopsis": "Morro, the vengeful ghost of Wu's first student and Master of Wind, possesses Lloyd to free the Preeminent.",
+      "story_rank": 70,
+      "duration_sec": 1320,
+      "episodes": [
+        {
+          "title": "Winds of Change",
+          "aired": "2015-06-29",
+          "youtube": [
+            { "id": "Oqd8QIFR9p4", "start": 0, "end": 1320 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077117" },
+            { "on": "tubi", "id": "554570" }
+          ]
+        },
+        {
+          "title": "Ghost Story",
+          "aired": "2015-06-30",
+          "youtube": [
+            { "id": "Oqd8QIFR9p4", "start": 1320, "end": 2640 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077118" },
+            { "on": "tubi", "id": "554572" }
+          ]
+        },
+        {
+          "title": "Stiix and Stones",
+          "aired": "2015-07-01",
+          "youtube": [
+            { "id": "Oqd8QIFR9p4", "start": 2640, "end": 3960 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077119" },
+            { "on": "tubi", "id": "554571" }
+          ]
+        },
+        {
+          "title": "The Temple on Haunted Hill",
+          "aired": "2015-07-02",
+          "youtube": [
+            { "id": "Oqd8QIFR9p4", "start": 3960, "end": 5280 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077120" },
+            { "on": "tubi", "id": "554573" }
+          ]
+        },
+        {
+          "title": "Peak-a-Boo",
+          "aired": "2015-07-03",
+          "youtube": [
+            { "id": "Oqd8QIFR9p4", "start": 5280, "end": 6600 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077121" },
+            { "on": "tubi", "id": "554574" }
+          ]
+        },
+        {
+          "title": "Kingdom Come",
+          "aired": "2015-07-06",
+          "youtube": [
+            { "id": "Oqd8QIFR9p4", "start": 6600, "end": 7920 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077122" },
+            { "on": "tubi", "id": "554575" }
+          ]
+        },
+        {
+          "title": "The Crooked Path",
+          "aired": "2015-07-07",
+          "youtube": [
+            { "id": "Oqd8QIFR9p4", "start": 7920, "end": 9240 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077123" },
+            { "on": "tubi", "id": "554576" }
+          ]
+        },
+        {
+          "title": "Grave Danger",
+          "aired": "2015-07-08",
+          "youtube": [
+            { "id": "Oqd8QIFR9p4", "start": 9240, "end": 10560 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077124" },
+            { "on": "tubi", "id": "554577" }
+          ]
+        },
+        {
+          "title": "Curseworld, Part I",
+          "aired": "2015-07-09",
+          "youtube": [
+            { "id": "Oqd8QIFR9p4", "start": 10560, "end": 11880 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077125" },
+            { "on": "tubi", "id": "554578" }
+          ]
+        },
+        {
+          "title": "Curseworld, Part II",
+          "aired": "2015-07-10",
+          "youtube": [
+            { "id": "Oqd8QIFR9p4", "start": 11880, "end": 13200 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80077126" },
+            { "on": "tubi", "id": "554579" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s06",
+      "era_id": "classic",
+      "title": "Season 6: Skybound",
+      "code": "S06",
+      "kind": "season",
+      "release_year": 2016,
+      "canon_status": "canon",
+      "synopsis": "Nadakhan the Djinn frees his Sky Pirates and traps the Ninja in wish-twisted bargains to rebuild Djinjago.",
+      "story_rank": 80,
+      "duration_sec": 1320,
+      "episodes": [
+        {
+          "title": "Infamous",
+          "aired": "2016-03-24",
+          "youtube": [
+            { "id": "IK8sqgMq47w", "start": 0, "end": 1320 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80191498" },
+            { "on": "tubi", "id": "554580" }
+          ]
+        },
+        {
+          "title": "Public Enemy Number One",
+          "aired": "2016-06-16",
+          "youtube": [
+            { "id": "IK8sqgMq47w", "start": 1320, "end": 2640 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80191499" },
+            { "on": "tubi", "id": "554581" }
+          ]
+        },
+        {
+          "title": "Enkrypted",
+          "aired": "2016-06-23",
+          "youtube": [
+            { "id": "IK8sqgMq47w", "start": 2640, "end": 3960 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80191600" },
+            { "on": "tubi", "id": "554582" }
+          ]
+        },
+        {
+          "title": "Misfortune Rising",
+          "aired": "2016-06-30",
+          "youtube": [
+            { "id": "IK8sqgMq47w", "start": 3960, "end": 5280 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80191601" },
+            { "on": "tubi", "id": "554583" }
+          ]
+        },
+        {
+          "title": "On a Wish and a Prayer",
+          "aired": "2016-07-11",
+          "youtube": [
+            { "id": "IK8sqgMq47w", "start": 5280, "end": 6600 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80191602" },
+            { "on": "tubi", "id": "554584" }
+          ]
+        },
+        {
+          "title": "My Dinner with Nadakhan",
+          "aired": "2016-07-12",
+          "youtube": [
+            { "id": "IK8sqgMq47w", "start": 6600, "end": 7920 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80191603" },
+            { "on": "tubi", "id": "554585" }
+          ]
+        },
+        {
+          "title": "Wishmasters",
+          "aired": "2016-07-13",
+          "youtube": [
+            { "id": "IK8sqgMq47w", "start": 7920, "end": 9240 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80191604" },
+            { "on": "tubi", "id": "554589" }
+          ]
+        },
+        {
+          "title": "The Last Resort",
+          "aired": "2016-07-14",
+          "youtube": [
+            { "id": "IK8sqgMq47w", "start": 9240, "end": 10560 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80191605" },
+            { "on": "tubi", "id": "554760" }
+          ]
+        },
+        {
+          "title": "Operation Land Ho!",
+          "aired": "2016-07-15",
+          "youtube": [
+            { "id": "IK8sqgMq47w", "start": 10560, "end": 11880 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80191606" },
+            { "on": "tubi", "id": "554586" }
+          ]
+        },
+        {
+          "title": "The Way Back",
+          "aired": "2016-07-15",
+          "youtube": [
+            { "id": "IK8sqgMq47w", "start": 11880, "end": 13200 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "80191607" },
+            { "on": "tubi", "id": "554812" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tall_tales",
+      "era_id": "classic",
+      "title": "Skybound: Tall Tales",
+      "code": "TT",
+      "kind": "short",
+      "release_year": 2016,
+      "canon_status": "semi_canon",
+      "synopsis": "Origin stories of Nadakhan's Sky Pirate crew.",
+      "story_rank": 85,
+      "duration_sec": 120,
+      "episodes": [
+        {
+          "title": "The Tall Tale of Flintlocke",
+          "aired": "2016-02-17",
+          "duration_sec": 128,
+          "youtube": [
+            { "id": "FWYNuCpd9TI" },
+            { "id": "Jkl90xY6usk", "start": 0, "end": 146 }
+          ]
+        },
+        {
+          "title": "The Tall Tale of Clancee",
+          "aired": "2016-02-28",
+          "duration_sec": 128,
+          "youtube": [
+            { "id": "FovkHEg2jm0" },
+            { "id": "Jkl90xY6usk", "start": 146, "end": 270 }
+          ]
+        },
+        {
+          "title": "The Tall Tale of Doubloon",
+          "aired": "2016-03-14",
+          "duration_sec": 143,
+          "youtube": [
+            { "id": "p2TmSMDE_xs" },
+            { "id": "Jkl90xY6usk", "start": 270, "end": 407 }
+          ]
+        },
+        {
+          "title": "The Tall Tale of Dogshank",
+          "aired": "2016-04-02",
+          "youtube": [
+            { "id": "Jkl90xY6usk", "start": 407, "end": 542 }
+          ]
+        },
+        {
+          "title": "The Tall Tale of Monkey Wretch",
+          "aired": "2016-04-20",
+          "youtube": [
+            { "id": "Jkl90xY6usk", "start": 542, "end": 678 }
+          ]
+        },
+        {
+          "title": "The Tall Tale of Sqiffy and Bucko",
+          "aired": "2016-04-25",
+          "duration_sec": 134,
+          "youtube": [
+            { "id": "cMfrwuLBAgI" },
+            { "id": "Jkl90xY6usk", "start": 678, "end": 808 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day_of_departed",
+      "era_id": "classic",
+      "title": "Day of the Departed",
+      "code": "DOTD",
+      "kind": "special",
+      "release_year": 2016,
+      "canon_status": "canon",
+      "synopsis": "During the Yin-Yang Eclipse, Cole accidentally revives past Ninjago villains while fighting to regain his human form.",
+      "story_rank": 90,
+      "duration_sec": 2640,
+      "episodes": [
+        {
+          "title": "Day of the Departed",
+          "aired": "2016-10-29",
+          "youtube": [
+            { "id": "UQWtjr4IKI8" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s07",
+      "era_id": "classic",
+      "title": "Season 7: Hands of Time",
+      "code": "S07",
+      "kind": "season",
+      "release_year": 2017,
+      "canon_status": "canon",
+      "synopsis": "Acronix and Krux, the Time Twins, return with the Vermillion army to rewrite Ninjago's history.",
+      "story_rank": 100,
+      "duration_sec": 1320,
+      "episodes": [
+        {
+          "title": "The Hands of Time",
+          "aired": "2017-05-15",
+          "youtube": [
+            { "id": "DdZ0vqU8ztA", "start": 0, "end": 1320 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81048844" },
+            { "on": "tubi", "id": "554613" }
+          ]
+        },
+        {
+          "title": "The Hatching",
+          "aired": "2017-05-16",
+          "youtube": [
+            { "id": "DdZ0vqU8ztA", "start": 1320, "end": 2640 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81048845" },
+            { "on": "tubi", "id": "554614" }
+          ]
+        },
+        {
+          "title": "A Time of Traitors",
+          "aired": "2017-05-17",
+          "youtube": [
+            { "id": "DdZ0vqU8ztA", "start": 2640, "end": 3960 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81048846" },
+            { "on": "tubi", "id": "554615" }
+          ]
+        },
+        {
+          "title": "Scavengers",
+          "aired": "2017-05-18",
+          "youtube": [
+            { "id": "DdZ0vqU8ztA", "start": 3960, "end": 5280 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81048847" },
+            { "on": "tubi", "id": "554588" }
+          ]
+        },
+        {
+          "title": "A Line in the Sand",
+          "aired": "2017-05-19",
+          "youtube": [
+            { "id": "DdZ0vqU8ztA", "start": 5280, "end": 6600 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81048848" },
+            { "on": "tubi", "id": "554622" }
+          ]
+        },
+        {
+          "title": "The Attack",
+          "aired": "2017-05-22",
+          "youtube": [
+            { "id": "DdZ0vqU8ztA", "start": 6600, "end": 7920 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81048849" },
+            { "on": "tubi", "id": "554616" }
+          ]
+        },
+        {
+          "title": "Secrets Discovered",
+          "aired": "2017-05-23",
+          "youtube": [
+            { "id": "DdZ0vqU8ztA", "start": 7920, "end": 9240 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81048850" },
+            { "on": "tubi", "id": "554587" }
+          ]
+        },
+        {
+          "title": "Pause and Effect",
+          "aired": "2017-05-24",
+          "youtube": [
+            { "id": "DdZ0vqU8ztA", "start": 9240, "end": 10560 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81048851" },
+            { "on": "tubi", "id": "554634" }
+          ]
+        },
+        {
+          "title": "Out of the Fire and Into the Boiling Sea",
+          "aired": "2017-05-25",
+          "youtube": [
+            { "id": "DdZ0vqU8ztA", "start": 10560, "end": 11880 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81048852" },
+            { "on": "tubi", "id": "554627" }
+          ]
+        },
+        {
+          "title": "Lost in Time",
+          "aired": "2017-05-26",
+          "youtube": [
+            { "id": "DdZ0vqU8ztA", "start": 11880, "end": 13200 }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81048853" },
+            { "on": "tubi", "id": "554626" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wus_teas",
+      "era_id": "classic",
+      "title": "Wu's Teas",
+      "code": "WT",
+      "kind": "short",
+      "release_year": 2017,
+      "canon_status": "non_canon",
+      "synopsis": "20 comedic shorts set in Master Wu's Steeper Wisdom tea shop.",
+      "story_rank": 104,
+      "duration_sec": 75,
+      "episodes": [
+        {
+          "title": "Secret Teas",
+          "aired": "2017-07-13",
+          "duration_sec": 100,
+          "youtube": [
+            { "id": "rpZrGBWaBag" }
+          ]
+        },
+        {
+          "title": "Spinny Sign",
+          "aired": "2017-07-13",
+          "duration_sec": 88,
+          "youtube": [
+            { "id": "XfocICOcbvQ" }
+          ]
+        },
+        {
+          "title": "Music Night Part 1",
+          "aired": "2017-07-13",
+          "duration_sec": 88,
+          "youtube": [
+            { "id": "GX8u5mJ2LTw" }
+          ]
+        },
+        {
+          "title": "Music Night Part 2",
+          "aired": "2017-07-13",
+          "duration_sec": 88,
+          "youtube": [
+            { "id": "NxMpH9WJ2Wk" }
+          ]
+        },
+        {
+          "title": "Names",
+          "aired": "2017-07-13",
+          "youtube": [
+            { "id": "eu2h30ZHNM4" }
+          ]
+        },
+        {
+          "title": "Funny Guys",
+          "aired": "2017-07-13",
+          "duration_sec": 88,
+          "youtube": [
+            { "id": "Lv8XsMxbpgQ" }
+          ]
+        },
+        {
+          "title": "Inspection Day",
+          "aired": "2017-07-13",
+          "duration_sec": 88,
+          "youtube": [
+            { "id": "oSL7_4wF78w" }
+          ]
+        },
+        {
+          "title": "Panda-Monium",
+          "aired": "2017-07-13",
+          "youtube": [
+            { "id": "_bc0INsdD-g" }
+          ]
+        },
+        {
+          "title": "Remote Control Zane",
+          "aired": "2017-07-13",
+          "youtube": [
+            { "id": "UooF989cYkk" }
+          ]
+        },
+        {
+          "title": "Trojan Tea Kettle",
+          "aired": "2017-07-13",
+          "youtube": [
+            { "id": "R4lfl173ylc" }
+          ]
+        },
+        {
+          "title": "Mystery Dust",
+          "aired": "2017-07-13",
+          "youtube": [
+            { "id": "rRKwFaEv_hk" }
+          ]
+        },
+        {
+          "title": "Cool-Headed Kai",
+          "aired": "2017-07-13",
+          "youtube": [
+            { "id": "JNxIZ8QX5Mc" }
+          ]
+        },
+        {
+          "title": "Undercover Zane",
+          "aired": "2017-07-13",
+          "duration_sec": 88,
+          "youtube": [
+            { "id": "xxHzRLU_Fno" }
+          ]
+        },
+        {
+          "title": "Lloyd's Late",
+          "aired": "2017-07-13",
+          "youtube": [
+            { "id": "IRFvLD-5Hz8" }
+          ]
+        },
+        {
+          "title": "Steep Surveillance",
+          "aired": "2017-07-13",
+          "youtube": [
+            { "id": "W-d5lV-qbwM" }
+          ]
+        },
+        {
+          "title": "The Coin Toss",
+          "aired": "2017-07-13",
+          "duration_sec": 88,
+          "youtube": [
+            { "id": "FrOFv-XMv9g" }
+          ]
+        },
+        {
+          "title": "Nya's Mural",
+          "aired": "2017-07-13",
+          "youtube": [
+            { "id": "dhPHvc7y8WQ" }
+          ]
+        },
+        {
+          "title": "Zaney Chess Game",
+          "aired": "2017-07-13",
+          "youtube": [
+            { "id": "YUjijB9bGDg" }
+          ]
+        },
+        {
+          "title": "The Taste Test",
+          "aired": "2017-07-13",
+          "duration_sec": 88,
+          "youtube": [
+            { "id": "o8AOUs9dZEk" }
+          ]
+        },
+        {
+          "title": "A Beautiful Friendship",
+          "aired": "2017-07-13",
+          "duration_sec": 88,
+          "youtube": [
+            { "id": "_r-y_9ayn-I" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decoded",
+      "era_id": "classic",
+      "title": "Ninjago: Decoded",
+      "code": "DEC",
+      "kind": "miniseries",
+      "release_year": 2017,
+      "canon_status": "semi_canon",
+      "synopsis": "Nya and the Ninja dive into Zane's memories to purge a digital puzzle left behind by the Overlord.",
+      "story_rank": 108,
+      "duration_sec": 660,
+      "episodes": [
+        {
+          "title": "Legacy",
+          "aired": "2017-11-23",
+          "youtube": [
+            { "id": "Unja62QG3gA" }
+          ]
+        },
+        {
+          "title": "Vehicles and Mechs",
+          "aired": "2017-11-23",
+          "youtube": [
+            { "id": "JHtwXLsiYx0" }
+          ]
+        },
+        {
+          "title": "Legendary Places",
+          "aired": "2017-11-23",
+          "youtube": [
+            { "id": "YHeXhEzOTOc" }
+          ]
+        },
+        {
+          "title": "Ninjago's Most Wanted",
+          "aired": "2017-11-23",
+          "youtube": [
+            { "id": "hm22uZH8H4o" }
+          ]
+        },
+        {
+          "title": "The Digiverse and Beyond",
+          "aired": "2017-11-23",
+          "youtube": [
+            { "id": "jIQKD6Gxzcc" }
+          ]
+        },
+        {
+          "title": "The Elemental Masters",
+          "aired": "2017-11-23",
+          "youtube": [
+            { "id": "BAGSvHGFZ2s" }
+          ]
+        },
+        {
+          "title": "Beasts and Dragons",
+          "aired": "2017-11-23",
+          "youtube": [
+            { "id": "kmdU8JbxF2g" }
+          ]
+        },
+        {
+          "title": "Rise of Garmadon",
+          "aired": "2017-11-23",
+          "youtube": [
+            { "id": "lwroSNkR5-g" }
+          ]
+        },
+        {
+          "title": "Prophecy of the Green Ninja",
+          "aired": "2017-11-23",
+          "youtube": [
+            { "id": "4aZ4KWLSjnY" }
+          ]
+        },
+        {
+          "title": "Greatest Battles",
+          "aired": "2017-11-23",
+          "youtube": [
+            { "id": "Aluj87X64pM" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s08",
+      "era_id": "oni",
+      "title": "Season 8: Sons of Garmadon",
+      "code": "S08",
+      "kind": "season",
+      "release_year": 2018,
+      "canon_status": "canon",
+      "synopsis": "A mysterious biker gang hunts the three Oni Masks to resurrect Lord Garmadon in his darkest form.",
+      "story_rank": 120,
+      "duration_sec": 1320,
+      "episodes": [
+        {
+          "title": "The Mask of Deception",
+          "aired": "2018-04-16",
+          "youtube": [
+            { "id": "QyoTmJhAXCY", "start": 0, "end": 1320 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320411" }
+          ]
+        },
+        {
+          "title": "The Jade Princess",
+          "aired": "2018-04-23",
+          "youtube": [
+            { "id": "QyoTmJhAXCY", "start": 1320, "end": 2640 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320412" }
+          ]
+        },
+        {
+          "title": "The Oni and the Dragon",
+          "aired": "2018-04-30",
+          "youtube": [
+            { "id": "QyoTmJhAXCY", "start": 2640, "end": 3960 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320413" }
+          ]
+        },
+        {
+          "title": "Snake Jaguar",
+          "aired": "2018-05-07",
+          "youtube": [
+            { "id": "QyoTmJhAXCY", "start": 3960, "end": 5280 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320414" }
+          ]
+        },
+        {
+          "title": "Dead Man's Squall",
+          "aired": "2018-05-14",
+          "youtube": [
+            { "id": "QyoTmJhAXCY", "start": 5280, "end": 6600 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320415" }
+          ]
+        },
+        {
+          "title": "The Quiet One",
+          "aired": "2018-05-21",
+          "youtube": [
+            { "id": "QyoTmJhAXCY", "start": 6600, "end": 7920 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320416" }
+          ]
+        },
+        {
+          "title": "Game of Masks",
+          "aired": "2018-05-22",
+          "youtube": [
+            { "id": "QyoTmJhAXCY", "start": 7920, "end": 9240 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320417" }
+          ]
+        },
+        {
+          "title": "Dread on Arrival",
+          "aired": "2018-05-23",
+          "youtube": [
+            { "id": "QyoTmJhAXCY", "start": 9240, "end": 10560 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320418" }
+          ]
+        },
+        {
+          "title": "True Potential",
+          "aired": "2018-05-24",
+          "youtube": [
+            { "id": "QyoTmJhAXCY", "start": 10560, "end": 11880 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320419" }
+          ]
+        },
+        {
+          "title": "Big Trouble, Little Ninjago",
+          "aired": "2018-05-25",
+          "youtube": [
+            { "id": "QyoTmJhAXCY", "start": 11880, "end": 13200 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320420" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s09",
+      "era_id": "oni",
+      "title": "Season 9: Hunted",
+      "code": "S09",
+      "kind": "season",
+      "release_year": 2018,
+      "canon_status": "canon",
+      "synopsis": "Stranded in the First Realm of Oni and Dragons, the original four Ninja seek Firstbourne while Lloyd leads a resistance in Ninjago.",
+      "story_rank": 130,
+      "duration_sec": 1320,
+      "episodes": [
+        {
+          "title": "Firstbourne",
+          "aired": "2018-08-11",
+          "youtube": [
+            { "id": "66je2kbH1kQ", "start": 0, "end": 1320 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320421" }
+          ]
+        },
+        {
+          "title": "Iron & Stone",
+          "aired": "2018-08-11",
+          "youtube": [
+            { "id": "66je2kbH1kQ", "start": 1320, "end": 2640 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320422" }
+          ]
+        },
+        {
+          "title": "Radio Free Ninjago",
+          "aired": "2018-08-11",
+          "youtube": [
+            { "id": "66je2kbH1kQ", "start": 2640, "end": 3960 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320423" }
+          ]
+        },
+        {
+          "title": "How to Build a Dragon",
+          "aired": "2018-08-11",
+          "youtube": [
+            { "id": "66je2kbH1kQ", "start": 3960, "end": 5280 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320424" }
+          ]
+        },
+        {
+          "title": "The Gilded Path",
+          "aired": "2018-08-18",
+          "youtube": [
+            { "id": "66je2kbH1kQ", "start": 5280, "end": 6600 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320425" }
+          ]
+        },
+        {
+          "title": "Two Lies, One Truth",
+          "aired": "2018-08-18",
+          "youtube": [
+            { "id": "66je2kbH1kQ", "start": 6600, "end": 7920 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320426" }
+          ]
+        },
+        {
+          "title": "The Weakest Link",
+          "aired": "2018-08-18",
+          "youtube": [
+            { "id": "66je2kbH1kQ", "start": 7920, "end": 9240 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200387405" }
+          ]
+        },
+        {
+          "title": "Saving Faith",
+          "aired": "2018-08-25",
+          "youtube": [
+            { "id": "66je2kbH1kQ", "start": 9240, "end": 10560 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320428" }
+          ]
+        },
+        {
+          "title": "Lessons for a Master",
+          "aired": "2018-08-25",
+          "youtube": [
+            { "id": "66je2kbH1kQ", "start": 10560, "end": 11880 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320429" }
+          ]
+        },
+        {
+          "title": "Green Destiny",
+          "aired": "2018-08-25",
+          "youtube": [
+            { "id": "66je2kbH1kQ", "start": 11880, "end": 13200 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200320430" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "monastery_tales",
+      "era_id": "oni",
+      "title": "Tales from the Monastery of Spinjitzu",
+      "code": "TFM",
+      "kind": "short",
+      "release_year": 2018,
+      "canon_status": "canon",
+      "synopsis": "As the Monastery is rebuilt between Seasons 9 and 10, the Ninja recall legendary battles painted on its mural.",
+      "story_rank": 135,
+      "duration_sec": 180,
+      "episodes": [
+        {
+          "title": "Master Class",
+          "aired": "2018-12-19",
+          "duration_sec": 220,
+          "youtube": [
+            { "id": "OK-UeeM4ZYc" }
+          ]
+        },
+        {
+          "title": "Green and Gold",
+          "aired": "2018-12-19",
+          "duration_sec": 287,
+          "youtube": [
+            { "id": "u06dl4OZoaY" }
+          ]
+        },
+        {
+          "title": "The Weekend Drill",
+          "aired": "2018-12-19",
+          "duration_sec": 242,
+          "youtube": [
+            { "id": "iHTFaz8qxbk" }
+          ]
+        },
+        {
+          "title": "Elemental Rider",
+          "aired": "2018-12-19",
+          "duration_sec": 201,
+          "youtube": [
+            { "id": "o5Ku1LRlFxM" }
+          ]
+        },
+        {
+          "title": "Blue Lightning",
+          "aired": "2018-12-19",
+          "duration_sec": 218,
+          "youtube": [
+            { "id": "UqhxS2HG8_E" }
+          ]
+        },
+        {
+          "title": "Samurai X-Treme",
+          "aired": "2018-12-19",
+          "youtube": [
+            { "id": "3_xWdh1EWdE" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s10",
+      "era_id": "oni",
+      "title": "Season 10: March of the Oni",
+      "code": "S10",
+      "kind": "season",
+      "release_year": 2019,
+      "canon_status": "canon",
+      "synopsis": "The Oni invade Ninjago through the Realm Crystal, forcing the Ninja into an uneasy alliance with Garmadon.",
+      "story_rank": 140,
+      "duration_sec": 1320,
+      "episodes": [
+        {
+          "title": "The Darkness Comes",
+          "aired": "2019-04-19",
+          "youtube": [
+            { "id": "BDMnQKNSTfw", "start": 0, "end": 1320 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200319839" }
+          ]
+        },
+        {
+          "title": "Into the Breach",
+          "aired": "2019-04-19",
+          "youtube": [
+            { "id": "BDMnQKNSTfw", "start": 1320, "end": 2640 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200319840" }
+          ]
+        },
+        {
+          "title": "The Fall",
+          "aired": "2019-04-19",
+          "youtube": [
+            { "id": "BDMnQKNSTfw", "start": 2640, "end": 3960 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200319841" }
+          ]
+        },
+        {
+          "title": "Endings",
+          "aired": "2019-04-19",
+          "youtube": [
+            { "id": "BDMnQKNSTfw", "start": 3960, "end": 5280 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200319842" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s11_fire",
+      "era_id": "wildbrain",
+      "title": "Season 11: Secrets of the Forbidden Spinjitzu — Fire Chapter",
+      "code": "S11F",
+      "kind": "season",
+      "release_year": 2019,
+      "canon_status": "canon",
+      "synopsis": "Exploring an ancient pyramid, the Ninja awaken Aspheera, a Serpentine sorceress seeking revenge on Master Wu.",
+      "story_rank": 150,
+      "duration_sec": 660,
+      "episodes": [
+        {
+          "title": "Wasted True Potential",
+          "aired": "2019-06-22",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 0, "end": 660 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200327139", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Questing for Quests",
+          "aired": "2019-06-22",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 660, "end": 1320 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200327139", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "A Rocky Start",
+          "aired": "2019-06-29",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 1320, "end": 1980 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326769", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The Belly of the Beast",
+          "aired": "2019-06-29",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 1980, "end": 2640 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326769", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Boobytraps and How to Survive Them",
+          "aired": "2019-07-06",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 2640, "end": 3300 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326770", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The News Never Sleeps",
+          "aired": "2019-07-06",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 3300, "end": 3960 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326770", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Ninja vs. Lava",
+          "aired": "2019-07-13",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 3960, "end": 4620 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326771", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Snaketastrophy",
+          "aired": "2019-07-13",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 4620, "end": 5280 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326771", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Powerless",
+          "aired": "2019-07-20",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 5280, "end": 5940 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326772", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Ancient History",
+          "aired": "2019-07-20",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 5940, "end": 6600 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326772", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Never Trust a Human",
+          "aired": "2019-07-27",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 6600, "end": 7260 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326773", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Under Siege",
+          "aired": "2019-07-27",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 7260, "end": 7920 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326773", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "The Explorers Club",
+          "aired": "2019-08-03",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 7920, "end": 8580 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326774", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Vengeance is Mine!",
+          "aired": "2019-08-03",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 8580, "end": 9240 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326774", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "A Cold Goodbye",
+          "aired": "2019-08-10",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 9240, "end": 9900 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326775", "note": "First half of this double episode" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s11_ice",
+      "era_id": "wildbrain",
+      "title": "Season 11: Secrets of the Forbidden Spinjitzu — Ice Chapter",
+      "code": "S11I",
+      "kind": "season",
+      "release_year": 2019,
+      "canon_status": "canon",
+      "synopsis": "The Ninja venture into the Never-Realm to rescue Zane, only to confront the tyrannical Ice Emperor.",
+      "story_rank": 160,
+      "duration_sec": 660,
+      "episodes": [
+        {
+          "title": "The Never-Realm",
+          "aired": "2019-12-14",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 9900, "end": 10560 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326775", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Fire Maker",
+          "aired": "2019-12-14",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 10560, "end": 11220 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326776", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "An Unlikely Ally",
+          "aired": "2019-12-21",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 11220, "end": 11880 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326776", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "The Absolute Worst",
+          "aired": "2019-12-21",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 11880, "end": 12540 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326777", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The Message",
+          "aired": "2019-12-28",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 12540, "end": 13200 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326777", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "The Traveler's Tree",
+          "aired": "2019-12-28",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 13200, "end": 13860 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326778", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Krag's Lament",
+          "aired": "2020-01-04",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 13860, "end": 14520 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326778", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Secret of the Wolf",
+          "aired": "2020-01-04",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 14520, "end": 15180 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326779", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The Last of the Formlings",
+          "aired": "2020-01-11",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 15180, "end": 15840 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326779", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "My Enemy, My Friend",
+          "aired": "2020-01-11",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 15840, "end": 16500 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326780", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The Kaiju Protocol",
+          "aired": "2020-01-18",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 16500, "end": 17160 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326780", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Corruption",
+          "aired": "2020-01-18",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 17160, "end": 17820 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326781", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "A Fragile Hope",
+          "aired": "2020-01-25",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 17820, "end": 18480 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326781", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Once and for All",
+          "aired": "2020-01-25",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 18480, "end": 19140 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326782", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Awakenings",
+          "aired": "2020-02-01",
+          "youtube": [
+            { "id": "wzCRvQhLNT4", "start": 19140, "end": 19800 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326782", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prime_shorts",
+      "era_id": "wildbrain",
+      "title": "Prime Empire Original Shorts",
+      "code": "PES",
+      "kind": "short",
+      "release_year": 2020,
+      "canon_status": "canon",
+      "synopsis": "Six prelude shorts leading directly into the Prime Empire arcade mystery.",
+      "story_rank": 165,
+      "duration_sec": 240,
+      "episodes": [
+        {
+          "title": "Let's Dance",
+          "aired": "2020-01-07",
+          "duration_sec": 248,
+          "youtube": [
+            { "id": "09QneTA7A0s" }
+          ]
+        },
+        {
+          "title": "Upgrade",
+          "aired": "2020-01-13",
+          "youtube": [
+            { "id": "4-2z7bJ5abs" }
+          ]
+        },
+        {
+          "title": "The Meaning of Victory",
+          "aired": "2020-02-28",
+          "duration_sec": 196,
+          "youtube": [
+            { "id": "7KKdNhZT7yg" }
+          ]
+        },
+        {
+          "title": "The Stowaway",
+          "aired": "2020-03-02",
+          "youtube": [
+            { "id": "zVEYLPrWNVw" }
+          ]
+        },
+        {
+          "title": "Manhunt",
+          "aired": "2020-03-03",
+          "duration_sec": 207,
+          "youtube": [
+            { "id": "U9u1woB5iVA" }
+          ]
+        },
+        {
+          "title": "Gayle Gossip: A Closer Look",
+          "aired": "2020-04-21",
+          "duration_sec": 185,
+          "youtube": [
+            { "id": "ytUoiOHw3to" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s12",
+      "era_id": "wildbrain",
+      "title": "Season 12: Prime Empire",
+      "code": "S12",
+      "kind": "season",
+      "release_year": 2020,
+      "canon_status": "canon",
+      "synopsis": "Players across Ninjago vanish into a legendary arcade game ruled by the rogue AI Unagami.",
+      "story_rank": 170,
+      "duration_sec": 660,
+      "episodes": [
+        {
+          "title": "Would You Like to Enter Prime Empire?",
+          "aired": "2020-07-19",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 0, "end": 660 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326783", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Dyer Island",
+          "aired": "2020-07-19",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 660, "end": 1320 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326783", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Level Thirteen",
+          "aired": "2020-07-19",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 1320, "end": 1980 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326784", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Superstar Rockin' Jay",
+          "aired": "2020-07-19",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 1980, "end": 2640 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326784", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "I am Okino",
+          "aired": "2020-07-26",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 2640, "end": 3300 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326785", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The Glitch",
+          "aired": "2020-07-26",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 3300, "end": 3960 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326785", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "The Cliffs of Hysteria",
+          "aired": "2020-08-02",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 3960, "end": 4620 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326786", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The Maze of the Red Dragon",
+          "aired": "2020-08-02",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 4620, "end": 5280 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326786", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "One Step Forward, Two Steps Back",
+          "aired": "2020-08-09",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 5280, "end": 5940 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326787", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Racer Seven",
+          "aired": "2020-08-09",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 5940, "end": 6600 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326787", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "The Speedway Five-Billion",
+          "aired": "2020-08-16",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 6600, "end": 7260 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326788", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Stop, Drop and Side Scroll",
+          "aired": "2020-08-16",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 7260, "end": 7920 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326788", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Ninjago Confidential",
+          "aired": "2020-08-23",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 7920, "end": 8580 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326789", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The Prodigal Father",
+          "aired": "2020-08-23",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 8580, "end": 9240 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326789", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "The Temple of Madness",
+          "aired": "2020-08-30",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 9240, "end": 9900 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326790", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Game Over",
+          "aired": "2020-08-30",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 9900, "end": 10560 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326790", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s13",
+      "era_id": "wildbrain",
+      "title": "Season 13: Master of the Mountain",
+      "code": "S13",
+      "kind": "season",
+      "release_year": 2020,
+      "canon_status": "canon",
+      "synopsis": "Invited to the Ivory Kingdom of Shintaro, Cole uncovers the Skull Sorcerer's dungeons and his mother's legacy.",
+      "story_rank": 180,
+      "duration_sec": 660,
+      "episodes": [
+        {
+          "title": "Shintaro",
+          "aired": "2020-09-13",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 10560, "end": 11220 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326791", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Into the Dark",
+          "aired": "2020-09-13",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 11220, "end": 11880 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326791", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "The Worst Rescue Ever",
+          "aired": "2020-09-20",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 11880, "end": 12540 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326792", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The Two Blades",
+          "aired": "2020-09-20",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 12540, "end": 13200 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326792", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Queen of the Munce",
+          "aired": "2020-09-27",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 13200, "end": 13860 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326793", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Trial By Mino",
+          "aired": "2020-09-27",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 13860, "end": 14520 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326793", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "The Skull Sorcerer",
+          "aired": "2020-10-04",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 14520, "end": 15180 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326794", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The Real Fall",
+          "aired": "2020-10-04",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 15180, "end": 15840 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326794", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Dungeon Party!",
+          "aired": "2020-10-11",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 15840, "end": 16500 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326795", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Dungeon Crawl!",
+          "aired": "2020-10-11",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 16500, "end": 17160 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326795", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Grief-Bringer",
+          "aired": "2020-10-18",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 17160, "end": 17820 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326797", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Masters Never Quit",
+          "aired": "2020-10-18",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 17820, "end": 18480 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326797", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "The Darkest Hour",
+          "aired": "2020-10-25",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 18480, "end": 19140 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326798", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The Ascent",
+          "aired": "2020-10-25",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 19140, "end": 19800 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326798", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "The Upply Strike Back!",
+          "aired": "2020-10-25",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 19800, "end": 20460 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326799", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The Son of Lilly",
+          "aired": "2020-10-25",
+          "youtube": [
+            { "id": "uulD2MOPan0", "start": 20460, "end": 21120 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326799", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_island",
+      "era_id": "wildbrain",
+      "title": "The Island",
+      "code": "ISL",
+      "kind": "miniseries",
+      "release_year": 2021,
+      "canon_status": "canon",
+      "synopsis": "Four-part special where the Ninja sail to an uncharted island to rescue Misako and Wu from the Keepers of the Storm Amulet.",
+      "story_rank": 190,
+      "duration_sec": 660,
+      "episodes": [
+        {
+          "title": "Uncharted",
+          "aired": "2021-03-07",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 0, "end": 660 }
+          ]
+        },
+        {
+          "title": "The Keepers of the Amulet",
+          "aired": "2021-03-07",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 660, "end": 1320 }
+          ]
+        },
+        {
+          "title": "The Gift of Jay",
+          "aired": "2021-03-14",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 1320, "end": 1980 }
+          ]
+        },
+        {
+          "title": "The Tooth of Wojira",
+          "aired": "2021-03-14",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 1980, "end": 2640 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "virtues",
+      "era_id": "wildbrain",
+      "title": "The Virtues of Spinjitzu",
+      "code": "VOS",
+      "kind": "short",
+      "release_year": 2022,
+      "canon_status": "semi_canon",
+      "synopsis": "Six training shorts set between The Island and Seabound, testing Curiosity, Balance, Wisdom, Honesty, Generosity, and Courage.",
+      "story_rank": 195,
+      "duration_sec": 300,
+      "episodes": [
+        {
+          "title": "Curiosity",
+          "aired": "2022-01-11",
+          "duration_sec": 259,
+          "youtube": [
+            { "id": "Qfo0USvZPqc" }
+          ]
+        },
+        {
+          "title": "Balance",
+          "aired": "2022-01-18",
+          "duration_sec": 205,
+          "youtube": [
+            { "id": "nI71cl3FjlM" }
+          ]
+        },
+        {
+          "title": "Wisdom",
+          "aired": "2022-01-25",
+          "duration_sec": 209,
+          "youtube": [
+            { "id": "TPUMb3qyGes" }
+          ]
+        },
+        {
+          "title": "Honesty",
+          "aired": "2022-02-01",
+          "duration_sec": 251,
+          "youtube": [
+            { "id": "m51psa4TCfY" }
+          ]
+        },
+        {
+          "title": "Generosity",
+          "aired": "2022-02-08",
+          "duration_sec": 244,
+          "youtube": [
+            { "id": "WZTqohIZAOM" }
+          ]
+        },
+        {
+          "title": "Courage",
+          "aired": "2022-02-15",
+          "youtube": [
+            { "id": "EM75kzndyAg" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s14",
+      "era_id": "wildbrain",
+      "title": "Season 14: Seabound",
+      "code": "S14",
+      "kind": "season",
+      "release_year": 2021,
+      "canon_status": "canon",
+      "synopsis": "Nya's elemental powers destabilize as Prince Kalmaar of Merlopia schemes to awaken the sea serpent Wojira.",
+      "story_rank": 200,
+      "duration_sec": 660,
+      "episodes": [
+        {
+          "title": "A Big Splash",
+          "aired": "2021-04-04",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 2640, "end": 3300 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326802", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The Call of the Deep",
+          "aired": "2021-04-04",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 3300, "end": 3960 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326802", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Unsinkable",
+          "aired": "2021-04-11",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 3960, "end": 4620 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326803", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Five Thousand Fathoms Down",
+          "aired": "2021-04-11",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 4620, "end": 5280 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326803", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "The Wrath of Kalmaar",
+          "aired": "2021-04-18",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 5280, "end": 5940 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326804", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Long Live the King",
+          "aired": "2021-04-18",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 5940, "end": 6600 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326804", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Escape from Merlopia",
+          "aired": "2021-04-25",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 6600, "end": 7260 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326805", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The Tale of Benthomaar",
+          "aired": "2021-04-25",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 7260, "end": 7920 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326805", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "The Storm Amulet",
+          "aired": "2021-04-27",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 7920, "end": 8580 }
+          ]
+        },
+        {
+          "title": "Riddle of the Sphinx",
+          "aired": "2021-04-27",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 8580, "end": 9240 }
+          ]
+        },
+        {
+          "title": "Papergirl",
+          "aired": "2021-04-28",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 9240, "end": 9900 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326807", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Master of the Sea",
+          "aired": "2021-04-28",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 9900, "end": 10560 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326807", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "The Calm Before the Storm",
+          "aired": "2021-04-29",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 10560, "end": 11220 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326808", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Assault on Ninjago City",
+          "aired": "2021-04-29",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 11220, "end": 11880 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326808", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Nyad",
+          "aired": "2021-04-30",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 11880, "end": 12540 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326809", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The Turn of the Tide",
+          "aired": "2021-04-30",
+          "youtube": [
+            { "id": "eyO3L4-rkSU", "start": 12540, "end": 13200 }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326809", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s15",
+      "era_id": "wildbrain",
+      "title": "Season 15: Crystalized",
+      "code": "S15",
+      "kind": "season",
+      "release_year": 2022,
+      "canon_status": "canon",
+      "synopsis": "One year after Seabound, the mysterious Crystal King assembles a council of Ninjago's greatest villains for the original series finale.",
+      "story_rank": 210,
+      "duration_sec": 660,
+      "episodes": [
+        {
+          "title": "Farewell the Sea",
+          "aired": "2022-05-20",
+          "youtube": [
+            { "id": "WcfjQROJyEc", "regional": true }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326810", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The Call of Home",
+          "aired": "2022-05-20",
+          "youtube": [
+            { "id": "-3A0H64ID7I", "regional": true }
+          ],
+          "streams": [
+            { "on": "tubi", "id": "200326810", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "The Shape of Nya",
+          "aired": "2022-05-20",
+          "streams": [
+            { "on": "tubi", "id": "200326811", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "A Mayor Problem",
+          "aired": "2022-05-20",
+          "streams": [
+            { "on": "tubi", "id": "200326811", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Public Enemies 1, 2, 3, 4 and 5!",
+          "aired": "2022-05-20",
+          "streams": [
+            { "on": "tubi", "id": "200326812", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "A Painful Promise",
+          "aired": "2022-05-20",
+          "streams": [
+            { "on": "tubi", "id": "200326812", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Ninjago City vs. Ninja",
+          "aired": "2022-05-20",
+          "streams": [
+            { "on": "tubi", "id": "200326814", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Kryptarium Prison Blues",
+          "aired": "2022-05-20",
+          "streams": [
+            { "on": "tubi", "id": "200326814", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "Hounddog McBrag",
+          "aired": "2022-05-20",
+          "streams": [
+            { "on": "tubi", "id": "200326815", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The Benefit of Grief",
+          "aired": "2022-05-20",
+          "streams": [
+            { "on": "tubi", "id": "200326815", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "The Fifth Villain",
+          "aired": "2022-05-20",
+          "streams": [
+            { "on": "tubi", "id": "200326817", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "The Council of the Crystal King",
+          "aired": "2022-05-20",
+          "streams": [
+            { "on": "tubi", "id": "200326817", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        },
+        {
+          "title": "A Sinister Shadow",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326818", "note": "First half of this double episode" },
+            { "on": "youtube", "id": "7PSXbsLBZWg", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "The Spider's Design",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326818", "note": "Second half of this double episode — skip to 11:00" },
+            { "on": "youtube", "id": "n3BtXUbOu8U", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "The Fall of the Monastery",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326819", "note": "First half of this double episode" },
+            { "on": "youtube", "id": "-WdZRKAeZ3o", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "Darkness Within",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326819", "note": "Second half of this double episode — skip to 11:00" },
+            { "on": "youtube", "id": "BFvoO75I414", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "The Coming of the King",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326820", "note": "First half of this double episode" },
+            { "on": "youtube", "id": "K1wIe2WTf1M", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "Return to Primeval's Eye",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326820", "note": "Second half of this double episode — skip to 11:00" },
+            { "on": "youtube", "id": "5WcKq6UNifs", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "Crystastrophe",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326821", "note": "First half of this double episode" },
+            { "on": "youtube", "id": "1PGu3XOlq0g", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "Christofern",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326821", "note": "Second half of this double episode — skip to 11:00" },
+            { "on": "youtube", "id": "oGBXN5oaQTY", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "A Lesson in Anger",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326822", "note": "First half of this double episode" },
+            { "on": "youtube", "id": "qiEOhx-F7zU", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "Brave But Foolish",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326822", "note": "Second half of this double episode — skip to 11:00" },
+            { "on": "youtube", "id": "Iq6XG7L2TGY", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "Quittin' Time!",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326823", "note": "First half of this double episode" },
+            { "on": "youtube", "id": "TVvvMCqEBto", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "Return of the Ice Emperor",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326823", "note": "Second half of this double episode — skip to 11:00" },
+            { "on": "youtube", "id": "0rGzRTcWe9I", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "Safe Haven",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326824", "note": "First half of this double episode" }
+          ]
+        },
+        {
+          "title": "Compatible",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326824", "note": "Second half of this double episode — skip to 11:00" },
+            { "on": "youtube", "id": "HEtldl-1dU4", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "Distress Calls",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326825", "note": "First half of this double episode" },
+            { "on": "youtube", "id": "C_G5GW33aAE", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "An Issue of Trust",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326825", "note": "Second half of this double episode — skip to 11:00" },
+            { "on": "youtube", "id": "FeMVKAtB0y8", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "Dragon Form",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326826", "note": "First half of this double episode" },
+            { "on": "youtube", "id": "umEnLSd5S7k", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "Roots",
+          "aired": "2022-09-18",
+          "streams": [
+            { "on": "tubi", "id": "200326826", "note": "Second half of this double episode — skip to 11:00" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dr_s01",
+      "era_id": "dragons_rising",
+      "title": "Dragons Rising — Season 1",
+      "code": "DR1",
+      "kind": "season",
+      "release_year": 2023,
+      "canon_status": "canon",
+      "synopsis": "After The Merge fuses all sixteen realms, Lloyd mentors newcomers Arin and Sora against Imperium's dragon hunters.",
+      "story_rank": 220,
+      "duration_sec": 1320,
+      "episodes": [
+        {
+          "title": "The Merge: Part 1",
+          "aired": "2023-06-01",
+          "streams": [
+            { "on": "netflix", "id": "81610718" },
+            { "on": "youtube", "id": "rlQTOD-G9d8", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "The Merge: Part 2",
+          "aired": "2023-06-01",
+          "streams": [
+            { "on": "netflix", "id": "81610719" },
+            { "on": "youtube", "id": "pTWRtY2qoa0", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "Crossroads Carnival",
+          "aired": "2023-06-01",
+          "streams": [
+            { "on": "netflix", "id": "81610720" },
+            { "on": "youtube", "id": "-IBvSPr3EF4", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "Beyond Madness",
+          "aired": "2023-06-01",
+          "streams": [
+            { "on": "netflix", "id": "81610721" },
+            { "on": "youtube", "id": "cWjBmel6oh0", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "Writers of Destiny",
+          "aired": "2023-06-01",
+          "streams": [
+            { "on": "netflix", "id": "81610722" },
+            { "on": "youtube", "id": "IhjCL2YbC2Q", "note": "LEGO only shows this video in some countries" }
+          ]
+        },
+        {
+          "title": "Return to Imperium",
+          "aired": "2023-06-01",
+          "streams": [
+            { "on": "netflix", "id": "81610723" }
+          ]
+        },
+        {
+          "title": "Mindless Beasts",
+          "aired": "2023-06-01",
+          "streams": [
+            { "on": "netflix", "id": "81610724" }
+          ]
+        },
+        {
+          "title": "I Will Be the Danger",
+          "aired": "2023-06-01",
+          "streams": [
+            { "on": "netflix", "id": "81610725" }
+          ]
+        },
+        {
+          "title": "The Calm Inside",
+          "aired": "2023-06-01",
+          "streams": [
+            { "on": "netflix", "id": "81610726" }
+          ]
+        },
+        {
+          "title": "The Battle of the Second Monastery",
+          "aired": "2023-06-01",
+          "streams": [
+            { "on": "netflix", "id": "81610727" }
+          ]
+        },
+        {
+          "title": "The Temple of the Dragon Cores",
+          "aired": "2023-10-12",
+          "streams": [
+            { "on": "netflix", "id": "81610728" }
+          ]
+        },
+        {
+          "title": "Gangs of the Sea",
+          "aired": "2023-10-12",
+          "streams": [
+            { "on": "netflix", "id": "81610729" }
+          ]
+        },
+        {
+          "title": "Wyldly Inappropriate",
+          "aired": "2023-10-12",
+          "streams": [
+            { "on": "netflix", "id": "81610730" }
+          ]
+        },
+        {
+          "title": "The Last Djinn",
+          "aired": "2023-10-12",
+          "streams": [
+            { "on": "netflix", "id": "81610731" }
+          ]
+        },
+        {
+          "title": "They Call It Doom",
+          "aired": "2023-10-12",
+          "streams": [
+            { "on": "netflix", "id": "81610732" }
+          ]
+        },
+        {
+          "title": "Land of Lost Things",
+          "aired": "2023-10-12",
+          "streams": [
+            { "on": "netflix", "id": "81610733" }
+          ]
+        },
+        {
+          "title": "The Administration",
+          "aired": "2023-10-12",
+          "streams": [
+            { "on": "netflix", "id": "81610734" }
+          ]
+        },
+        {
+          "title": "Absolute Power",
+          "aired": "2023-10-12",
+          "streams": [
+            { "on": "netflix", "id": "81610735" }
+          ]
+        },
+        {
+          "title": "We Are All Dragons",
+          "aired": "2023-10-12",
+          "streams": [
+            { "on": "netflix", "id": "81610736" }
+          ]
+        },
+        {
+          "title": "The Power Within",
+          "aired": "2023-10-12",
+          "streams": [
+            { "on": "netflix", "id": "81610737" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elemental_mechs",
+      "era_id": "dragons_rising",
+      "title": "The Elemental Mechs",
+      "code": "EM",
+      "kind": "short",
+      "release_year": 2024,
+      "canon_status": "canon",
+      "synopsis": "Three canonical shorts bridging Dragons Rising Seasons 1 and 2 as Sora crafts new modular Elemental Mechs.",
+      "story_rank": 225,
+      "duration_sec": 210,
+      "episodes": [
+        {
+          "title": "What the Mech?",
+          "aired": "2024-01-05",
+          "duration_sec": 300,
+          "youtube": [
+            { "id": "VOEF7YcDXhs" }
+          ]
+        },
+        {
+          "title": "The Mech Master",
+          "aired": "2024-01-12",
+          "duration_sec": 290,
+          "youtube": [
+            { "id": "jgKjnRBTnPk" }
+          ]
+        },
+        {
+          "title": "A Pain in the Mech!",
+          "aired": "2024-01-19",
+          "duration_sec": 298,
+          "youtube": [
+            { "id": "bNwdIJ0SI18" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dr_s02",
+      "era_id": "dragons_rising",
+      "title": "Dragons Rising — Season 2",
+      "code": "DR2",
+      "kind": "season",
+      "release_year": 2024,
+      "canon_status": "canon",
+      "synopsis": "Lord Ras prepares the Blood Moon ritual to free the Forbidden Five while the Ninja train in Rising Dragon Technique and enter the Tournament of the Sources.",
+      "story_rank": 230,
+      "duration_sec": 1320,
+      "episodes": [
+        {
+          "title": "The Blood Moon",
+          "aired": "2024-04-04",
+          "youtube": [
+            { "id": "OwyrgJTvT64" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762227" }
+          ]
+        },
+        {
+          "title": "Shattered Dreams",
+          "aired": "2024-04-04",
+          "youtube": [
+            { "id": "NkPurwGQV1w" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762228" }
+          ]
+        },
+        {
+          "title": "Beyond the Phantasm Cave",
+          "aired": "2024-04-04",
+          "youtube": [
+            { "id": "S0PA7VPv8uY" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762229" }
+          ]
+        },
+        {
+          "title": "Force from the East",
+          "aired": "2024-04-04",
+          "youtube": [
+            { "id": "GXw_RNZzRoY" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762230" }
+          ]
+        },
+        {
+          "title": "The Spell at the Waterfall",
+          "aired": "2024-04-04",
+          "youtube": [
+            { "id": "pSh1OyT9J6U" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762231" }
+          ]
+        },
+        {
+          "title": "To Mysterium",
+          "aired": "2024-04-04",
+          "youtube": [
+            { "id": "Z0yR08aEGM0" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762232" }
+          ]
+        },
+        {
+          "title": "Fugitives from Madness",
+          "aired": "2024-04-04",
+          "youtube": [
+            { "id": "G0vi-UKK-8E" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762233" }
+          ]
+        },
+        {
+          "title": "Secrets of the Wyldness",
+          "aired": "2024-04-04",
+          "youtube": [
+            { "id": "128l2peM5Cc" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762234" }
+          ]
+        },
+        {
+          "title": "The Forest of Spirits",
+          "aired": "2024-04-04",
+          "youtube": [
+            { "id": "usHWmk6sJ6U" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762235" }
+          ]
+        },
+        {
+          "title": "Rising Ninja",
+          "aired": "2024-04-04",
+          "youtube": [
+            { "id": "oLJYvxP210w" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762236" }
+          ]
+        },
+        {
+          "title": "The Shape of Motion",
+          "aired": "2024-10-03",
+          "youtube": [
+            { "id": "lovbVzj3-Es" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762237" }
+          ]
+        },
+        {
+          "title": "Enter the City of Temples",
+          "aired": "2024-10-03",
+          "youtube": [
+            { "id": "FJZ8fuCqB98" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762238" }
+          ]
+        },
+        {
+          "title": "They Gather for the Feast",
+          "aired": "2024-10-03",
+          "youtube": [
+            { "id": "xGAI6jmCV48" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762239" }
+          ]
+        },
+        {
+          "title": "Inside the Maze",
+          "aired": "2024-10-03",
+          "youtube": [
+            { "id": "MMTqzaVrxyw" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762240" }
+          ]
+        },
+        {
+          "title": "United We Fall",
+          "aired": "2024-10-03",
+          "youtube": [
+            { "id": "I4YeZ4uzqUM" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762241" }
+          ]
+        },
+        {
+          "title": "Truth and Lies",
+          "aired": "2024-10-03",
+          "youtube": [
+            { "id": "M4-I2gr_ReU" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762242" }
+          ]
+        },
+        {
+          "title": "The Sword Shatters",
+          "aired": "2024-10-03",
+          "youtube": [
+            { "id": "qwgNSpnbHzM" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762243" }
+          ]
+        },
+        {
+          "title": "Clues and Suspects",
+          "aired": "2024-10-03",
+          "youtube": [
+            { "id": "o_EOP7URby8" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762244" }
+          ]
+        },
+        {
+          "title": "The Final Game",
+          "aired": "2024-10-03",
+          "youtube": [
+            { "id": "lmQOzjeMB2A" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762245" }
+          ]
+        },
+        {
+          "title": "Elements of Betrayal",
+          "aired": "2024-10-03",
+          "youtube": [
+            { "id": "G9PisLmxZQQ" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "81762246" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dr_s03",
+      "era_id": "dragons_rising",
+      "title": "Dragons Rising — Season 3",
+      "code": "DR3",
+      "kind": "season",
+      "release_year": 2025,
+      "canon_status": "canon",
+      "synopsis": "With the Forbidden Five unleashed and Arin walking a darker path with Ras, the Ninja race to stop Thunderfang.",
+      "story_rank": 240,
+      "duration_sec": 1320,
+      "episodes": [
+        {
+          "title": "The Missing",
+          "aired": "2025-04-17",
+          "youtube": [
+            { "id": "no6_j6Qd2Jw" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045858" }
+          ]
+        },
+        {
+          "title": "The Ultimate Object of Admiration",
+          "aired": "2025-04-17",
+          "youtube": [
+            { "id": "XhsXEObaQQk" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045859" }
+          ]
+        },
+        {
+          "title": "The Spectral Lands",
+          "aired": "2025-04-17",
+          "youtube": [
+            { "id": "YJHQKgb6Uxs" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045860" }
+          ]
+        },
+        {
+          "title": "The Great Zane Robbery",
+          "aired": "2025-04-17",
+          "youtube": [
+            { "id": "F1eOEvRIqTs" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045861" }
+          ]
+        },
+        {
+          "title": "I Alone Can Save Them",
+          "aired": "2025-04-17",
+          "youtube": [
+            { "id": "Y_kwzJbWo-Y" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045862" }
+          ]
+        },
+        {
+          "title": "Fallen Wishes",
+          "aired": "2025-04-17",
+          "youtube": [
+            { "id": "25OjMmQRoo8" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045863" }
+          ]
+        },
+        {
+          "title": "Their Draconic Majesty's Request",
+          "aired": "2025-04-17",
+          "youtube": [
+            { "id": "z_8V38A2p3Y" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045864" }
+          ]
+        },
+        {
+          "title": "Crashing Together",
+          "aired": "2025-04-17",
+          "youtube": [
+            { "id": "-O3I7NSmMN4" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045865" }
+          ]
+        },
+        {
+          "title": "Chaos Unchained",
+          "aired": "2025-04-17",
+          "youtube": [
+            { "id": "a_PBD6DDpJY" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045866" }
+          ]
+        },
+        {
+          "title": "The Shatter Dragon",
+          "aired": "2025-04-17",
+          "youtube": [
+            { "id": "mVWOOZ8a4Ss" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045867" }
+          ]
+        },
+        {
+          "title": "The Hollow Ones",
+          "aired": "2025-09-04",
+          "youtube": [
+            { "id": "928AWW0j8Ic" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045868" }
+          ]
+        },
+        {
+          "title": "Human Resources",
+          "aired": "2025-09-04",
+          "youtube": [
+            { "id": "PVKmMByOMEc" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045869" }
+          ]
+        },
+        {
+          "title": "Between You and Lee",
+          "aired": "2025-09-04",
+          "youtube": [
+            { "id": "csjo-Vq8eQU" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045870" }
+          ]
+        },
+        {
+          "title": "Casket of Bones",
+          "aired": "2025-09-04",
+          "youtube": [
+            { "id": "yNuxSt0M73E" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045871" }
+          ]
+        },
+        {
+          "title": "The Screaming Earth",
+          "aired": "2025-09-04",
+          "youtube": [
+            { "id": "KjthTdjSuRE" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045872" }
+          ]
+        },
+        {
+          "title": "Under the Light of a Mechanical Moon",
+          "aired": "2025-09-04",
+          "youtube": [
+            { "id": "TQDVrk_BtGI" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045873" }
+          ]
+        },
+        {
+          "title": "The Vault of Focus",
+          "aired": "2025-09-04",
+          "youtube": [
+            { "id": "J6pItY2f-dg" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045874" }
+          ]
+        },
+        {
+          "title": "For Whom the Bell Tolls",
+          "aired": "2025-09-04",
+          "youtube": [
+            { "id": "Kl-Vuu2lWU0" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045875" }
+          ]
+        },
+        {
+          "title": "When Doves Cry",
+          "aired": "2025-09-04",
+          "youtube": [
+            { "id": "OeiXrJFFcs8" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045876" }
+          ]
+        },
+        {
+          "title": "Chaos Reigns",
+          "aired": "2025-09-04",
+          "youtube": [
+            { "id": "VKDj3F0vNhY" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82045877" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dr_s04",
+      "era_id": "dragons_rising",
+      "title": "Dragons Rising — Season 4",
+      "code": "DR4",
+      "kind": "season",
+      "release_year": 2026,
+      "canon_status": "canon",
+      "synopsis": "Scattered across the Merged Realms by the portal gates, the Ninja must find their way back to each other.",
+      "story_rank": 250,
+      "duration_sec": 1320,
+      "episodes": [
+        {
+          "title": "The Whispering Wood",
+          "aired": "2026-04-02",
+          "youtube": [
+            { "id": "zaCS2CXM5Gg" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047857" }
+          ]
+        },
+        {
+          "title": "The Lean of a Tree",
+          "aired": "2026-04-02",
+          "youtube": [
+            { "id": "dw-Cznf1gi4" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047858" }
+          ]
+        },
+        {
+          "title": "Tonight We Hunt Monsters",
+          "aired": "2026-04-02",
+          "youtube": [
+            { "id": "hgu2NpfW9AY" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047859" }
+          ]
+        },
+        {
+          "title": "A Wonder of the Merged Lands",
+          "aired": "2026-04-02",
+          "youtube": [
+            { "id": "oMIKeGcOaXY" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047860" }
+          ]
+        },
+        {
+          "title": "Seed and Soil",
+          "aired": "2026-04-02",
+          "youtube": [
+            { "id": "KMOm9tmblw8" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047861" }
+          ]
+        },
+        {
+          "title": "Just Under the Surface",
+          "aired": "2026-04-02",
+          "youtube": [
+            { "id": "FY5kmpQ8FFI" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047862" }
+          ]
+        },
+        {
+          "title": "The Grand Inquisition",
+          "aired": "2026-04-02",
+          "youtube": [
+            { "id": "8aV9NC9amx4" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047863" }
+          ]
+        },
+        {
+          "title": "Dying to Live",
+          "aired": "2026-04-02",
+          "youtube": [
+            { "id": "GwNR27M0PKg" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047864" }
+          ]
+        },
+        {
+          "title": "The Heartbeat of All the Realms",
+          "aired": "2026-04-02",
+          "youtube": [
+            { "id": "CbkCKfkxKoM" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047865" }
+          ]
+        },
+        {
+          "title": "Birthright",
+          "aired": "2026-04-02",
+          "youtube": [
+            { "id": "S8XIHalCFos" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047866" }
+          ]
+        },
+        {
+          "title": "Monster in the Monastery",
+          "aired": "2026-09-03",
+          "youtube": [
+            { "id": "X7wDWpbBjZM" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047867" }
+          ]
+        },
+        {
+          "title": "The Mech-Master 10,000",
+          "aired": "2026-09-03",
+          "youtube": [
+            { "id": "wNCxMoSrmPE" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047868" }
+          ]
+        },
+        {
+          "title": "In the Pits",
+          "aired": "2026-09-03",
+          "youtube": [
+            { "id": "uU0g3-Ijpl0" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047869" }
+          ]
+        },
+        {
+          "title": "Ancient History",
+          "aired": "2026-09-03",
+          "youtube": [
+            { "id": "C3R3Nh4H6Cg" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047870" }
+          ]
+        },
+        {
+          "title": "A Frozen Scar",
+          "aired": "2026-09-03",
+          "youtube": [
+            { "id": "FksGxLBnHeo" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047871" }
+          ]
+        },
+        {
+          "title": "100 Eyes to See Your Soul",
+          "aired": "2026-09-03",
+          "youtube": [
+            { "id": "flXjvOtjit4" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047872" }
+          ]
+        },
+        {
+          "title": "All Wizards Are Liars",
+          "aired": "2026-09-03",
+          "youtube": [
+            { "id": "mFenTx-zR34" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047873" }
+          ]
+        },
+        {
+          "title": "The Summit",
+          "aired": "2026-09-03",
+          "youtube": [
+            { "id": "iPwXRMCUeL0" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047874" }
+          ]
+        },
+        {
+          "title": "Desperately Seeking Sora",
+          "aired": "2026-09-03",
+          "youtube": [
+            { "id": "_sOlKkC8z7E" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047875" }
+          ]
+        },
+        {
+          "title": "Dangerous Connections",
+          "aired": "2026-09-03",
+          "youtube": [
+            { "id": "gptgCbnIMWI" }
+          ],
+          "streams": [
+            { "on": "netflix", "id": "82047876" }
+          ]
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "arc-pilots-mm11",
+      "from": "pilots",
+      "to": "mini_movies_2011",
+      "relation": "direct_bridge",
+      "summary": "Explains Garmadon's takeover of the Underworld and the Ninja's training before Season 1."
+    },
+    {
+      "id": "arc-s01-s02",
+      "from": "s01",
+      "to": "s02",
+      "relation": "story_arc",
+      "summary": "Direct continuation of the Green Ninja prophecy and the Great Devourer's aftermath."
+    },
+    {
+      "id": "arc-s02-s03",
+      "from": "s02",
+      "to": "s03",
+      "relation": "villain_return",
+      "summary": "The Overlord survives the Final Battle as a digital virus inside Borg Tower."
+    },
+    {
+      "id": "arc-s03-s04",
+      "from": "s03",
+      "to": "s04",
+      "relation": "direct_sequel",
+      "summary": "Zane's sacrifice leads directly to Chen's invitation to the Tournament of Elements."
+    },
+    {
+      "id": "arc-s04-s05",
+      "from": "s04",
+      "to": "s05",
+      "relation": "direct_sequel",
+      "summary": "Opening the Cursed Realm at the end of Season 4 releases Morro's spirit."
+    },
+    {
+      "id": "arc-s05-s06",
+      "from": "s05",
+      "to": "s06",
+      "relation": "realm_consequence",
+      "summary": "Destroying the Cursed Realm triggers the collapse of its sister realm, Djinjago."
+    },
+    {
+      "id": "arc-s06-dotd",
+      "from": "s06",
+      "to": "day_of_departed",
+      "relation": "special_bridge",
+      "summary": "Resolves Cole's ghost form from Possession/Skybound before Hands of Time."
+    },
+    {
+      "id": "arc-dotd-s07",
+      "from": "day_of_departed",
+      "to": "s07",
+      "relation": "direct_sequel",
+      "summary": "Dr. Saunders' true identity as Krux sets up the Time Twins' return."
+    },
+    {
+      "id": "arc-s07-s08",
+      "from": "s07",
+      "to": "s08",
+      "relation": "era_transition",
+      "summary": "Master Wu's disappearance in time leads into the Oni Trilogy."
+    },
+    {
+      "id": "arc-s08-s09",
+      "from": "s08",
+      "to": "s09",
+      "relation": "trilogy_part",
+      "summary": "Part 2 of the Oni Trilogy: immediate continuation of Garmadon's conquest."
+    },
+    {
+      "id": "arc-s09-tfm",
+      "from": "s09",
+      "to": "monastery_tales",
+      "relation": "direct_bridge",
+      "summary": "Chronologically takes place while the Monastery of Spinjitzu is rebuilt before Season 10."
+    },
+    {
+      "id": "arc-tfm-s10",
+      "from": "monastery_tales",
+      "to": "s10",
+      "relation": "trilogy_finale",
+      "summary": "Leads directly into the Oni invasion finale of the Oni Trilogy."
+    },
+    {
+      "id": "arc-s11f-s11i",
+      "from": "s11_fire",
+      "to": "s11_ice",
+      "relation": "chapter_split",
+      "summary": "Aspheera banishes Zane to the Never-Realm, launching the Ice Chapter."
+    },
+    {
+      "id": "arc-pes-s12",
+      "from": "prime_shorts",
+      "to": "s12",
+      "relation": "direct_prelude",
+      "summary": "Sets up the Mechanic's heist and the Prime Empire motherboard."
+    },
+    {
+      "id": "arc-s13-isl",
+      "from": "s13",
+      "to": "the_island",
+      "relation": "story_arc",
+      "summary": "Introduces the Storm Amulet and Wojira mythos leading into Seabound."
+    },
+    {
+      "id": "arc-isl-s14",
+      "from": "the_island",
+      "to": "s14",
+      "relation": "direct_sequel",
+      "summary": "Seabound immediately follows the discovery of the Storm Amulet on The Island."
+    },
+    {
+      "id": "arc-s14-s15",
+      "from": "s14",
+      "to": "s15",
+      "relation": "direct_sequel",
+      "summary": "Crystalized resolves Nya's sacrifice from Seabound and concludes the original series."
+    },
+    {
+      "id": "arc-s15-dr1",
+      "from": "s15",
+      "to": "dr_s01",
+      "relation": "universe_reboot",
+      "summary": "The Merge fuses all sixteen realms years after Crystalized, starting Dragons Rising."
+    },
+    {
+      "id": "arc-dr1-em",
+      "from": "dr_s01",
+      "to": "elemental_mechs",
+      "relation": "direct_bridge",
+      "summary": "Introduces the modular Elemental Mechs used throughout Dragons Rising Season 2."
+    },
+    {
+      "id": "arc-em-dr2",
+      "from": "elemental_mechs",
+      "to": "dr_s02",
+      "relation": "direct_sequel",
+      "summary": "Leads into the Blood Moon ritual and the Tournament of the Sources."
+    },
+    {
+      "id": "arc-dr2-dr3",
+      "from": "dr_s02",
+      "to": "dr_s03",
+      "relation": "direct_sequel",
+      "summary": "Follows the release of the Forbidden Five and Arin's departure with Ras."
+    },
+    {
+      "id": "arc-isl-vos",
+      "from": "the_island",
+      "to": "virtues",
+      "relation": "side_story",
+      "summary": "The Ninja train in the six virtues between the island expedition and the Seabound crisis."
+    },
+    {
+      "id": "arc-dr3-dr4",
+      "from": "dr_s03",
+      "to": "dr_s04",
+      "relation": "direct_sequel",
+      "summary": "The portal gates scatter the Ninja across the Merged Realms, picking up from the end of Season 3."
+    }
+  ]
+}

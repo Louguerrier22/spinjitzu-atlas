@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "catalog:apply": "node scripts/apply-link-edits.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

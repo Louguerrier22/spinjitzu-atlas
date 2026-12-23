@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use crate::providers::Provider;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum OrderMode {
@@ -108,11 +110,53 @@ pub struct VideoSource {
     pub priority: i32,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OfficialFallbackLink {
+    #[serde(default)]
+    pub key: String,
     pub provider: String,
-    pub label: String,
     pub url: String,
+    #[serde(default)]
+    pub note: Option<String>,
+}
+
+impl OfficialFallbackLink {
+    pub fn new(provider: &Provider, url: String, note: Option<String>) -> Self {
+        Self {
+            key: provider.key.to_string(),
+            provider: provider.name.to_string(),
+            url,
+            note,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct EpisodeLinksInput {
+    pub youtube: Option<String>,
+    pub start_sec: Option<i64>,
+    pub end_sec: Option<i64>,
+    pub streams: Vec<StreamLinkInput>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct StreamLinkInput {
+    pub url: String,
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct UserVideo {
+    pub youtube_id: String,
+    pub channel_name: String,
+    pub start_sec: i64,
+    pub end_sec: Option<i64>,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct UserLinkEdit {
+    pub youtube: Option<UserVideo>,
+    pub streams: Vec<OfficialFallbackLink>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -170,6 +214,8 @@ pub struct EpisodeCard {
     pub position_sec: i64,
     pub watched: bool,
     pub last_watched_at: Option<String>,
+    pub platforms: Vec<String>,
+    pub links_edited: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -371,6 +417,8 @@ pub struct DashboardPayload {
     pub watched_episodes: i64,
     pub available_episodes: i64,
     pub last_verified_at: Option<String>,
+    pub catalog_updated_at: Option<String>,
+    pub edited_links: i64,
     pub preferences: Preferences,
 }
 

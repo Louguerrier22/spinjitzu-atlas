@@ -1,3 +1,4 @@
+use std::collections::{BTreeSet, HashMap};
 use std::net::IpAddr;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -7,6 +8,7 @@ use serde::Deserialize;
 use tokio::sync::Semaphore;
 use url::{Host, Url};
 
+use crate::catalog::{CatalogFile, DEFAULT_CATALOG_URL};
 use crate::db::Database;
 use crate::models::{MaintenanceReport, RemoteCatalogBundle};
 
@@ -23,23 +25,6 @@ const OFFICIAL_CHANNELS: &[&str] = &[
     "netflix after school",
     "peacock kids",
     "ninjago",
-];
-
-const OFFICIAL_EXTERNAL_HOSTS: &[&str] = &[
-    "youtube.com",
-    "www.youtube.com",
-    "youtu.be",
-    "lego.com",
-    "www.lego.com",
-    "netflix.com",
-    "www.netflix.com",
-    "tubitv.com",
-    "www.tubitv.com",
-    "peacocktv.com",
-    "www.peacocktv.com",
-    "primevideo.com",
-    "www.primevideo.com",
-    "tv.apple.com",
 ];
 
 #[derive(Debug, Deserialize)]
@@ -128,21 +113,6 @@ pub fn build_safe_http_client(timeout_secs: u64) -> Result<reqwest::Client, Stri
         .map_err(|e| e.to_string())
 }
 
-pub fn validate_official_external_url(raw: &str) -> Result<Url, String> {
-    let parsed = validate_https_public_url(raw)?;
-    let host = parsed
-        .host_str()
-        .ok_or_else(|| "Missing host.".to_string())?
-        .to_lowercase();
-    if OFFICIAL_EXTERNAL_HOSTS.iter().any(|h| *h == host) {
-        Ok(parsed)
-    } else {
-        Err(format!(
-            "Host '{host}' is not on the official Ninjago streaming allowlist."
-        ))
-    }
-}
-
 pub fn needs_daily_check(last_verified_at: Option<&str>) -> bool {
     let Some(ts) = last_verified_at else {
         return true;
@@ -196,46 +166,15 @@ pub async fn run_maintenance(db: Arc<Mutex<Database>>) -> Result<MaintenanceRepo
     let mut notes: Vec<String> = Vec::new();
     let mut catalog_updated_count = 0usize;
 
-    if !remote_url.trim().is_empty() {
-        match validate_https_public_url(&remote_url) {
-            Ok(url) => match fetch_capped_text(&client, &url).await {
-                Ok(text) => match serde_json::from_str::<RemoteCatalogBundle>(&text) {
-                    Ok(bundle) => {
-                        let valid_sources: Vec<_> = bundle
-                            .sources
-                            .into_iter()
-                            .filter(|s| {
-                                s.is_official
-                                    && is_valid_youtube_id(&s.youtube_id)
-                                    && is_official_channel(&s.channel_name)
-                            })
-                            .collect();
-                        let updated = tokio::task::spawn_blocking({
-                            let db = Arc::clone(&db);
-                            move || {
-                                let guard =
-                                    db.lock().map_err(|_| "Database lock poisoned".to_string())?;
-                                let mut count = 0usize;
-                                for src in &valid_sources {
-                                    if guard.upsert_video_source(src).map_err(|e| e.to_string())? {
-                                        count += 1;
-                                    }
-                                }
-                                Ok::<_, String>(count)
-                            }
-                        })
-                        .await
-                        .map_err(|e| e.to_string())??;
-                        catalog_updated_count = updated;
-                        notes.push(format!(
-                            "Synced {updated} verified official sources from remote catalog."
-                        ));
-                    }
-                    Err(e) => notes.push(format!("Remote catalog JSON invalid: {e}")),
-                },
-                Err(e) => notes.push(format!("Remote catalog fetch skipped: {e}")),
-            },
-            Err(e) => notes.push(format!("Remote catalog URL rejected: {e}")),
+    let custom_feed = Some(remote_url.trim()).filter(|u| !u.is_empty() && *u != DEFAULT_CATALOG_URL);
+    for feed in std::iter::once(DEFAULT_CATALOG_URL).chain(custom_feed) {
+        match sync_feed(&client, &db, feed).await {
+            Ok(0) => {}
+            Ok(updated) => {
+                catalog_updated_count += updated;
+                notes.push(format!("Updated {updated} catalog entries from {feed}."));
+            }
+            Err(e) => notes.push(format!("Catalog update skipped ({feed}): {e}")),
         }
     }
 
@@ -253,34 +192,35 @@ pub async fn run_maintenance(db: Arc<Mutex<Database>>) -> Result<MaintenanceRepo
         sources
     };
 
+    let video_ids: BTreeSet<&str> = sources_to_check.iter().map(|s| s.youtube_id.as_str()).collect();
     let sem = Arc::new(Semaphore::new(MAX_CONCURRENT_CHECKS));
-    let mut handles = Vec::with_capacity(sources_to_check.len());
-    for src in sources_to_check {
+    let mut handles = Vec::with_capacity(video_ids.len());
+    for video_id in video_ids {
         let sem = Arc::clone(&sem);
         let client = client.clone();
+        let video_id = video_id.to_string();
         handles.push(tokio::spawn(async move {
             let _permit = sem.acquire_owned().await.ok();
-            let healthy = check_youtube_oembed(&client, &src.youtube_id).await;
-            (src.id, healthy)
+            let state = check_youtube_oembed(&client, &video_id).await;
+            (video_id, state)
         }));
     }
 
-    let mut checked_sources = 0usize;
-    let mut healthy_sources = 0usize;
-    let mut broken_sources = 0usize;
-    let mut results: Vec<(String, LinkCheck)> = Vec::new();
-
+    let mut states: HashMap<String, LinkCheck> = HashMap::new();
     for h in handles {
-        if let Ok((id, state)) = h.await {
-            checked_sources += 1;
-            match state {
-                LinkCheck::Healthy => healthy_sources += 1,
-                LinkCheck::Broken => broken_sources += 1,
-                LinkCheck::NetworkError => {}
-            }
-            results.push((id, state));
+        if let Ok((video_id, state)) = h.await {
+            states.insert(video_id, state);
         }
     }
+
+    let results: Vec<(String, LinkCheck)> = sources_to_check
+        .into_iter()
+        .filter_map(|src| states.get(&src.youtube_id).map(|state| (src.id, *state)))
+        .collect();
+    let count = |wanted: LinkCheck| results.iter().filter(|(_, state)| *state == wanted).count();
+    let checked_sources = results.len();
+    let healthy_sources = count(LinkCheck::Healthy);
+    let broken_sources = count(LinkCheck::Broken);
 
     let checked_at = Utc::now().to_rfc3339();
     let checked_at_clone = checked_at.clone();
@@ -336,31 +276,76 @@ enum LinkCheck {
 }
 
 async fn check_youtube_oembed(client: &reqwest::Client, youtube_id: &str) -> LinkCheck {
+    match fetch_channel(client, youtube_id).await {
+        Ok(Some(channel)) if is_official_channel(&channel) => LinkCheck::Healthy,
+        Ok(_) => LinkCheck::Broken,
+        Err(_) => LinkCheck::NetworkError,
+    }
+}
+
+async fn fetch_channel(client: &reqwest::Client, youtube_id: &str) -> Result<Option<String>, String> {
     if !is_valid_youtube_id(youtube_id) {
-        return LinkCheck::Broken;
+        return Ok(None);
     }
-    let url = format!(
-        "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={youtube_id}&format=json"
-    );
-    let Ok(resp) = client.get(url).send().await else {
-        return LinkCheck::NetworkError;
-    };
-    if resp.status().is_server_error() {
-        return LinkCheck::NetworkError;
+    let resp = client
+        .get(format!(
+            "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={youtube_id}&format=json"
+        ))
+        .send()
+        .await
+        .map_err(|e| format!("Could not reach YouTube: {e}"))?;
+    let status = resp.status();
+    if status.is_server_error() || status == reqwest::StatusCode::TOO_MANY_REQUESTS {
+        return Err("YouTube is busy right now. Try again in a minute.".to_string());
     }
-    if !resp.status().is_success() {
-        return LinkCheck::Broken;
+    if !status.is_success() {
+        return Ok(None);
     }
-    let Ok(oembed) = resp.json::<YoutubeOEmbed>().await else {
-        return LinkCheck::Broken;
-    };
-    if oembed
-        .author_name
-        .as_deref()
-        .is_some_and(is_official_channel)
-    {
-        LinkCheck::Healthy
-    } else {
-        LinkCheck::Broken
+    Ok(resp.json::<YoutubeOEmbed>().await.ok().and_then(|o| o.author_name))
+}
+
+pub async fn fetch_official_channel(
+    client: &reqwest::Client,
+    youtube_id: &str,
+) -> Result<String, String> {
+    match fetch_channel(client, youtube_id).await? {
+        Some(channel) if is_official_channel(&channel) => Ok(channel),
+        Some(channel) => Err(format!(
+            "That video is from '{channel}', which is not an official Ninjago channel."
+        )),
+        None => Err("YouTube says that video does not exist or cannot be embedded.".to_string()),
     }
+}
+
+async fn sync_feed(
+    client: &reqwest::Client,
+    db: &Arc<Mutex<Database>>,
+    feed: &str,
+) -> Result<usize, String> {
+    let url = validate_https_public_url(feed)?;
+    let text = fetch_capped_text(client, &url).await?;
+    let db = Arc::clone(db);
+    tokio::task::spawn_blocking(move || {
+        let mut guard = db.lock().map_err(|_| "Database lock poisoned".to_string())?;
+        apply_feed(&mut guard, &text)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+pub fn apply_feed(db: &mut Database, text: &str) -> Result<usize, String> {
+    if let Ok(bundle) = serde_json::from_str::<RemoteCatalogBundle>(text) {
+        let mut count = 0;
+        for src in bundle.sources.iter().filter(|s| {
+            s.is_official
+                && is_valid_youtube_id(&s.youtube_id)
+                && is_official_channel(&s.channel_name)
+        }) {
+            count += usize::from(db.upsert_video_source(src).map_err(|e| e.to_string())?);
+        }
+        return Ok(count);
+    }
+    let file = CatalogFile::parse(text)?;
+    let applied = db.apply_catalog(&file).map_err(|e| e.to_string())?;
+    Ok(if applied { file.episode_count() } else { 0 })
 }

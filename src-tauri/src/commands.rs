@@ -6,12 +6,12 @@ use crate::db::Database;
 use crate::importer::import_payload;
 use crate::models::{
     CatalogPage, CatalogQuery, CharacterDetail, CharacterSummary, DashboardPayload, EpisodeDetail,
-    ImportReport, MaintenanceReport, MindMapPayload, OrderMode, Preferences, ProgressUpdateResult,
-    UniverseCodex,
+    EpisodeLinksInput, ImportReport, MaintenanceReport, MindMapPayload, OrderMode, Preferences, ProgressUpdateResult,
+    UniverseCodex, UserLinkEdit, UserVideo, OfficialFallbackLink,
 };
+use crate::providers::{parse_youtube_id, resolve_provider_url};
 use crate::verifier::{
-    build_safe_http_client, fetch_capped_text, run_maintenance, validate_https_public_url,
-    validate_official_external_url,
+    build_safe_http_client, fetch_capped_text, fetch_official_channel, run_maintenance, validate_https_public_url,
 };
 
 pub struct AppState {
@@ -188,13 +188,69 @@ pub async fn export_progress_json(state: State<'_, AppState>) -> Result<String, 
 
 #[tauri::command]
 pub async fn open_official_source(url: String) -> Result<(), String> {
-    let parsed = validate_official_external_url(&url)?;
+    let (_, parsed) = resolve_provider_url(&url)?;
     let target = parsed.to_string();
     tokio::task::spawn_blocking(move || {
         open::that_detached(&target).map_err(|e| format!("Could not open browser: {e}"))
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn save_episode_links(
+    state: State<'_, AppState>,
+    episode_id: String,
+    links: EpisodeLinksInput,
+) -> Result<(), String> {
+    let streams = links
+        .streams
+        .iter()
+        .filter(|s| !s.url.trim().is_empty())
+        .map(|s| {
+            let (provider, url) = resolve_provider_url(&s.url)?;
+            let note = s.note.as_deref().map(str::trim).filter(|n| !n.is_empty());
+            Ok(OfficialFallbackLink::new(provider, url.to_string(), note.map(str::to_string)))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+
+    let youtube = match links.youtube.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
+        None => None,
+        Some(raw) => {
+            let youtube_id = parse_youtube_id(raw)
+                .ok_or("That does not look like a YouTube video link or ID.")?;
+            let start_sec = links.start_sec.unwrap_or(0);
+            if start_sec < 0 || links.end_sec.is_some_and(|end| end <= start_sec) {
+                return Err("The end time must be after the start time.".to_string());
+            }
+            let client = build_safe_http_client(8)?;
+            Some(UserVideo {
+                channel_name: fetch_official_channel(&client, &youtube_id).await?,
+                youtube_id,
+                start_sec,
+                end_sec: links.end_sec,
+            })
+        }
+    };
+
+    run_db(&state, move |db| {
+        db.save_user_links(&episode_id, &UserLinkEdit { youtube, streams })
+            .map_err(|e| e.to_string())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn reset_episode_links(
+    state: State<'_, AppState>,
+    episode_id: String,
+) -> Result<(), String> {
+    run_db(&state, move |db| db.reset_user_links(&episode_id).map_err(|e| e.to_string())).await
+}
+
+#[tauri::command]
+pub async fn export_link_edits_json(state: State<'_, AppState>) -> Result<String, String> {
+    run_db(&state, |db| db.export_link_edits_json().map_err(|e| e.to_string())).await
 }
 
 #[tauri::command]

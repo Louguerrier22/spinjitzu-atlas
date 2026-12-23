@@ -1,15 +1,17 @@
+use std::collections::BTreeMap;
 use std::path::Path;
 use chrono::Utc;
 use rusqlite::{params, Connection, OptionalExtension};
 use thiserror::Error;
 
-use crate::catalog::{build_seed_catalog, build_verified_official_sources, SeedCatalog};
+use crate::catalog::{bundled_catalog, CatalogFile, CATALOG_SOURCE_PREFIX};
 use crate::encyclopedia::{build_seed_encyclopedia, SeedEncyclopedia};
 use crate::models::{
     ArcConnectionView, CatalogPage, CatalogQuery, Character, CharacterDetail,
     CharacterRelationView, CharacterSummary, Collection, DashboardPayload, EpisodeCard,
     EpisodeCastMember, EpisodeDetail, EraSummary, MindMapEdge, MindMapNode, MindMapPayload,
-    Minifigure, OfficialFallbackLink, OrderMode, Preferences, ProgressUpdateResult, VideoSource,
+    Minifigure, OfficialFallbackLink, OrderMode, Preferences, ProgressUpdateResult,
+    UserLinkEdit, VideoSource,
 };
 
 #[derive(Debug, Error)]
@@ -25,6 +27,9 @@ pub enum DbError {
 }
 
 pub type DbResult<T> = Result<T, DbError>;
+
+const USER_SOURCE_PREFIX: &str = "user-";
+const USER_SOURCE_PRIORITY: i32 = -1000;
 
 pub struct Database {
     conn: Connection,
@@ -179,6 +184,12 @@ impl Database {
                 PRIMARY KEY (from_character_id, to_character_id, relation)
             );
 
+            CREATE TABLE IF NOT EXISTS user_links (
+                episode_id TEXT PRIMARY KEY REFERENCES episodes(id) ON DELETE CASCADE,
+                links_json TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+
             CREATE INDEX IF NOT EXISTS idx_episodes_chrono ON episodes(chronological_order);
             CREATE INDEX IF NOT EXISTS idx_episodes_release ON episodes(release_order);
             CREATE INDEX IF NOT EXISTS idx_episodes_era ON episodes(era_id);
@@ -192,62 +203,24 @@ impl Database {
         )?;
 
         let mut db = Self { conn };
-        db.seed_if_needed()?;
-        db.seed_verified_sources_if_needed()?;
-        db.seed_encyclopedia_if_needed()?;
+        if db.apply_catalog(bundled_catalog())? {
+            db.apply_seed_encyclopedia(&build_seed_encyclopedia())?;
+        }
         Ok(db)
     }
 
-    fn seed_verified_sources_if_needed(&mut self) -> DbResult<()> {
-        let applied: i64 = self.conn.query_row(
-            "SELECT COUNT(*) FROM schema_migrations WHERE version = 2",
-            [],
-            |r| r.get(0),
-        )?;
-        if applied > 0 {
-            return Ok(());
-        }
-        let sources = build_verified_official_sources();
-        let tx = self.conn.transaction()?;
-        for src in &sources {
-            tx.execute(
-                "INSERT OR IGNORE INTO video_sources
-                 (id, episode_id, youtube_id, channel_name, language, is_official, is_compilation,
-                  start_sec, end_sec, status, last_verified_at, priority)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
-                params![
-                    src.id,
-                    src.episode_id,
-                    src.youtube_id,
-                    src.channel_name,
-                    src.language,
-                    src.is_official as i32,
-                    src.is_compilation as i32,
-                    src.start_sec,
-                    src.end_sec,
-                    src.status,
-                    src.last_verified_at,
-                    src.priority
-                ],
-            )?;
-        }
-        tx.execute(
-            "INSERT OR IGNORE INTO schema_migrations (version, applied_at) VALUES (2, ?1)",
-            params![Utc::now().to_rfc3339()],
-        )?;
-        tx.commit()?;
-        Ok(())
+    pub fn catalog_revision(&self) -> DbResult<i64> {
+        Ok(self
+            .meta("catalog_revision")?
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(0))
     }
 
-    fn seed_encyclopedia_if_needed(&mut self) -> DbResult<()> {
-        let count: i64 = self
+    fn meta(&self, key: &str) -> DbResult<Option<String>> {
+        Ok(self
             .conn
-            .query_row("SELECT COUNT(*) FROM characters", [], |r| r.get(0))?;
-        if count > 0 {
-            return Ok(());
-        }
-        let enc = build_seed_encyclopedia();
-        self.apply_seed_encyclopedia(&enc)
+            .query_row("SELECT value FROM maintenance_meta WHERE key = ?1", params![key], |r| r.get(0))
+            .optional()?)
     }
 
     fn apply_seed_encyclopedia(&mut self, enc: &SeedEncyclopedia) -> DbResult<()> {
@@ -305,30 +278,29 @@ impl Database {
         Ok(())
     }
 
-    fn seed_if_needed(&mut self) -> DbResult<()> {
-        let count: i64 = self
-            .conn
-            .query_row("SELECT COUNT(*) FROM episodes", [], |r| r.get(0))?;
-        if count > 0 {
-            return Ok(());
+    pub fn apply_catalog(&mut self, file: &CatalogFile) -> DbResult<bool> {
+        if file.revision <= self.catalog_revision()? {
+            return Ok(false);
         }
-        let seed = build_seed_catalog();
-        self.apply_seed_catalog(&seed)
-    }
-
-    fn apply_seed_catalog(&mut self, seed: &SeedCatalog) -> DbResult<()> {
+        let seed = file.to_seed();
         let tx = self.conn.transaction()?;
         for era in &seed.eras {
             tx.execute(
-                "INSERT OR REPLACE INTO eras (id, name, years, description, sort_order) VALUES (?1, ?2, ?3, ?4, ?5)",
+                "INSERT INTO eras (id, name, years, description, sort_order) VALUES (?1, ?2, ?3, ?4, ?5)
+                 ON CONFLICT(id) DO UPDATE SET name = excluded.name, years = excluded.years,
+                    description = excluded.description, sort_order = excluded.sort_order",
                 params![era.id, era.name, era.years, era.description, era.sort_order],
             )?;
         }
         for col in &seed.collections {
             tx.execute(
-                "INSERT OR REPLACE INTO collections
+                "INSERT INTO collections
                  (id, era_id, title, code, kind, release_year, canon_status, synopsis, chronological_rank, release_rank)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+                 ON CONFLICT(id) DO UPDATE SET era_id = excluded.era_id, title = excluded.title,
+                    code = excluded.code, kind = excluded.kind, release_year = excluded.release_year,
+                    canon_status = excluded.canon_status, synopsis = excluded.synopsis,
+                    chronological_rank = excluded.chronological_rank, release_rank = excluded.release_rank",
                 params![
                     col.id,
                     col.era_id,
@@ -346,10 +318,16 @@ impl Database {
         for ep in &seed.episodes {
             let links_json = serde_json::to_string(&ep.official_links)?;
             tx.execute(
-                "INSERT OR REPLACE INTO episodes
+                "INSERT INTO episodes
                  (id, collection_id, era_id, episode_number, code, title, synopsis, kind, canon_status,
                   release_date, duration_sec, chronological_order, release_order, availability_note, official_links_json)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)",
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
+                 ON CONFLICT(id) DO UPDATE SET collection_id = excluded.collection_id, era_id = excluded.era_id,
+                    episode_number = excluded.episode_number, code = excluded.code, title = excluded.title,
+                    synopsis = excluded.synopsis, kind = excluded.kind, canon_status = excluded.canon_status,
+                    release_date = excluded.release_date, duration_sec = excluded.duration_sec,
+                    chronological_order = excluded.chronological_order, release_order = excluded.release_order,
+                    availability_note = excluded.availability_note, official_links_json = excluded.official_links_json",
                 params![
                     ep.id,
                     ep.collection_id,
@@ -369,31 +347,17 @@ impl Database {
                 ],
             )?;
         }
+        tx.execute(
+            "DELETE FROM video_sources WHERE substr(id, 1, ?2) = ?1",
+            params![CATALOG_SOURCE_PREFIX, CATALOG_SOURCE_PREFIX.len() as i64],
+        )?;
         for src in &seed.sources {
-            tx.execute(
-                "INSERT OR REPLACE INTO video_sources
-                 (id, episode_id, youtube_id, channel_name, language, is_official, is_compilation,
-                  start_sec, end_sec, status, last_verified_at, priority)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
-                params![
-                    src.id,
-                    src.episode_id,
-                    src.youtube_id,
-                    src.channel_name,
-                    src.language,
-                    src.is_official as i32,
-                    src.is_compilation as i32,
-                    src.start_sec,
-                    src.end_sec,
-                    src.status,
-                    src.last_verified_at,
-                    src.priority
-                ],
-            )?;
+            Self::write_source(&tx, src)?;
         }
+        tx.execute("DELETE FROM arc_connections", [])?;
         for conn in &seed.connections {
             tx.execute(
-                "INSERT OR REPLACE INTO arc_connections (id, from_collection_id, to_collection_id, relation, summary)
+                "INSERT INTO arc_connections (id, from_collection_id, to_collection_id, relation, summary)
                  VALUES (?1, ?2, ?3, ?4, ?5)",
                 params![
                     conn.id,
@@ -404,12 +368,150 @@ impl Database {
                 ],
             )?;
         }
+        for (key, value) in [
+            ("catalog_revision", file.revision.to_string()),
+            ("catalog_updated_at", file.updated_at.clone()),
+        ] {
+            tx.execute(
+                "INSERT OR REPLACE INTO maintenance_meta (key, value) VALUES (?1, ?2)",
+                params![key, value],
+            )?;
+        }
+        tx.commit()?;
+        Ok(true)
+    }
+
+    fn write_source(conn: &Connection, src: &VideoSource) -> DbResult<()> {
+        conn.execute(
+            "INSERT OR REPLACE INTO video_sources
+             (id, episode_id, youtube_id, channel_name, language, is_official, is_compilation,
+              start_sec, end_sec, status, last_verified_at, priority)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+            params![
+                src.id,
+                src.episode_id,
+                src.youtube_id,
+                src.channel_name,
+                src.language,
+                src.is_official as i32,
+                src.is_compilation as i32,
+                src.start_sec,
+                src.end_sec,
+                src.status,
+                src.last_verified_at,
+                src.priority
+            ],
+        )?;
+        Ok(())
+    }
+
+    fn map_source(r: &rusqlite::Row<'_>) -> rusqlite::Result<VideoSource> {
+        Ok(VideoSource {
+            id: r.get("id")?,
+            episode_id: r.get("episode_id")?,
+            youtube_id: r.get("youtube_id")?,
+            channel_name: r.get("channel_name")?,
+            language: r.get("language")?,
+            is_official: r.get::<_, i32>("is_official")? != 0,
+            is_compilation: r.get::<_, i32>("is_compilation")? != 0,
+            start_sec: r.get("start_sec")?,
+            end_sec: r.get("end_sec")?,
+            status: r.get("status")?,
+            last_verified_at: r.get("last_verified_at")?,
+            priority: r.get("priority")?,
+        })
+    }
+
+    fn require_episode(&self, episode_id: &str) -> DbResult<()> {
+        self.conn
+            .query_row("SELECT 1 FROM episodes WHERE id = ?1", params![episode_id], |_| Ok(()))
+            .optional()?
+            .ok_or_else(|| DbError::NotFound(episode_id.to_string()))
+    }
+
+    pub fn save_user_links(&mut self, episode_id: &str, edit: &UserLinkEdit) -> DbResult<()> {
+        self.require_episode(episode_id)?;
+        let source_id = format!("{USER_SOURCE_PREFIX}{episode_id}");
+        let default_json: String = self.conn.query_row(
+            "SELECT official_links_json FROM episodes WHERE id = ?1",
+            params![episode_id],
+            |r| r.get(0),
+        )?;
+        let defaults: Vec<OfficialFallbackLink> = serde_json::from_str(&default_json)?;
+        let now = Utc::now().to_rfc3339();
+        let tx = self.conn.transaction()?;
+        tx.execute("DELETE FROM video_sources WHERE id = ?1", params![source_id])?;
+        if let Some(video) = &edit.youtube {
+            Self::write_source(
+                &tx,
+                &VideoSource {
+                    id: source_id,
+                    episode_id: episode_id.to_string(),
+                    youtube_id: video.youtube_id.clone(),
+                    channel_name: video.channel_name.clone(),
+                    language: "en".to_string(),
+                    is_official: true,
+                    is_compilation: video.end_sec.is_some(),
+                    start_sec: video.start_sec,
+                    end_sec: video.end_sec,
+                    status: "available".to_string(),
+                    last_verified_at: Some(now.clone()),
+                    priority: USER_SOURCE_PRIORITY,
+                },
+            )?;
+        }
+        if edit.streams == defaults {
+            tx.execute("DELETE FROM user_links WHERE episode_id = ?1", params![episode_id])?;
+        } else {
+            tx.execute(
+                "INSERT OR REPLACE INTO user_links (episode_id, links_json, updated_at) VALUES (?1, ?2, ?3)",
+                params![episode_id, serde_json::to_string(&edit.streams)?, now],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub fn reset_user_links(&mut self, episode_id: &str) -> DbResult<()> {
+        let tx = self.conn.transaction()?;
+        tx.execute("DELETE FROM user_links WHERE episode_id = ?1", params![episode_id])?;
         tx.execute(
-            "INSERT OR IGNORE INTO schema_migrations (version, applied_at) VALUES (1, ?1)",
-            params![Utc::now().to_rfc3339()],
+            "DELETE FROM video_sources WHERE id = ?1",
+            params![format!("{USER_SOURCE_PREFIX}{episode_id}")],
         )?;
         tx.commit()?;
         Ok(())
+    }
+
+    pub fn export_link_edits_json(&self) -> DbResult<String> {
+        let mut edits: BTreeMap<String, serde_json::Map<String, serde_json::Value>> = BTreeMap::new();
+        for src in self.list_all_sources()? {
+            if src.id.starts_with(USER_SOURCE_PREFIX) {
+                edits.entry(src.episode_id).or_default().insert(
+                    "youtube".into(),
+                    serde_json::json!({ "id": src.youtube_id, "start": src.start_sec, "end": src.end_sec }),
+                );
+            }
+        }
+        let mut stmt = self.conn.prepare("SELECT episode_id, links_json FROM user_links")?;
+        let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
+        for row in rows {
+            let (episode_id, json) = row?;
+            let links: Vec<OfficialFallbackLink> = serde_json::from_str(&json)?;
+            let streams: Vec<_> = links
+                .iter()
+                .map(|l| serde_json::json!({ "on": l.key, "url": l.url, "note": l.note }))
+                .collect();
+            edits
+                .entry(episode_id)
+                .or_default()
+                .insert("streams".into(), streams.into());
+        }
+        Ok(serde_json::to_string_pretty(&serde_json::json!({
+            "kind": "spinjitzu-atlas-link-edits",
+            "base_revision": self.catalog_revision()?,
+            "episodes": edits
+        }))?)
     }
 
     pub fn get_preferences(&self) -> DbResult<Preferences> {
@@ -452,15 +554,7 @@ impl Database {
     }
 
     pub fn get_last_verified_at(&self) -> DbResult<Option<String>> {
-        let val = self
-            .conn
-            .query_row(
-                "SELECT value FROM maintenance_meta WHERE key = 'last_verified_at'",
-                [],
-                |r| r.get::<_, String>(0),
-            )
-            .optional()?;
-        Ok(val)
+        self.meta("last_verified_at")
     }
 
     pub fn set_last_verified_at(&self, timestamp: &str) -> DbResult<()> {
@@ -490,34 +584,18 @@ impl Database {
             e.chronological_order,
             e.release_order,
             e.availability_note,
-            (
-                SELECT vs.youtube_id FROM video_sources vs
-                WHERE vs.episode_id = e.id AND vs.is_official = 1 AND vs.status = 'available'
-                ORDER BY CASE WHEN vs.language = 'en' THEN 0 ELSE 1 END, vs.priority ASC
-                LIMIT 1
-            ) AS primary_youtube_id,
-            COALESCE((
-                SELECT vs.start_sec FROM video_sources vs
-                WHERE vs.episode_id = e.id AND vs.is_official = 1 AND vs.status = 'available'
-                ORDER BY CASE WHEN vs.language = 'en' THEN 0 ELSE 1 END, vs.priority ASC
-                LIMIT 1
-            ), 0) AS primary_start_sec,
-            (
-                SELECT vs.end_sec FROM video_sources vs
-                WHERE vs.episode_id = e.id AND vs.is_official = 1 AND vs.status = 'available'
-                ORDER BY CASE WHEN vs.language = 'en' THEN 0 ELSE 1 END, vs.priority ASC
-                LIMIT 1
-            ) AS primary_end_sec,
-            COALESCE((
-                SELECT vs.is_compilation FROM video_sources vs
-                WHERE vs.episode_id = e.id AND vs.is_official = 1 AND vs.status = 'available'
-                ORDER BY CASE WHEN vs.language = 'en' THEN 0 ELSE 1 END, vs.priority ASC
-                LIMIT 1
-            ), 0) AS is_compilation,
+            ps.youtube_id AS primary_youtube_id,
+            COALESCE(ps.start_sec, 0) AS primary_start_sec,
+            ps.end_sec AS primary_end_sec,
+            COALESCE(ps.is_compilation, 0) AS is_compilation,
             (
                 SELECT COUNT(*) FROM video_sources vs
                 WHERE vs.episode_id = e.id AND vs.status = 'broken'
             ) AS broken_count,
+            COALESCE(ul.links_json, e.official_links_json) AS links_json,
+            (ul.episode_id IS NOT NULL OR EXISTS (
+                SELECT 1 FROM video_sources vs WHERE vs.id = 'user-' || e.id
+            )) AS links_edited,
             wp.local_file_path,
             COALESCE(wp.position_sec, 0) AS position_sec,
             COALESCE(wp.watched, 0) AS watched,
@@ -526,7 +604,18 @@ impl Database {
         JOIN collections c ON c.id = e.collection_id
         JOIN eras er ON er.id = e.era_id
         LEFT JOIN watch_progress wp ON wp.episode_id = e.id
+        LEFT JOIN user_links ul ON ul.episode_id = e.id
+        LEFT JOIN video_sources ps ON ps.id = (
+            SELECT vs.id FROM video_sources vs
+            WHERE vs.episode_id = e.id AND vs.is_official = 1 AND vs.status = 'available'
+            ORDER BY CASE WHEN vs.language = 'en' THEN 0 ELSE 1 END, vs.priority ASC
+            LIMIT 1
+        )
         "
+    }
+
+    fn parse_links(json: &str) -> Vec<OfficialFallbackLink> {
+        serde_json::from_str(json).unwrap_or_default()
     }
 
     fn map_episode_row(r: &rusqlite::Row<'_>) -> rusqlite::Result<EpisodeCard> {
@@ -544,7 +633,17 @@ impl Database {
             "unavailable".to_string()
         };
 
+        let links_json: String = r.get("links_json")?;
+        let mut platforms: Vec<String> = primary_youtube_id.iter().map(|_| "youtube".to_string()).collect();
+        for link in Self::parse_links(&links_json) {
+            if !platforms.contains(&link.key) {
+                platforms.push(link.key);
+            }
+        }
+
         Ok(EpisodeCard {
+            platforms,
+            links_edited: r.get("links_edited")?,
             id: r.get("id")?,
             collection_id: r.get("collection_id")?,
             collection_title: r.get("collection_title")?,
@@ -691,8 +790,21 @@ impl Database {
             watched_episodes,
             available_episodes,
             last_verified_at: self.get_last_verified_at()?,
+            catalog_updated_at: self.meta("catalog_updated_at")?,
+            edited_links: self.count_link_edits()?,
             preferences,
         })
+    }
+
+    fn count_link_edits(&self) -> DbResult<i64> {
+        Ok(self.conn.query_row(
+            "SELECT COUNT(*) FROM (
+                SELECT episode_id FROM user_links
+                UNION SELECT episode_id FROM video_sources WHERE id = 'user-' || episode_id
+             )",
+            [],
+            |r| r.get(0),
+        )?)
     }
 
     pub fn query_episodes(&self, query: &CatalogQuery) -> DbResult<CatalogPage> {
@@ -746,6 +858,14 @@ impl Database {
                 ),
                 "unavailable" => clauses.push(
                     "(NOT EXISTS (SELECT 1 FROM video_sources vs WHERE vs.episode_id = e.id AND vs.is_official = 1 AND vs.status = 'available') AND COALESCE(wp.local_file_path, '') = '')"
+                        .to_string(),
+                ),
+                "edited" => clauses.push(
+                    "(EXISTS (SELECT 1 FROM user_links ul WHERE ul.episode_id = e.id) OR EXISTS (SELECT 1 FROM video_sources vs WHERE vs.id = 'user-' || e.id))"
+                        .to_string(),
+                ),
+                "broken" => clauses.push(
+                    "EXISTS (SELECT 1 FROM video_sources vs WHERE vs.episode_id = e.id AND vs.status = 'broken')"
                         .to_string(),
                 ),
                 _ => {}
@@ -815,11 +935,12 @@ impl Database {
             .ok_or_else(|| DbError::NotFound(episode_id.to_string()))?;
 
         let links_json: String = self.conn.query_row(
-            "SELECT official_links_json FROM episodes WHERE id = ?1",
+            "SELECT COALESCE(ul.links_json, e.official_links_json)
+             FROM episodes e LEFT JOIN user_links ul ON ul.episode_id = e.id WHERE e.id = ?1",
             params![episode_id],
             |r| r.get(0),
         )?;
-        let official_links: Vec<OfficialFallbackLink> = serde_json::from_str(&links_json)?;
+        let official_links = Self::parse_links(&links_json);
 
         let mut src_stmt = self.conn.prepare(
             "
@@ -831,22 +952,7 @@ impl Database {
             ",
         )?;
         let sources = src_stmt
-            .query_map(params![episode_id], |r| {
-                Ok(VideoSource {
-                    id: r.get(0)?,
-                    episode_id: r.get(1)?,
-                    youtube_id: r.get(2)?,
-                    channel_name: r.get(3)?,
-                    language: r.get(4)?,
-                    is_official: r.get::<_, i32>(5)? != 0,
-                    is_compilation: r.get::<_, i32>(6)? != 0,
-                    start_sec: r.get(7)?,
-                    end_sec: r.get(8)?,
-                    status: r.get(9)?,
-                    last_verified_at: r.get(10)?,
-                    priority: r.get(11)?,
-                })
-            })?
+            .query_map(params![episode_id], Self::map_source)?
             .collect::<Result<Vec<_>, _>>()?;
 
         let mut conn_stmt = self.conn.prepare(
@@ -1309,14 +1415,7 @@ impl Database {
     }
 
     pub fn set_watched(&self, episode_id: &str, watched: bool) -> DbResult<()> {
-        let exists: bool = self
-            .conn
-            .query_row("SELECT 1 FROM episodes WHERE id = ?1", params![episode_id], |_| Ok(true))
-            .optional()?
-            .unwrap_or(false);
-        if !exists {
-            return Err(DbError::NotFound(episode_id.to_string()));
-        }
+        self.require_episode(episode_id)?;
         let now = Utc::now().to_rfc3339();
         self.conn.execute(
             "
@@ -1414,14 +1513,7 @@ impl Database {
     }
 
     pub fn set_local_file_path(&self, episode_id: &str, path: Option<&str>) -> DbResult<()> {
-        let exists: bool = self
-            .conn
-            .query_row("SELECT 1 FROM episodes WHERE id = ?1", params![episode_id], |_| Ok(true))
-            .optional()?
-            .unwrap_or(false);
-        if !exists {
-            return Err(DbError::NotFound(episode_id.to_string()));
-        }
+        self.require_episode(episode_id)?;
         let cleaned = path.map(str::trim).filter(|s| !s.is_empty());
         self.conn.execute(
             "
@@ -1442,22 +1534,7 @@ impl Database {
              FROM video_sources",
         )?;
         let rows = stmt
-            .query_map([], |r| {
-                Ok(VideoSource {
-                    id: r.get(0)?,
-                    episode_id: r.get(1)?,
-                    youtube_id: r.get(2)?,
-                    channel_name: r.get(3)?,
-                    language: r.get(4)?,
-                    is_official: r.get::<_, i32>(5)? != 0,
-                    is_compilation: r.get::<_, i32>(6)? != 0,
-                    start_sec: r.get(7)?,
-                    end_sec: r.get(8)?,
-                    status: r.get(9)?,
-                    last_verified_at: r.get(10)?,
-                    priority: r.get(11)?,
-                })
-            })?
+            .query_map([], Self::map_source)?
             .collect::<Result<Vec<_>, _>>()?;
         Ok(rows)
     }
@@ -1479,26 +1556,7 @@ impl Database {
         if !exists {
             return Ok(false);
         }
-        self.conn.execute(
-            "INSERT OR REPLACE INTO video_sources
-             (id, episode_id, youtube_id, channel_name, language, is_official, is_compilation,
-              start_sec, end_sec, status, last_verified_at, priority)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
-            params![
-                src.id,
-                src.episode_id,
-                src.youtube_id,
-                src.channel_name,
-                src.language,
-                src.is_official as i32,
-                src.is_compilation as i32,
-                src.start_sec,
-                src.end_sec,
-                src.status,
-                src.last_verified_at,
-                src.priority
-            ],
-        )?;
+        Self::write_source(&self.conn, src)?;
         Ok(true)
     }
 

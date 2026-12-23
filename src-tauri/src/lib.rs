@@ -5,6 +5,7 @@ pub mod db;
 pub mod encyclopedia;
 pub mod importer;
 pub mod models;
+pub mod providers;
 pub mod verifier;
 
 use std::sync::{Arc, Mutex};
@@ -83,6 +84,9 @@ pub fn run() {
             commands::import_timeline_url,
             commands::export_progress_json,
             commands::open_official_source,
+            commands::save_episode_links,
+            commands::reset_episode_links,
+            commands::export_link_edits_json,
             commands::list_characters,
             commands::get_character_detail,
             commands::get_mind_map,
