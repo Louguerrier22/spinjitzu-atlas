@@ -281,6 +281,7 @@ const UNIFORMS = ["time", "aspect", "progress", "seed", "count", "palette"] as c
 interface Program {
   handle: WebGLProgram;
   spots: Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null> | null;
+  broken: boolean;
 }
 
 interface Renderer {
@@ -305,14 +306,17 @@ function build(gl: WebGLRenderingContext, fragment: string): Program {
   }
   gl.bindAttribLocation(program, 0, "corner");
   gl.linkProgram(program);
-  return { handle: program, spots: null };
+  return { handle: program, spots: null, broken: false };
 }
 
 function isReady({ gl, parallel }: Renderer, program: Program): boolean {
   if (program.spots) return true;
+  if (program.broken) return false;
   if (parallel && !gl.getProgramParameter(program.handle, parallel.COMPLETION_STATUS_KHR)) return false;
   if (!gl.getProgramParameter(program.handle, gl.LINK_STATUS)) {
-    if (!gl.isContextLost()) console.error(gl.getProgramInfoLog(program.handle));
+    if (gl.isContextLost()) return false;
+    console.error(gl.getProgramInfoLog(program.handle));
+    program.broken = true;
     return false;
   }
   program.spots = Object.fromEntries(UNIFORMS.map((name) => [name, gl.getUniformLocation(program.handle, name)])) as Program["spots"];
@@ -341,7 +345,7 @@ export function rgb(color: string): [number, number, number] {
 
 export function paint(target: CanvasRenderingContext2D, shot: Shot): boolean {
   if (renderer === undefined) renderer = createRenderer();
-  if (!renderer) return false;
+  if (!renderer) return true;
   const { canvas, gl, programs } = renderer;
   const { effect, colors, width, height, time = 0, progress = 0, seed = 0 } = shot;
   if (canvas.width < width || canvas.height < height) {
@@ -349,7 +353,7 @@ export function paint(target: CanvasRenderingContext2D, shot: Shot): boolean {
     canvas.height = Math.max(canvas.height, height);
   }
   const program = programs[effect];
-  if (!isReady(renderer, program)) return false;
+  if (!isReady(renderer, program)) return program.broken;
   const at = (name: (typeof UNIFORMS)[number]) => program.spots![name];
   gl.viewport(0, 0, width, height);
   gl.useProgram(program.handle);

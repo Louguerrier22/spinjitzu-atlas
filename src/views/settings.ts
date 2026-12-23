@@ -9,6 +9,10 @@ import { fill, h } from "../ui/dom";
 import { attempt, notify } from "../ui/feedback";
 import { servicePicker } from "./servicePicker";
 
+const LDRAW_AUTHORS =
+  "Alex Taylor, Christian Neumann, Donald Sutter, Evert-Jan Boer, Gerald Lasser, James Jessiman, Magnus Forsberg, Mark Kennedy, Steve Bliss";
+const SOUND_AUTHORS = "SketchMan3, florianreichelt, BennettFilmTeacher, vonz, Qvantor and oldedgar";
+
 export function createSettings(app: App) {
   const shell = createDialog("settings-dialog");
 
@@ -192,6 +196,17 @@ export function createSettings(app: App) {
     );
   }
 
+  function credits(): HTMLElement {
+    return h(
+      "details",
+      { class: "panel" },
+      h("summary", {}, "Credits"),
+      h("p", {}, `The moving minifigures are pictures of 3D parts from the LDraw library (library.ldraw.org), posed and coloured by this project. Part authors: ${LDRAW_AUTHORS}. Licence: CC BY 4.0 (creativecommons.org/licenses/by/4.0).`),
+      h("p", {}, `Sounds, all CC0: ${SOUND_AUTHORS}.`),
+      h("p", {}, "Minifigure names, sets and photos: Rebrickable (rebrickable.com)."),
+    );
+  }
+
   const openLibrary = () => {
     shell.close();
     return app.openLinkLibrary();
@@ -219,6 +234,7 @@ export function createSettings(app: App) {
           }),
         ),
       ),
+      credits(),
       meta(
         "Spinjitzu Atlas is an unofficial, non-commercial, MIT open-source fan companion. LEGO®, NINJAGO®, the Minifigure and SPINJITZU® are trademarks of The LEGO Group, which does not sponsor, authorize or endorse this app. No videos or official logos are hosted or downloaded.",
       ),

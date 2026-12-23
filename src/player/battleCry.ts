@@ -1,7 +1,8 @@
 const CRY_KEY = "spinjitzu_battle_cry";
 const NAME_KEY = "spinjitzu_battle_cry_name";
 const LONGEST_SECONDS = 6;
-export const RECORD_MS = 2500;
+const QUIETEST_PEAK = 0.03;
+const RECORD_MS = 2500;
 const LARGEST_BYTES = 1_500_000;
 
 export function cryName(): string | null {
@@ -23,6 +24,10 @@ function encode(bytes: Uint8Array): string {
   return btoa(text);
 }
 
+export function peakOf(clip: Pick<AudioBuffer, "getChannelData">): number {
+  return clip.getChannelData(0).reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 0);
+}
+
 export async function loadCry(ctx: AudioContext): Promise<AudioBuffer | null> {
   const encoded = localStorage.getItem(CRY_KEY);
   if (!encoded) return null;
@@ -38,29 +43,33 @@ export async function recordCry(ctx: AudioContext): Promise<void> {
   const microphone = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => {
     throw new Error("The app could not use your microphone.");
   });
-  const recorder = new MediaRecorder(microphone);
-  const parts: Blob[] = [];
-  recorder.ondataavailable = ({ data }) => parts.push(data);
-  const finished = new Promise((done) => {
-    recorder.onstop = done;
-  });
-  recorder.start();
-  window.setTimeout(() => recorder.stop(), RECORD_MS);
-  await finished;
-  microphone.getTracks().forEach((track) => track.stop());
-  await saveCry(ctx, new File(parts, "Your voice"));
+  try {
+    const recorder = new MediaRecorder(microphone);
+    const parts: Blob[] = [];
+    recorder.ondataavailable = ({ data }) => parts.push(data);
+    const finished = new Promise((done) => {
+      recorder.onstop = done;
+    });
+    recorder.start();
+    window.setTimeout(() => recorder.state !== "inactive" && recorder.stop(), RECORD_MS);
+    await finished;
+    await saveCry(ctx, new File(parts, "Your voice"));
+  } finally {
+    microphone.getTracks().forEach((track) => track.stop());
+  }
 }
 
 export async function saveCry(ctx: AudioContext, file: File): Promise<void> {
   if (file.size > LARGEST_BYTES) throw new Error("That file is too big. Use a clip under 1.5 MB.");
   const bytes = new Uint8Array(await file.arrayBuffer());
-  let seconds: number;
+  let clip: AudioBuffer;
   try {
-    seconds = (await ctx.decodeAudioData(bytes.slice().buffer)).duration;
+    clip = await ctx.decodeAudioData(bytes.slice().buffer);
   } catch {
     throw new Error("That file is not a sound this app can play. Try an MP3 or WAV.");
   }
-  if (seconds > LONGEST_SECONDS) throw new Error(`Use a clip of ${LONGEST_SECONDS} seconds or less.`);
+  if (peakOf(clip) < QUIETEST_PEAK) throw new Error("That was too quiet to hear. Check the microphone and shout louder.");
+  if (clip.duration > LONGEST_SECONDS) throw new Error(`Use a clip of ${LONGEST_SECONDS} seconds or less.`);
   localStorage.setItem(CRY_KEY, encode(bytes));
   localStorage.setItem(NAME_KEY, file.name);
 }

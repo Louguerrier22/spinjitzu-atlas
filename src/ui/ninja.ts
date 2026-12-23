@@ -22,20 +22,21 @@ const MIDDLE = 46;
 
 let sheet: HTMLImageElement | null = null;
 
-export function frameOf(hero: Hero, act: Action, at: number): Frame {
+function frameOf(hero: Hero, act: Action, at: number): Frame {
   const strip = (frames as unknown as Sheet)[hero][act];
   if (!strip) throw new Error(`${hero} has no ${act}`);
   return strip[Math.floor((((at % 1) + 1) % 1) * strip.length)];
 }
 
-export function drawNinja(ctx: CanvasRenderingContext2D, hero: Hero, pose: Pose): void {
+export function drawNinja(ctx: CanvasRenderingContext2D, hero: Hero, pose: Pose): boolean {
   if (!sheet) {
     sheet = new Image();
     sheet.decoding = "async";
     sheet.src = SHEET_URL;
   }
   const { x, y, act, at = 0, face = 1, turn = 0, ground = y } = pose;
-  if (!sheet.complete || sheet.naturalWidth === 0) return;
+  if (!sheet.complete) return false;
+  if (sheet.naturalWidth === 0) return true;
   if (ground !== null) {
     const lift = Math.max(0, Math.min(1, (ground - y) / 60));
     ctx.fillStyle = `rgb(12 16 34 / ${0.36 * (1 - lift)})`;
@@ -55,6 +56,7 @@ export function drawNinja(ctx: CanvasRenderingContext2D, hero: Hero, pose: Pose)
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(sheet, sx, sy, width, height, left, top, width, height);
   ctx.restore();
+  return true;
 }
 
 export function throwingStar(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, turn: number): void {

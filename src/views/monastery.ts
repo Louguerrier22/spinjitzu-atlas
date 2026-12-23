@@ -103,7 +103,7 @@ interface Moment {
   t: number;
 }
 
-export function momentOf(hero: Hero, time: number): Moment {
+function momentOf(hero: Hero, time: number): Moment {
   const beats = ROUTINES[hero];
   let left = time % beats.reduce((sum, [seconds]) => sum + seconds, 0);
   for (const [beat, [seconds, act]] of beats.entries()) {
@@ -181,19 +181,20 @@ function petals(ctx: Brush, time: number): void {
 export function monasteryScene(): HTMLCanvasElement {
   const patch = document.createElement("canvas").getContext("2d");
 
-  const storm = (ctx: Brush, look: { effect: Effect; colors: string[] }, box: Box, time: number, scale: number, seed: number) => {
-    if (!patch) return;
+  const storm = (ctx: Brush, look: { effect: Effect; colors: string[] }, box: Box, time: number, scale: number, seed: number): boolean => {
+    if (!patch) return true;
     patch.clearRect(0, 0, patch.canvas.width, patch.canvas.height);
     const size = { width: Math.ceil(box.width * scale), height: Math.ceil(box.tall * scale) };
     if (patch.canvas.width < size.width || patch.canvas.height < size.height) {
       patch.canvas.width = Math.max(patch.canvas.width, size.width);
       patch.canvas.height = Math.max(patch.canvas.height, size.height);
     }
-    paint(patch, { ...look, ...size, time, seed });
+    const settled = paint(patch, { ...look, ...size, time, seed });
     ctx.drawImage(patch.canvas, 0, 0, size.width, size.height, box.x - box.width / 2, box.foot - box.tall * 0.955, box.width, box.tall);
+    return settled;
   };
 
-  const creation = (ctx: Brush, time: number, scale: number) => {
+  const creation = (ctx: Brush, time: number, scale: number): boolean => {
     const at = { x: 1006, foot: 356, width: 330, tall: 340 };
     const bricks = Array.from({ length: 26 }, (_, i) => {
       const rise = (i * 0.618 + time * (0.05 + (i % 4) * 0.012)) % 1;
@@ -217,8 +218,9 @@ export function monasteryScene(): HTMLCanvasElement {
       ctx.globalAlpha = 1;
     };
     drawBricks(false);
-    storm(ctx, { effect: "creation", colors: CREATION }, at, time, scale, 4);
+    const settled = storm(ctx, { effect: "creation", colors: CREATION }, at, time, scale, 4);
     drawBricks(true);
+    return settled;
   };
 
   const extras = (ctx: Brush, time: number) => {
@@ -237,12 +239,12 @@ export function monasteryScene(): HTMLCanvasElement {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.setTransform(scale, 0, 0, scale, -STAGE.left * scale, 0);
-    creation(ctx, time, scale);
+    let settled = creation(ctx, time, scale);
     targetPost(ctx, ZANE.target, GROUND.lawn);
     for (let i = 0; i < 3; i += 1) brick(ctx, 886 + i * 8 - 6, GROUND.terrace - 3 - (i % 2) * 5, 6, 0, ["#8d7a62", "#a08c70", "#77664f"][i]);
     for (const hero of DRAW_ORDER) {
       const { pose, beat, t } = momentOf(hero, time);
-      drawNinja(ctx, hero, pose);
+      settled = drawNinja(ctx, hero, pose) && settled;
       if (hero === "lloyd" && beat === AIRJITZU_BEAT) {
         ctx.globalAlpha = Math.min(1, arc(t) * 5) * 0.92;
         storm(ctx, { effect: "tornado", colors: TEAM.lloyd }, { x: pose.x, foot: pose.y + 14, width: 130, tall: 128 }, time * 1.5, scale, 2);
@@ -251,5 +253,6 @@ export function monasteryScene(): HTMLCanvasElement {
     }
     extras(ctx, time);
     petals(ctx, time);
+    return settled;
   }, SCENE_FRAME_MS);
 }
