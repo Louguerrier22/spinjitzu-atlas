@@ -13,6 +13,7 @@ Pick up where you left off. Watch your heroes level up. Never lose your place ag
 ![Episodes](https://img.shields.io/badge/episodes-363-f59e0b?style=for-the-badge)
 ![Realms](https://img.shields.io/badge/realms-16-7c3aed?style=for-the-badge)
 ![Heroes and villains](https://img.shields.io/badge/characters-23-dc2626?style=for-the-badge)
+![Minifigures](https://img.shields.io/badge/minifigures-1%2C075-2563eb?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-MIT-15803d?style=for-the-badge)
 
 [What it does](#what-it-does) · [Where episodes play](#where-episodes-play) · [Install](#install) · [For parents](#for-parents) · [Help out](#help-out)
@@ -37,7 +38,7 @@ Spinjitzu Atlas puts all of it in one place, from the 2011 pilots to *Dragons Ri
     <td width="50%" valign="top">
       <img src="docs/screenshots/heroes.gif" alt="Kai, Nya and Lloyd spinning out of red, blue and green tornadoes" />
       <h3>Heroes unlock as you watch</h3>
-      All 23 characters spin in with their own element. Watch their episodes to level them up, and tick off the minifigures you own.
+      All 23 characters spin in with their own element. Watch their episodes to level them up.
     </td>
   </tr>
   <tr>
@@ -74,6 +75,8 @@ Spinjitzu Atlas puts all of it in one place, from the 2011 pilots to *Dragons Ri
     <td valign="top"><b>Fix a link yourself.</b> Change where any episode opens. Your version stays, and one click brings the original back.</td>
   </tr>
 </table>
+
+**Track your LEGO too.** The Toybox lists all 1,075 Ninjago minifigures from 2011 to 2026, with pictures and the sets they came in. Star the ones you own and see what is missing.
 
 ## Where episodes play
 
@@ -126,6 +129,7 @@ Already watched a few seasons? The welcome tour asks where you are and catches y
 - **No account, and nothing about your child is sent to us.** Watch history stays in a file on your computer.
 - **Only official videos.** The app refuses videos that are not from LEGO or its partners.
 - **YouTube is still YouTube.** Videos come from YouTube's privacy-enhanced player. YouTube shows its own title and logo, and decides whether to show ads.
+- **Minifigure pictures** load from [Rebrickable](https://rebrickable.com/), a LEGO fan database.
 - **Too much spinning?** Turn on Calm mode in Settings and the animations stop. The app also follows your computer's reduced-motion setting.
 
 ## Help out
@@ -143,4 +147,4 @@ It is made with Rust, Tauri, SQLite and plain TypeScript. Even the tornado is dr
 
 ## The small print
 
-Spinjitzu Atlas is an unofficial, free, [MIT-licensed](LICENSE) fan project. LEGO®, NINJAGO®, the Minifigure and SPINJITZU® are trademarks of the LEGO Group, which does not sponsor, authorize or endorse it. The app hosts and downloads no episodes. More in [LEGAL.md](LEGAL.md).
+Spinjitzu Atlas is an unofficial, free, [MIT-licensed](LICENSE) fan project. LEGO®, NINJAGO®, the Minifigure and SPINJITZU® are trademarks of the LEGO Group, which does not sponsor, authorize or endorse it. The app hosts and downloads no episodes. Minifigure data comes from [Rebrickable](https://rebrickable.com/downloads/). More in [LEGAL.md](LEGAL.md).

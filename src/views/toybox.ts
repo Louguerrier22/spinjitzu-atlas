@@ -1,7 +1,7 @@
 import { api } from "../api";
 import type { App } from "../app";
-import { getMinifigUnlockLevel, getOwnedMinifigs, toggleOwnedMinifig } from "../assets";
-import type { CharacterDetail, CharacterSummary, Minifigure } from "../types";
+import { countOwned, loadMinifigures, ownedFigures } from "../minifigures";
+import type { CharacterSummary } from "../types";
 import {
   actions,
   button,
@@ -9,7 +9,6 @@ import {
   emptyState,
   meta,
   panel,
-  pill,
   portrait,
   progressBar,
   searchInput,
@@ -17,8 +16,11 @@ import {
   staggered,
 } from "../ui/components";
 import { fill, h } from "../ui/dom";
-import { attempt, burstStuds, prefersCalm } from "../ui/feedback";
+import { attempt, playEntrance, prefersCalm } from "../ui/feedback";
+import { createCollectionView, figureCard } from "./collection";
 import { shades, spinIn, vortex } from "../ui/spinjitzu";
+
+const FIGURES_IN_PROFILE = 6;
 
 const FACTIONS = [
   { id: "all", label: "Everyone" },
@@ -27,22 +29,6 @@ const FACTIONS = [
   { id: "monastery", label: "Monastery" },
   { id: "villain", label: "Villains" },
 ] as const;
-
-function ownButton(figId: string): HTMLButtonElement {
-  const el = button({
-    label: "I own it",
-    icon: "star",
-    small: true,
-    pressed: getOwnedMinifigs().has(figId),
-    onClick: () => {
-      const owned = toggleOwnedMinifig(figId);
-      el.setAttribute("aria-pressed", String(owned));
-      if (owned) burstStuds(el);
-    },
-  });
-  el.classList.add("btn-own");
-  return el;
-}
 
 function characterCard(app: App, item: CharacterSummary): HTMLElement {
   const { character: ch, unlocked } = item;
@@ -76,7 +62,6 @@ function characterCard(app: App, item: CharacterSummary): HTMLElement {
       h("h3", { class: "tile-title" }, ch.name),
       meta(unlocked ? `${ch.element === "None" ? ch.faction : ch.element} · ${item.watched_appearances} episodes` : `Unlocks in ${ch.first_appearance.split("—")[0].trim()}`),
       unlocked && progressBar(item.xp_in_level, item.xp_for_next, "Progress to next level"),
-      unlocked && ownButton(`char:${ch.id}`),
     ),
   );
 }
@@ -116,26 +101,41 @@ export function createToyboxView(host: HTMLElement, app: App) {
     ),
   );
 
+  const collection = createCollectionView(app);
+  let tab: "heroes" | "figures" = "heroes";
+
+  const render = () => {
+    const body = tab === "heroes" ? h("div", { class: "stack-lg" }, toolbar, shelf) : collection.host;
+    fill(
+      host,
+      segmented(
+        "Toybox",
+        [
+          { id: "heroes", label: "Heroes", icon: "toybox" },
+          { id: "figures", label: "Minifigures", icon: "star" },
+        ],
+        tab,
+        (id) => {
+          tab = id;
+          render();
+          playEntrance(body);
+        },
+      ),
+      body,
+    );
+    return tab === "heroes" ? load() : collection.render();
+  };
+
   return {
-    render: () => {
-      fill(host, toolbar, shelf);
-      return load();
+    render,
+    refresh: async () => {
+      if (tab === "heroes") await load();
+    },
+    showFigures: (hero: string) => {
+      tab = "figures";
+      collection.showHero(hero);
     },
   };
-}
-
-function minifigureCard(fig: Minifigure, index: number, detail: CharacterDetail): HTMLElement {
-  const needed = getMinifigUnlockLevel(index);
-  const unlocked = detail.level >= needed;
-  return h(
-    "div",
-    { class: "minifig" },
-    pill(unlocked ? fig.catalog_code : `Unlocks at level ${needed}`, unlocked ? "green" : "gold"),
-    h("strong", {}, fig.variant_name),
-    meta(`${fig.set_reference} · ${fig.release_year}`),
-    meta(fig.accessories),
-    ownButton(fig.id),
-  );
 }
 
 export function createCharacterDialog(app: App) {
@@ -143,6 +143,8 @@ export function createCharacterDialog(app: App) {
   return async (characterId: string): Promise<void> => {
     const detail = await api.getCharacterDetail(characterId);
     const ch = detail.character;
+    const all = await loadMinifigures();
+    const figures = all.figures.filter((f) => f.hero === ch.id);
     shell.setTitle(ch.name, detail.unlocked ? `Level ${detail.level}` : "Locked");
     fill(
       shell.body,
@@ -180,11 +182,21 @@ export function createCharacterDialog(app: App) {
           ),
         ),
       ),
-      detail.minifigures.length > 0 &&
+      figures.length > 0 &&
         panel(
           "LEGO minifigures",
-          {},
-          h("div", { class: "minifig-grid" }, ...detail.minifigures.map((fig, i) => minifigureCard(fig, i, detail))),
+          {
+            action: button({
+              label: `See all ${figures.length}`,
+              small: true,
+              onClick: () => {
+                shell.close();
+                app.openFigures(ch.id);
+              },
+            }),
+          },
+          meta(`${countOwned(figures, ownedFigures())} of ${figures.length} in your collection`),
+          h("div", { class: "figure-grid" }, ...figures.filter((f) => f.image).slice(-FIGURES_IN_PROFILE).reverse().map((f) => figureCard(all, f))),
         ),
       detail.collections.length > 0 &&
         panel(

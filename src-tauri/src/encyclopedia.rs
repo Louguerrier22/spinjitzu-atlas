@@ -1,8 +1,7 @@
-use crate::models::{Character, CharacterRelation, Minifigure};
+use crate::models::{Character, CharacterRelation, };
 
 pub struct SeedEncyclopedia {
     pub characters: Vec<Character>,
-    pub minifigures: Vec<Minifigure>,
     pub collection_cast: Vec<(&'static str, &'static str, &'static str)>,
     pub relations: Vec<CharacterRelation>,
 }
@@ -264,37 +263,6 @@ pub fn build_seed_encyclopedia() -> SeedEncyclopedia {
         },
     ];
 
-    let minifigures = vec![
-        Minifigure { id: "fig-kai-dx".into(), character_id: "kai".into(), variant_name: "Kai DX (Dragon Suit)".into(), catalog_code: "njo009".into(), era_id: "classic".into(), release_year: 2011, set_reference: "2507 Fire Temple".into(), accessories: "Sword of Fire".into() },
-        Minifigure { id: "fig-kai-zx".into(), character_id: "kai".into(), variant_name: "Kai ZX".into(), catalog_code: "njo032".into(), era_id: "classic".into(), release_year: 2012, set_reference: "9441 Kai's Blade Cycle".into(), accessories: "Sword of Fire, Shoulder Armor".into() },
-        Minifigure { id: "fig-kai-deepstone".into(), character_id: "kai".into(), variant_name: "Kai Deepstone Armor".into(), catalog_code: "njo154".into(), era_id: "classic".into(), release_year: 2015, set_reference: "70751 Temple of Airjitzu".into(), accessories: "Aeroblade, Deepstone Katana".into() },
-        Minifigure { id: "fig-kai-merge".into(), character_id: "kai".into(), variant_name: "Kai Dragons Rising Merge Suit".into(), catalog_code: "njo824".into(), era_id: "dragons_rising".into(), release_year: 2023, set_reference: "71793 Heatwave Transforming Lava Dragon".into(), accessories: "Dual Gold Katanas".into() },
-        Minifigure { id: "fig-jay-zx".into(), character_id: "jay".into(), variant_name: "Jay ZX".into(), catalog_code: "njo034".into(), era_id: "classic".into(), release_year: 2012, set_reference: "9442 Jay's Storm Fighter".into(), accessories: "Nunchucks of Lightning".into() },
-        Minifigure { id: "fig-jay-avatar".into(), character_id: "jay".into(), variant_name: "Digi Jay (Prime Empire)".into(), catalog_code: "njo567".into(), era_id: "wildbrain".into(), release_year: 2020, set_reference: "71709 Jay and Lloyd's Velocity Racers".into(), accessories: "Key-Tana, Health Bar Armor".into() },
-        Minifigure { id: "fig-zane-titanium".into(), character_id: "zane".into(), variant_name: "Titanium Zane".into(), catalog_code: "njo117".into(), era_id: "classic".into(), release_year: 2015, set_reference: "70748 Titanium Dragon".into(), accessories: "Ice Sai, Shurikens".into() },
-        Minifigure { id: "fig-zane-ice-emp".into(), character_id: "zane".into(), variant_name: "Ice Emperor".into(), catalog_code: "njo542".into(), era_id: "wildbrain".into(), release_year: 2019, set_reference: "70678 Castle of the Forsaken Emperor".into(), accessories: "Scroll of Forbidden Spinjitzu Staff".into() },
-        Minifigure { id: "fig-cole-ghost".into(), character_id: "cole".into(), variant_name: "Ghost Cole (Deepstone)".into(), catalog_code: "njo169".into(), era_id: "classic".into(), release_year: 2015, set_reference: "70733 Blaster Bike".into(), accessories: "Aeroblade, Ghost Head".into() },
-        Minifigure { id: "fig-cole-hero".into(), character_id: "cole".into(), variant_name: "Hero Cole (Shintaro)".into(), catalog_code: "njo601".into(), era_id: "wildbrain".into(), release_year: 2020, set_reference: "71722 Skull Sorcerer's Dungeons".into(), accessories: "Blades of Deliverance".into() },
-        Minifigure { id: "fig-lloyd-golden".into(), character_id: "lloyd".into(), variant_name: "Golden Ninja Lloyd".into(), catalog_code: "njo070".into(), era_id: "classic".into(), release_year: 2013, set_reference: "70503 The Golden Dragon".into(), accessories: "Golden Katana".into() },
-        Minifigure { id: "fig-lloyd-oni".into(), character_id: "lloyd".into(), variant_name: "Lloyd (Sons of Garmadon)".into(), catalog_code: "njo395".into(), era_id: "oni".into(), release_year: 2018, set_reference: "70643 Temple of Resurrection".into(), accessories: "Green-Hilt Katana".into() },
-        Minifigure { id: "fig-lloyd-golden-oni".into(), character_id: "lloyd".into(), variant_name: "Golden Oni Lloyd".into(), catalog_code: "njo769".into(), era_id: "wildbrain".into(), release_year: 2022, set_reference: "71774 Lloyd's Golden Ultra Dragon".into(), accessories: "Golden Oni Mask, Twin Blades".into() },
-        Minifigure { id: "fig-nya-samurai".into(), character_id: "nya".into(), variant_name: "Samurai X (Original)".into(), catalog_code: "njo051".into(), era_id: "classic".into(), release_year: 2012, set_reference: "9448 Samurai Mech".into(), accessories: "Samurai Helmet, Katana".into() },
-        Minifigure { id: "fig-nya-nrg".into(), character_id: "nya".into(), variant_name: "NRG Nya (Merged with the Sea)".into(), catalog_code: "njo700".into(), era_id: "wildbrain".into(), release_year: 2021, set_reference: "71754 Water Dragon".into(), accessories: "Translucent Water Energy Wings".into() },
-        Minifigure { id: "fig-wu-legacy".into(), character_id: "wu".into(), variant_name: "Master Wu (Golden 10th Anniversary)".into(), catalog_code: "njo660".into(), era_id: "wildbrain".into(), release_year: 2021, set_reference: "71741 Ninjago City Gardens".into(), accessories: "Bo Staff, Conical Hat".into() },
-        Minifigure { id: "fig-garmadon-4arm".into(), character_id: "garmadon".into(), variant_name: "Lord Garmadon (Four-Armed)".into(), catalog_code: "njo054".into(), era_id: "classic".into(), release_year: 2012, set_reference: "9450 Epic Dragon Battle".into(), accessories: "Four Golden Weapons".into() },
-        Minifigure { id: "fig-garmadon-oni".into(), character_id: "garmadon".into(), variant_name: "Oni Form Garmadon".into(), catalog_code: "njo770".into(), era_id: "wildbrain".into(), release_year: 2022, set_reference: "71772 The Crystal King".into(), accessories: "Oni Mask, Four Katanas".into() },
-        Minifigure { id: "fig-pixal-samurai".into(), character_id: "pixal".into(), variant_name: "Samurai X (P.I.X.A.L.)".into(), catalog_code: "njo762".into(), era_id: "wildbrain".into(), release_year: 2022, set_reference: "71775 Nya's Samurai X MECH".into(), accessories: "Silver Samurai Armor, Twin Blades".into() },
-        Minifigure { id: "fig-arin-dr1".into(), character_id: "arin".into(), variant_name: "Arin (Dragons Rising)".into(), catalog_code: "njo826".into(), era_id: "dragons_rising".into(), release_year: 2023, set_reference: "71794 Lloyd and Arin's Ninja Team Mechs".into(), accessories: "Grappling Hook, Katana".into() },
-        Minifigure { id: "fig-sora-dr1".into(), character_id: "sora".into(), variant_name: "Sora (Dragons Rising)".into(), catalog_code: "njo827".into(), era_id: "dragons_rising".into(), release_year: 2023, set_reference: "71792 Sora's Transforming Mech Bike Racer".into(), accessories: "Cat-Ear Hood, Tech Blade".into() },
-        Minifigure { id: "fig-wyldfyre-dr1".into(), character_id: "wyldfyre".into(), variant_name: "Wyldfyre (Dragons Rising)".into(), catalog_code: "njo834".into(), era_id: "dragons_rising".into(), release_year: 2023, set_reference: "71793 Heatwave Transforming Lava Dragon".into(), accessories: "Flame Power Blasts".into() },
-        Minifigure { id: "fig-riyu-young".into(), character_id: "riyu".into(), variant_name: "Young Dragon Riyu (Molded)".into(), catalog_code: "njo-riyu-2024".into(), era_id: "dragons_rising".into(), release_year: 2024, set_reference: "71810 Young Dragon Riyu".into(), accessories: "Articulated Wings".into() },
-        Minifigure { id: "fig-pythor-purple".into(), character_id: "pythor".into(), variant_name: "Pythor (Anacondrai General)".into(), catalog_code: "njo060".into(), era_id: "classic".into(), release_year: 2012, set_reference: "9449 Ultra Sonic Raider".into(), accessories: "Anacondrai Staff".into() },
-        Minifigure { id: "fig-overlord-crystal".into(), character_id: "overlord".into(), variant_name: "The Crystal King".into(), catalog_code: "njo768".into(), era_id: "wildbrain".into(), release_year: 2022, set_reference: "71771 The Crystal King Temple".into(), accessories: "Crystal Blade, Four-Arm Armor".into() },
-        Minifigure { id: "fig-morro-ghost".into(), character_id: "morro".into(), variant_name: "Morro (Master of Wind)".into(), catalog_code: "njo164".into(), era_id: "classic".into(), release_year: 2015, set_reference: "70736 Attack of the Morro Dragon".into(), accessories: "Sword of Sanctuary".into() },
-        Minifigure { id: "fig-harumi-quiet".into(), character_id: "harumi".into(), variant_name: "Harumi (The Quiet One)".into(), catalog_code: "njo402".into(), era_id: "oni".into(), release_year: 2018, set_reference: "70643 Temple of Resurrection".into(), accessories: "Mask of Hatred".into() },
-        Minifigure { id: "fig-ras-wolf".into(), character_id: "ras".into(), variant_name: "Lord Ras (Wolf Mask)".into(), catalog_code: "njo874".into(), era_id: "dragons_rising".into(), release_year: 2024, set_reference: "71822 Source Dragon of Motion".into(), accessories: "Shatterspin Hammer".into() },
-    ];
-
     let core_six = ["kai", "jay", "zane", "cole", "lloyd", "nya"];
     let mut collection_cast: Vec<(&'static str, &'static str, &'static str)> = Vec::new();
 
@@ -396,7 +364,6 @@ pub fn build_seed_encyclopedia() -> SeedEncyclopedia {
 
     SeedEncyclopedia {
         characters,
-        minifigures,
         collection_cast,
         relations,
     }

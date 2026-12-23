@@ -44,6 +44,10 @@ const app: App = {
     app.query = seasonQuery(id, app.query.order_mode);
     show("browse");
   },
+  openFigures: (heroId) => {
+    toybox.showFigures(heroId);
+    show("characters");
+  },
   openEra: (id) => {
     app.query = { ...seasonQuery("all", app.query.order_mode), era_id: id };
     show("browse");
@@ -127,6 +131,7 @@ async function loadState(): Promise<void> {
 async function refresh(): Promise<void> {
   await loadState();
   if (activeView === "browse") await browse.refresh();
+  else if (activeView === "characters") await toybox.refresh();
   else await views[activeView]();
 }
 

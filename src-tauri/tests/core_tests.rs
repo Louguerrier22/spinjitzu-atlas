@@ -48,7 +48,6 @@ fn chronology_and_release_order_differ_for_out_of_order_shorts() {
 fn progress_resume_and_auto_watched_detection() {
     let db = Database::open_in_memory().expect("open in-memory db");
 
-    // Partial watch -> Continue Watching, not watched yet
     let mid = db
         .save_watch_progress("s01-e01", 400, Some(1320))
         .expect("save mid");
@@ -60,7 +59,6 @@ fn progress_resume_and_auto_watched_detection() {
     assert_eq!(dash.continue_watching.len(), 1);
     assert_eq!(dash.continue_watching[0].id, "s01-e01");
 
-    // Near end (>= 90% or within 30s) -> auto-marks watched
     let end = db
         .save_watch_progress("s01-e01", 1295, Some(1320))
         .expect("save end");
@@ -182,7 +180,6 @@ fn importer_handles_timeline_json_csv_and_rejects_unofficial_channels() {
     let csv_report = import_payload(&db, csv_payload).expect("import csv");
     assert_eq!(csv_report.episodes_matched, 2);
 
-    // Regression: watched=false with position_sec > 0 must preserve resume timestamp
     let s01e02 = db
         .get_episode_detail("s01-e02", OrderMode::Chronological)
         .expect("s01-e02");
@@ -233,10 +230,9 @@ fn security_validators_block_ssrf_and_invalid_ids() {
 }
 
 #[test]
-fn encyclopedia_provides_episode_cast_voice_actors_minifigures_and_mind_map() {
+fn encyclopedia_provides_episode_cast_voice_actors_and_mind_map() {
     let db = Database::open_in_memory().expect("open in-memory db");
 
-    // Episode detail includes cast with voice actors and minifigures
     let detail = db
         .get_episode_detail("s05-e01", OrderMode::Chronological)
         .expect("s05-e01 detail");
@@ -244,26 +240,17 @@ fn encyclopedia_provides_episode_cast_voice_actors_minifigures_and_mind_map() {
         detail.cast.iter().any(|m| m.character.id == "morro" && m.character.voice_actor.contains("Andrew Francis")),
         "Season 5 episode must feature Morro with his voice actor"
     );
-    assert!(
-        detail.cast.iter().any(|m| m.character.id == "kai" && !m.minifigures.is_empty()),
-        "Featured Ninja must include official LEGO minifigures"
-    );
 
-    // Character encyclopedia search by voice actor
     let found = db
         .list_characters(Some("Vincent Tong"), None)
         .expect("search by VA");
     assert_eq!(found.len(), 1);
     assert_eq!(found[0].character.id, "kai");
-    assert!(found[0].minifigure_count >= 3);
 
-    // Character detail includes relations and collections
     let lloyd = db.get_character_detail("lloyd").expect("lloyd detail");
-    assert!(!lloyd.minifigures.is_empty());
     assert!(!lloyd.collections.is_empty());
     assert!(lloyd.relations.iter().any(|r| r.target_id == "garmadon"));
 
-    // Mind map graph includes eras, collections, characters, and edges
     let map = db.get_mind_map().expect("mind map");
     assert!(map.nodes.iter().any(|n| n.kind == "root"));
     assert!(map.nodes.iter().any(|n| n.kind == "era"));
@@ -272,7 +259,6 @@ fn encyclopedia_provides_episode_cast_voice_actors_minifigures_and_mind_map() {
     assert!(map.edges.iter().any(|e| e.kind == "story_bridge"));
     assert!(map.edges.iter().any(|e| e.kind == "character_relation"));
 
-    // Character progression: watching episodes unlocks & levels up featured characters
     assert!(!lloyd.unlocked);
     assert_eq!(lloyd.level, 0);
     db.set_watched("s01-e01", true).expect("watch s01e01");
@@ -283,7 +269,6 @@ fn encyclopedia_provides_episode_cast_voice_actors_minifigures_and_mind_map() {
     assert_eq!(lloyd_after.watched_appearances, 3);
     assert_eq!(lloyd_after.level, 2);
 
-    // Universe Codex provides all 16 Realms, Artifacts, Elemental Powers, and Factions
     let codex = spinjitzu_atlas_lib::codex::build_universe_codex();
     assert_eq!(codex.realms.len(), 16);
     assert!(codex.artifacts.len() >= 12);

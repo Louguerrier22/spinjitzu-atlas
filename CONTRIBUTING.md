@@ -1,6 +1,6 @@
 # Contributing to Spinjitzu Atlas
 
-Contributions are welcome for catalog corrections, verified official YouTube sources, character/minifigure entries, UI accessibility improvements, and cross-platform polish.
+Contributions are welcome for catalog corrections, verified official YouTube sources, character entries, UI accessibility improvements, and cross-platform polish.
 
 ## Ground Rules
 
@@ -14,6 +14,10 @@ Contributions are welcome for catalog corrections, verified official YouTube sou
 
 Follow [the catalog guide](docs/catalog-schema.md).
 
-## Adding Characters or Minifigures
+## Adding Characters
 
-Update `src-tauri/src/encyclopedia.rs` with verified English voice actors, official LEGO minifigure catalog codes (`njo...`), and official LEGO set references, then add or update tests in `src-tauri/tests/core_tests.rs`.
+Update `src-tauri/src/encyclopedia.rs` with verified English voice actors, then add or update tests in `src-tauri/tests/core_tests.rs`. Add the hero's name to `scripts/minifigure-tools.mjs` so their minifigures are found.
+
+## Minifigures
+
+Do not edit `catalog/minifigures.json` by hand. Run `npm run minifigures:update` to get the newest list from Rebrickable. A mistake in a name or set is best fixed on Rebrickable itself.

@@ -107,7 +107,11 @@ describe("every screen works on the real catalog", () => {
     openTab("characters");
     await see("unlocked. Watching episodes");
     click(".toy-card-open", "Open Kai");
-    await see("Vincent Tong");
+    await see("See all");
+    click("#character-dialog .btn", "See all");
+    await vi.waitFor(() => expect(document.querySelectorAll(".figure-grid .figure").length).toBeGreaterThan(40));
+    click(".own-btn", "I own Kai");
+    expect(document.querySelector(".score")!.textContent).toMatch(/^1 of \d+ collected/);
     openTab("codex");
     await see("Where Everything Came From");
     click("#open-settings");

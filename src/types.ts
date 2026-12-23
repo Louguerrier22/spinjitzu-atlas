@@ -103,26 +103,13 @@ export interface Character {
   bio: string;
 }
 
-export interface Minifigure {
-  id: string;
-  character_id: string;
-  variant_name: string;
-  catalog_code: string;
-  era_id: string;
-  release_year: number;
-  set_reference: string;
-  accessories: string;
-}
-
 export interface EpisodeCastMember {
   character: Character;
   role: string;
-  minifigures: Minifigure[];
 }
 
 export interface CharacterSummary {
   character: Character;
-  minifigure_count: number;
   collection_count: number;
   watched_appearances: number;
   unlocked: boolean;
@@ -140,7 +127,6 @@ export interface CharacterRelationView {
 
 export interface CharacterDetail {
   character: Character;
-  minifigures: Minifigure[];
   collections: Collection[];
   relations: CharacterRelationView[];
   watched_appearances: number;

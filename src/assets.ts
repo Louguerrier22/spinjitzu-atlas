@@ -73,38 +73,3 @@ export function getNinjaRank(watchedEpisodes: number): { title: string; studCoin
   const [, title] = RANKS.find(([needed]) => watchedEpisodes >= needed) ?? RANKS[RANKS.length - 1];
   return { title, studCoins: watchedEpisodes * 100 };
 }
-
-export function getMinifigUnlockLevel(variantIndex: number): number {
-  const tiers = [1, 3, 6, 10, 14];
-  return tiers[variantIndex] ?? 1 + variantIndex * 3;
-}
-
-const OWNED_FIGS_KEY = "spinjitzu_atlas_owned_minifigs_v1";
-
-export function getOwnedMinifigs(): Set<string> {
-  try {
-    const raw = window.localStorage.getItem(OWNED_FIGS_KEY);
-    if (!raw) return new Set();
-    const arr = JSON.parse(raw);
-    return Array.isArray(arr) ? new Set(arr.filter((x): x is string => typeof x === "string")) : new Set();
-  } catch {
-    return new Set();
-  }
-}
-
-export function toggleOwnedMinifig(figId: string): boolean {
-  const owned = getOwnedMinifigs();
-  let nowOwned = false;
-  if (owned.has(figId)) {
-    owned.delete(figId);
-  } else {
-    owned.add(figId);
-    nowOwned = true;
-  }
-  try {
-    window.localStorage.setItem(OWNED_FIGS_KEY, JSON.stringify([...owned]));
-  } catch {
-    return nowOwned;
-  }
-  return nowOwned;
-}

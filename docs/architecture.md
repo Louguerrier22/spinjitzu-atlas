@@ -18,6 +18,7 @@ flowchart LR
 | Path | What it holds |
 |---|---|
 | `catalog/atlas-catalog.json` | All episodes and links ([format](catalog-schema.md)) |
+| `catalog/minifigures.json` | Every Ninjago minifigure and its sets, from [Rebrickable](https://rebrickable.com/downloads/). Refresh it with `npm run minifigures:update`, at most once a day |
 | `src-tauri/src/providers.rs` | The streaming services, their domains and link formats |
 | `src/ui/` | Shared building blocks: elements, buttons, panels, dialogs, messages |
 | `src/views/` | One file for each screen, made from those blocks |
@@ -45,7 +46,7 @@ After changing characters or the codex in Rust, refresh the preview data with `c
 
 ## Security & Privacy
 
-- **Network Use:** The daily check reads the catalog from GitHub and asks YouTube whether each video still exists. It sends nothing about you or what you watched. Turn it off in **Settings**.
+- **Network Use:** The daily check reads the catalog from GitHub and asks YouTube whether each video still exists. Minifigure pictures load from Rebrickable when you open them. It sends nothing about you or what you watched. Turn it off in **Settings**.
 - **Local-First Storage:** Watch history, timestamps, and preferences stay in a local SQLite file on your machine.
 - **Strict Content Security Policy:** Only allows scripts and frames from `'self'`, `youtube-nocookie.com`, and `youtube.com`.
 - **SSRF Protection:** Remote catalog feeds and timeline imports must use `https://` and block localhost, `.local`, `.internal`, and private IPv4/IPv6 addresses (including IPv4-mapped IPv6 and redirects).

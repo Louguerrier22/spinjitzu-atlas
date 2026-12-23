@@ -10,7 +10,7 @@ use crate::models::{
     ArcConnectionView, CatalogPage, CatalogQuery, Character, CharacterDetail,
     CharacterRelationView, CharacterSummary, Collection, DashboardPayload, EpisodeCard,
     EpisodeCastMember, EpisodeDetail, EraSummary, MindMapEdge, MindMapNode, MindMapPayload,
-    Minifigure, OfficialFallbackLink, OrderMode, Preferences, ProgressUpdateResult,
+    OfficialFallbackLink, OrderMode, Preferences, ProgressUpdateResult,
     UserLinkEdit, VideoSource,
 };
 
@@ -159,16 +159,7 @@ impl Database {
                 bio TEXT NOT NULL
             );
 
-            CREATE TABLE IF NOT EXISTS minifigures (
-                id TEXT PRIMARY KEY,
-                character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
-                variant_name TEXT NOT NULL,
-                catalog_code TEXT NOT NULL,
-                era_id TEXT NOT NULL,
-                release_year INTEGER NOT NULL,
-                set_reference TEXT NOT NULL,
-                accessories TEXT NOT NULL
-            );
+            DROP TABLE IF EXISTS minifigures;
 
             CREATE TABLE IF NOT EXISTS collection_characters (
                 collection_id TEXT NOT NULL REFERENCES collections(id) ON DELETE CASCADE,
@@ -204,7 +195,6 @@ impl Database {
             CREATE INDEX IF NOT EXISTS idx_episodes_collection ON episodes(collection_id);
             CREATE INDEX IF NOT EXISTS idx_sources_episode ON video_sources(episode_id, priority);
             CREATE INDEX IF NOT EXISTS idx_watch_last ON watch_progress(last_watched_at DESC);
-            CREATE INDEX IF NOT EXISTS idx_minifigs_char ON minifigures(character_id, release_year);
             CREATE INDEX IF NOT EXISTS idx_col_chars_col ON collection_characters(collection_id);
             CREATE INDEX IF NOT EXISTS idx_col_chars_char ON collection_characters(character_id);
             ",
@@ -248,23 +238,6 @@ impl Database {
                     ch.first_appearance,
                     ch.accent_color,
                     ch.bio
-                ],
-            )?;
-        }
-        for fig in &enc.minifigures {
-            tx.execute(
-                "INSERT OR REPLACE INTO minifigures
-                 (id, character_id, variant_name, catalog_code, era_id, release_year, set_reference, accessories)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-                params![
-                    fig.id,
-                    fig.character_id,
-                    fig.variant_name,
-                    fig.catalog_code,
-                    fig.era_id,
-                    fig.release_year,
-                    fig.set_reference,
-                    fig.accessories
                 ],
             )?;
         }
@@ -1040,7 +1013,7 @@ impl Database {
             )
             .optional()?;
 
-        let cast = self.get_collection_cast(&episode.collection_id, &episode.era_id)?;
+        let cast = self.get_collection_cast(&episode.collection_id)?;
 
         Ok(EpisodeDetail {
             episode,
@@ -1067,29 +1040,7 @@ impl Database {
         })
     }
 
-    fn list_minifigures_for_character(&self, character_id: &str) -> DbResult<Vec<Minifigure>> {
-        let mut stmt = self.conn.prepare(
-            "SELECT id, character_id, variant_name, catalog_code, era_id, release_year, set_reference, accessories
-             FROM minifigures WHERE character_id = ?1 ORDER BY release_year ASC, variant_name ASC",
-        )?;
-        let rows = stmt
-            .query_map(params![character_id], |r| {
-                Ok(Minifigure {
-                    id: r.get(0)?,
-                    character_id: r.get(1)?,
-                    variant_name: r.get(2)?,
-                    catalog_code: r.get(3)?,
-                    era_id: r.get(4)?,
-                    release_year: r.get(5)?,
-                    set_reference: r.get(6)?,
-                    accessories: r.get(7)?,
-                })
-            })?
-            .collect::<Result<Vec<_>, _>>()?;
-        Ok(rows)
-    }
-
-    fn get_collection_cast(&self, collection_id: &str, era_id: &str) -> DbResult<Vec<EpisodeCastMember>> {
+    fn get_collection_cast(&self, collection_id: &str) -> DbResult<Vec<EpisodeCastMember>> {
         let mut stmt = self.conn.prepare(
             "SELECT c.id, c.name, c.title, c.element, c.faction, c.voice_actor, c.first_appearance, c.accent_color, c.bio, cc.role
              FROM collection_characters cc
@@ -1101,17 +1052,10 @@ impl Database {
             .query_map(params![collection_id], |r| Ok((Self::map_character(r)?, r.get::<_, String>("role")?)))?
             .collect::<Result<Vec<_>, _>>()?;
 
-        let mut cast = Vec::with_capacity(raw_cast.len());
-        for (ch, role) in raw_cast {
-            let mut figs = self.list_minifigures_for_character(&ch.id)?;
-            figs.sort_by_key(|f| if f.era_id == era_id { 0 } else { 1 });
-            cast.push(EpisodeCastMember {
-                character: ch,
-                role,
-                minifigures: figs,
-            });
-        }
-        Ok(cast)
+        Ok(raw_cast
+            .into_iter()
+            .map(|(character, role)| EpisodeCastMember { character, role })
+            .collect())
     }
 
     pub fn list_characters(
@@ -1139,7 +1083,6 @@ impl Database {
         };
         let sql = format!(
             "SELECT c.id, c.name, c.title, c.element, c.faction, c.voice_actor, c.first_appearance, c.accent_color, c.bio,
-                    (SELECT COUNT(*) FROM minifigures m WHERE m.character_id = c.id) AS minifigure_count,
                     (SELECT COUNT(*) FROM collection_characters cc WHERE cc.character_id = c.id) AS collection_count,
                     (SELECT COUNT(DISTINCT e.id)
                      FROM collection_characters cc
@@ -1159,7 +1102,6 @@ impl Database {
                     Self::compute_character_progression(watched_appearances);
                 Ok(CharacterSummary {
                     character: Self::map_character(r)?,
-                    minifigure_count: r.get("minifigure_count")?,
                     collection_count: r.get("collection_count")?,
                     watched_appearances,
                     unlocked,
@@ -1206,7 +1148,6 @@ impl Database {
         let (unlocked, level, xp_in_level, xp_for_next) =
             Self::compute_character_progression(watched_appearances);
 
-        let minifigures = self.list_minifigures_for_character(character_id)?;
 
         let mut col_stmt = self.conn.prepare(
             "SELECT col.id, col.era_id, col.title, col.code, col.kind, col.release_year, col.canon_status, col.synopsis,
@@ -1264,7 +1205,6 @@ impl Database {
 
         Ok(CharacterDetail {
             character,
-            minifigures,
             collections,
             relations,
             watched_appearances,

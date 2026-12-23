@@ -12,7 +12,6 @@ import type {
   EpisodeDetail,
   EpisodeLinksInput,
   MindMapPayload,
-  Minifigure,
   OrderMode,
   Preferences,
   StreamLink,
@@ -44,7 +43,6 @@ interface CatalogEpisode {
 
 interface LoreCharacter {
   character: Character;
-  minifigures: Minifigure[];
   relations: CharacterRelationView[];
   collection_ids: string[];
 }
@@ -290,7 +288,6 @@ function listCharacters(search: string | null, faction: string | null): Characte
     )
     .map((entry) => ({
       character: entry.character,
-      minifigure_count: entry.minifigures.length,
       collection_count: entry.collection_ids.length,
       ...progressFor(entry),
     }))
@@ -302,7 +299,6 @@ function getCharacterDetail(id: string): CharacterDetail {
   if (!entry) throw new Error(`Record not found: ${id}`);
   return {
     character: entry.character,
-    minifigures: entry.minifigures,
     relations: entry.relations,
     collections: listCollections().filter((c) => entry.collection_ids.includes(c.id)),
     ...progressFor(entry),
@@ -331,7 +327,7 @@ function getEpisodeDetail(id: string, mode: OrderMode): EpisodeDetail {
       }),
     cast: lore.characters
       .filter((c) => c.collection_ids.includes(episode.collection_id))
-      .map((c) => ({ character: c.character, role: "Main", minifigures: c.minifigures })),
+      .map((c) => ({ character: c.character, role: "Main" })),
     prev_episode_id: ordered[at - 1]?.id ?? null,
     next_episode_id: ordered[at + 1]?.id ?? null,
   };

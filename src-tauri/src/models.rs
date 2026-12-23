@@ -243,18 +243,6 @@ pub struct Character {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Minifigure {
-    pub id: String,
-    pub character_id: String,
-    pub variant_name: String,
-    pub catalog_code: String,
-    pub era_id: String,
-    pub release_year: i32,
-    pub set_reference: String,
-    pub accessories: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CharacterRelation {
     pub from_character_id: String,
     pub to_character_id: String,
@@ -265,13 +253,11 @@ pub struct CharacterRelation {
 pub struct EpisodeCastMember {
     pub character: Character,
     pub role: String,
-    pub minifigures: Vec<Minifigure>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CharacterSummary {
     pub character: Character,
-    pub minifigure_count: i64,
     pub collection_count: i64,
     pub watched_appearances: i64,
     pub unlocked: bool,
@@ -283,7 +269,6 @@ pub struct CharacterSummary {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CharacterDetail {
     pub character: Character,
-    pub minifigures: Vec<Minifigure>,
     pub collections: Vec<Collection>,
     pub relations: Vec<CharacterRelationView>,
     pub watched_appearances: i64,

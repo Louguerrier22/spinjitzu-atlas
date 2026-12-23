@@ -15,6 +15,7 @@ export interface App {
   openEpisode: (episodeId: string, options?: WatchOptions) => Promise<void>;
   openCharacter: (characterId: string) => Promise<void>;
   openCollection: (collectionId: string) => void;
+  openFigures: (heroId: string) => void;
   openEra: (eraId: string) => void;
   editLinks: (episodeId: string) => Promise<void>;
   openLinkLibrary: () => Promise<void>;

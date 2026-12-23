@@ -10,7 +10,6 @@ fn main() {
         .map(|d| {
             serde_json::json!({
                 "character": d.character,
-                "minifigures": d.minifigures,
                 "relations": d.relations,
                 "collection_ids": d.collections.iter().map(|c| &c.id).collect::<Vec<_>>(),
             })

@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "catalog:apply": "node scripts/apply-link-edits.mjs",
+    "minifigures:update": "node scripts/update-minifigures.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

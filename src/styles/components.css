@@ -38,16 +38,6 @@
   --on-tone: var(--purple-ink);
 }
 
-.btn-own[aria-pressed="true"] {
-  --tone: var(--gold-tint);
-  --edge: var(--gold-edge);
-  --on-tone: var(--gold-ink);
-}
-
-.btn-own[aria-pressed="false"] {
-  --on-tone: var(--ink-soft);
-}
-
 .icon-btn {
   display: inline-grid;
   flex: none;
