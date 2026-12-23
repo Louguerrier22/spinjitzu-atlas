@@ -544,3 +544,24 @@ fn preferred_services_keep_their_order() {
     db.save_preferences(&prefs).expect("save");
     assert_eq!(db.get_preferences().expect("again").preferred_services, ["tubi", "netflix"]);
 }
+
+#[test]
+fn opens_after_an_app_update_when_a_newer_catalog_dropped_a_collection() {
+    let path = std::env::temp_dir().join(format!("atlas-reopen-{}.db", std::process::id()));
+    let mut db = Database::open(&path).expect("first open");
+    db.set_watched("s01-e02", true).expect("watch");
+    let smaller = next_revision(|v| {
+        v["collections"].as_array_mut().unwrap().retain(|c| c["id"] != "mini_movies_2011");
+        v["connections"] = serde_json::json!([]);
+    });
+    apply_feed(&mut db, &smaller).expect("apply");
+    drop(db);
+    let raw = rusqlite::Connection::open(&path).expect("raw");
+    raw.execute("UPDATE maintenance_meta SET value = 'older app' WHERE key = 'encyclopedia_release'", []).expect("older");
+    drop(raw);
+    let reopened = Database::open(&path).map(|db| db.get_episode_detail("s01-e02", OrderMode::Release).expect("ep").episode.watched);
+    for ending in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{ending}", path.display()));
+    }
+    assert!(reopened.expect("reopen"));
+}

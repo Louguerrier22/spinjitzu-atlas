@@ -194,7 +194,20 @@ impl Database {
                 links_json TEXT NOT NULL,
                 updated_at TEXT NOT NULL
             );
-            CREATE TABLE IF NOT EXISTS archived_sources AS SELECT * FROM video_sources WHERE 0;
+            CREATE TABLE IF NOT EXISTS archived_sources (
+                id TEXT PRIMARY KEY,
+                episode_id TEXT NOT NULL,
+                youtube_id TEXT NOT NULL,
+                channel_name TEXT NOT NULL,
+                language TEXT NOT NULL,
+                is_official INTEGER NOT NULL,
+                is_compilation INTEGER NOT NULL,
+                start_sec INTEGER NOT NULL,
+                end_sec INTEGER,
+                status TEXT NOT NULL,
+                last_verified_at TEXT,
+                priority INTEGER NOT NULL
+            );
 
             CREATE INDEX IF NOT EXISTS idx_episodes_chrono ON episodes(chronological_order);
             CREATE INDEX IF NOT EXISTS idx_episodes_release ON episodes(release_order);
@@ -257,7 +270,7 @@ impl Database {
         for (col_id, char_id, role) in &enc.collection_cast {
             tx.execute(
                 "INSERT OR IGNORE INTO collection_characters (collection_id, character_id, role)
-                 VALUES (?1, ?2, ?3)",
+                 SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM collections WHERE id = ?1)",
                 params![col_id, char_id, role],
             )?;
         }
@@ -385,12 +398,17 @@ impl Database {
             params![episode_ids],
         )?;
         conn.execute(
-            "INSERT OR REPLACE INTO archived_links SELECT episode_id, links_json, updated_at FROM user_links
+            "INSERT OR REPLACE INTO archived_links (episode_id, links_json, updated_at)
+             SELECT episode_id, links_json, updated_at FROM user_links
              WHERE episode_id NOT IN (SELECT value FROM json_each(?1))",
             params![episode_ids],
         )?;
         conn.execute(
-            "INSERT INTO archived_sources SELECT * FROM video_sources
+            "INSERT OR REPLACE INTO archived_sources
+             (id, episode_id, youtube_id, channel_name, language, is_official, is_compilation,
+              start_sec, end_sec, status, last_verified_at, priority)
+             SELECT id, episode_id, youtube_id, channel_name, language, is_official, is_compilation,
+              start_sec, end_sec, status, last_verified_at, priority FROM video_sources
              WHERE id LIKE ?2 || '%' AND episode_id NOT IN (SELECT value FROM json_each(?1))",
             params![episode_ids, USER_SOURCE_PREFIX],
         )?;
@@ -406,11 +424,16 @@ impl Database {
             [],
         )?;
         conn.execute(
-            "INSERT OR IGNORE INTO user_links SELECT * FROM archived_links WHERE episode_id IN (SELECT id FROM episodes)",
+            "INSERT OR IGNORE INTO user_links (episode_id, links_json, updated_at)
+             SELECT episode_id, links_json, updated_at FROM archived_links WHERE episode_id IN (SELECT id FROM episodes)",
             [],
         )?;
         conn.execute(
-            "INSERT OR IGNORE INTO video_sources SELECT * FROM archived_sources WHERE episode_id IN (SELECT id FROM episodes)",
+            "INSERT OR IGNORE INTO video_sources
+             (id, episode_id, youtube_id, channel_name, language, is_official, is_compilation,
+              start_sec, end_sec, status, last_verified_at, priority)
+             SELECT id, episode_id, youtube_id, channel_name, language, is_official, is_compilation,
+              start_sec, end_sec, status, last_verified_at, priority FROM archived_sources WHERE episode_id IN (SELECT id FROM episodes)",
             [],
         )?;
         for table in ["archived_progress", "archived_links", "archived_sources"] {
