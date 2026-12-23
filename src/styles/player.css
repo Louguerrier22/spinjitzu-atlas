@@ -160,6 +160,7 @@
   display: grid;
   place-items: center;
   pointer-events: none;
+  container-type: size;
 }
 
 .stage-loading::before {
@@ -169,21 +170,50 @@
   background: radial-gradient(circle at 50% 60%, #2b2350, var(--deck) 68%);
 }
 
-.stage-loading::before,
-.stage-loading strong {
+.stage-loading::before {
   transition: opacity 620ms ease-in;
 }
 
 .stage-loading strong {
-  text-shadow: 0 2px 12px #000000;
   position: absolute;
-  bottom: 7%;
-  color: #fde68a;
-  font-size: var(--text-l);
+  bottom: 9%;
+  opacity: 0;
+  color: #ffe27a;
+  font-size: clamp(2rem, 7cqw, 6rem);
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-shadow: 0 3px 0 #b3400e, 0 6px 26px #000000;
 }
 
-.stage-loading.is-gone::before,
-.stage-loading.is-gone strong {
+.stage-loading.is-entering strong {
+  animation: shout 980ms 1080ms both;
+}
+
+@keyframes shout {
+  0% {
+    opacity: 0;
+    transform: scale(2.6) rotate(-4deg);
+  }
+
+  22% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-4deg);
+  }
+
+  34%,
+  62% {
+    opacity: 1;
+    transform: scale(1) rotate(-4deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(3.4) rotate(-4deg);
+  }
+}
+
+.stage-loading.is-gone::before {
   opacity: 0;
 }
 

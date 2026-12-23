@@ -76,6 +76,8 @@ Spinjitzu Atlas puts all of it in one place, from the 2011 pilots to *Dragons Ri
   </tr>
 </table>
 
+**Make the entrance yours.** Wind and thunder play as an episode opens. In Settings you can add your own battle cry, or turn the sounds off.
+
 **Track your LEGO too.** The Toybox lists all 1,075 Ninjago minifigures from 2011 to 2026, with pictures and the sets they came in. Star the ones you own and see what is missing.
 
 ## Where episodes play

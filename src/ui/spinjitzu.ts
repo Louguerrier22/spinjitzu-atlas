@@ -1,12 +1,9 @@
 import { h } from "./dom";
 import { notify, prefersCalm } from "./feedback";
+import { paint } from "./spinjitzuShader";
 
 const TAU = Math.PI * 2;
-const TURNS = 2.6;
-const BANDS_PER_COLOR = 3;
-const CURVE_POINTS = 16;
-const SPIN_SPEED = 7.5;
-const SPARKS = 26;
+const MAX_BURST_WIDTH = 1600;
 const MAX_PIXEL_RATIO = 1.5;
 const FRAME_MS = 1000 / 60;
 const WAIT_FOR_MOUNT_MS = 2000;
@@ -19,10 +16,9 @@ const GATHER_MS = 640;
 const CREATION_MS = 620;
 const RUSH_MS = 480;
 const ENTER_MS = OUT_MS + GATHER_MS + CREATION_MS + RUSH_MS;
-const STREAKS = 90;
-const STREAK_POINTS = 7;
 
-export const EXPLOSION_MS = 900;
+export const EXPLOSION_MS = 1100;
+export const ENTRANCE = { gathered: OUT_MS + GATHER_MS, burst: ENTER_MS };
 
 export const GOLDEN = ["#fff3b0", "#fbbf24", "#f97316"];
 export const ELEMENTS = ["#ff5a36", "#4cc3ff", "#ffe066", "#4ade80", "#c084fc"];
@@ -32,107 +28,12 @@ export function shades(color: string): string[] {
   return ["#fff7e0", color, color];
 }
 
-interface Streak {
-  angle: number;
-  speed: number;
-  color: string;
-  size: number;
-}
-
-interface Funnel {
-  x: number;
-  y: number;
-  radius: number;
-}
-
-export function funnelAt(height: number, time: number, width: number, tall: number): Funnel {
-  const sway = Math.sin(time * 1.7 + height * 4.2) * 0.05 * height + Math.sin(time * 0.9) * 0.02;
-  return {
-    x: width * (0.5 + sway),
-    y: tall * (0.95 - 0.86 * height),
-    radius: width * (0.035 + 0.38 * height ** 1.45),
-  };
-}
-
-function drawGlow(ctx: CanvasRenderingContext2D, color: string, time: number, width: number, tall: number): void {
-  const { x, y, radius } = funnelAt(0.62, time, width, tall);
-  const glow = ctx.createRadialGradient(x, y, 0, x, y, radius * 2.1);
-  glow.addColorStop(0, color);
-  glow.addColorStop(1, "transparent");
-  ctx.globalAlpha = 0.22;
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, width, tall);
-}
-
-function traceEdge(
-  ctx: CanvasRenderingContext2D,
-  angles: [from: number, to: number],
-  heightOf: (angle: number) => number,
-  time: number,
-  width: number,
-  tall: number,
-): void {
-  for (let i = 0; i <= CURVE_POINTS; i += 1) {
-    const angle = angles[0] + ((angles[1] - angles[0]) * i) / CURVE_POINTS;
-    const { x, y, radius } = funnelAt(Math.max(0, Math.min(1, heightOf(angle))), time, width, tall);
-    ctx.lineTo(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius * 0.26);
-  }
-}
-
-function drawBands(ctx: CanvasRenderingContext2D, colors: string[], time: number, width: number, tall: number, front: boolean): void {
-  const bands = colors.length * BANDS_PER_COLOR;
-  const climb = TURNS * TAU;
-  const manyColors = colors.length > 3;
-  const strength = manyColors ? 0.62 : 1;
-  for (let band = 0; band < bands; band += 1) {
-    const phase = time * SPIN_SPEED + (band / bands) * TAU;
-    const heightOf = (angle: number) => (angle - phase) / climb;
-    const thickness = 0.03 + ((band * 0.37) % 1) * 0.05;
-    const color = colors[band % colors.length];
-    for (let half = Math.floor(phase / Math.PI); half * Math.PI < phase + climb; half += 1) {
-      if ((half % 2 === 0) !== front) continue;
-      const from = Math.max(phase, half * Math.PI);
-      const to = Math.min(phase + climb, (half + 1) * Math.PI);
-      if (to - from < 0.05) continue;
-      const height = heightOf((from + to) / 2);
-      const { x, radius } = funnelAt(height, time, width, tall);
-      const shine = ctx.createLinearGradient(x - radius, 0, x + radius, 0);
-      shine.addColorStop(0, "transparent");
-      shine.addColorStop(0.3, color);
-      shine.addColorStop(0.55, front && !manyColors ? "#ffffff" : color);
-      shine.addColorStop(0.75, color);
-      shine.addColorStop(1, "transparent");
-      ctx.globalAlpha = (front ? 0.78 : 0.28) * strength * Math.min(1, (1 - height) * 5, 0.35 + height * 3);
-      ctx.fillStyle = shine;
-      ctx.beginPath();
-      const grow = thickness * (0.35 + height);
-      traceEdge(ctx, [from, to], heightOf, time, width, tall);
-      traceEdge(ctx, [to, from], (angle) => heightOf(angle) + grow * Math.sin(((angle - from) / (to - from)) * Math.PI), time, width, tall);
-      ctx.fill();
-    }
-  }
-}
-
-function drawSparks(ctx: CanvasRenderingContext2D, colors: string[], time: number, width: number, tall: number): void {
-  for (let i = 0; i < SPARKS; i += 1) {
-    const seed = (i * 0.618) % 1;
-    const height = (time * (0.22 + seed * 0.3) + seed) % 1;
-    const { x, y, radius } = funnelAt(height, time, width, tall);
-    const angle = time * (5 + seed * 3) + seed * TAU * 3;
-    const reach = radius * (1.1 + seed * 0.35);
-    ctx.globalAlpha = Math.sin(height * Math.PI) * 0.95;
-    ctx.fillStyle = colors[i % colors.length];
-    ctx.beginPath();
-    ctx.arc(x + Math.cos(angle) * reach, y + Math.sin(angle) * reach * 0.26, width * (0.004 + seed * 0.008), 0, TAU);
-    ctx.fill();
-  }
-}
-
 export function vortex(colors: string[] = GOLDEN, className = ""): HTMLCanvasElement {
   const canvas = h("canvas", { class: `vortex ${className}`, "aria-hidden": "true" });
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
   const born = performance.now();
+  const seed = Math.random() * 10;
   let visible = true;
   let mounted = false;
   let drawnAt = 0;
@@ -163,13 +64,7 @@ export function vortex(colors: string[] = GOLDEN, className = ""): HTMLCanvasEle
         canvas.width = width;
         canvas.height = tall;
       }
-      ctx.clearRect(0, 0, width, tall);
-      ctx.globalCompositeOperation = "lighter";
-      const time = now / 1000;
-      drawGlow(ctx, colors[colors.length - 1], time, width, tall);
-      drawBands(ctx, colors, time, width, tall, false);
-      drawBands(ctx, colors, time, width, tall, true);
-      drawSparks(ctx, colors, time, width, tall);
+      paint(ctx, { effect: "tornado", colors, width, height: tall, time: now / 1000, seed });
       if (prefersCalm()) return;
     }
     requestAnimationFrame(frame);
@@ -240,7 +135,6 @@ export function swarm(): Swarm {
   });
   const element = h("div", { class: "swarm", "aria-hidden": "true" }, ...tornadoes.map(({ tornado }) => tornado));
   const enter = async () => {
-    if (prefersCalm()) return;
     tornadoes.forEach(({ tornado, roaming }, i) => {
       roaming?.commitStyles?.();
       roaming?.cancel?.();
@@ -253,68 +147,23 @@ export function swarm(): Swarm {
   return { element, enter };
 }
 
-function drawStreaks(ctx: CanvasRenderingContext2D, streaks: Streak[], progress: number, reach: number): void {
-  ctx.lineCap = "round";
-  for (const { angle, speed, color, size } of streaks) {
-    ctx.beginPath();
-    for (let i = 0; i <= STREAK_POINTS; i += 1) {
-      const at = Math.max(0, progress - (i / STREAK_POINTS) * 0.16);
-      const distance = reach * speed * (1 - (1 - at) ** 3);
-      const turn = angle + at * 1.5;
-      ctx.lineTo(Math.cos(turn) * distance, Math.sin(turn) * distance * 0.8);
-    }
-    ctx.globalAlpha = 1 - progress ** 2;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = size * reach * (0.5 + progress * 2.4 * speed);
-    ctx.stroke();
-  }
-}
-
-function drawRings(ctx: CanvasRenderingContext2D, progress: number, reach: number): void {
-  [...GOLDEN, ...ELEMENTS].forEach((color, i) => {
-    const own = Math.max(0, progress - i * 0.04);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, reach * 1.2 * own ** 0.6, reach * 0.8 * own ** 0.6, i * 0.35 + progress, 0, TAU * 0.7);
-    ctx.globalAlpha = (1 - progress) * 0.9;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = reach * 0.035 * (1 - progress);
-    ctx.stroke();
-  });
-}
-
-function drawFlash(ctx: CanvasRenderingContext2D, progress: number, reach: number): void {
-  const flash = ctx.createRadialGradient(0, 0, 0, 0, 0, reach * (1.1 + progress));
-  flash.addColorStop(0, GOLDEN[0]);
-  flash.addColorStop(0.6, GOLDEN[1]);
-  flash.addColorStop(1, "transparent");
-  ctx.globalAlpha = (1 - progress) ** 2;
-  ctx.fillStyle = flash;
-  ctx.fillRect(-reach * 2, -reach * 2, reach * 4, reach * 4);
-}
-
 function explosion(): HTMLCanvasElement {
   const canvas = h("canvas", { class: "explosion", "aria-hidden": "true" });
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
-  const colors = [...GOLDEN, ...ELEMENTS];
-  const streaks = Array.from({ length: STREAKS }, (_, i) => ({
-    angle: Math.random() * TAU,
-    speed: 0.45 + Math.random() * 0.9,
-    color: colors[i % colors.length],
-    size: 0.006 + Math.random() * 0.018,
-  }));
+  const seed = Math.random() * 10;
   const born = performance.now();
   const frame = (now: number) => {
     const progress = Math.max(0, (now - born) / EXPLOSION_MS);
     if (progress >= 1 || (progress > 0.1 && !canvas.isConnected)) return;
-    canvas.width = canvas.clientWidth;
-    canvas.height = canvas.clientHeight;
-    const reach = Math.hypot(canvas.width, canvas.height) / 2;
-    ctx.translate(canvas.width / 2, canvas.height / 2);
-    ctx.globalCompositeOperation = "lighter";
-    drawFlash(ctx, progress, reach);
-    drawRings(ctx, progress, reach);
-    drawStreaks(ctx, streaks, progress, reach);
+    const shrink = Math.min(1, MAX_BURST_WIDTH / canvas.clientWidth);
+    const width = Math.round(canvas.clientWidth * shrink);
+    const height = Math.round(canvas.clientHeight * shrink);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    paint(ctx, { effect: "burst", colors: CREATION, width, height, progress, seed });
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

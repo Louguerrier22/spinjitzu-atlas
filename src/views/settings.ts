@@ -1,6 +1,8 @@
 import { api } from "../api";
 import type { App } from "../app";
 import { formatDate } from "../format";
+import { cryName, forgetCry, loadCry, saveCry } from "../player/battleCry";
+import { audioContext, entranceSoundOn, setEntranceSound } from "../player/entranceSound";
 import type { Preferences } from "../types";
 import { actions, button, createDialog, field, meta, panel, segmented, textInput, toggleRow } from "../ui/components";
 import { fill, h } from "../ui/dom";
@@ -42,6 +44,61 @@ export function createSettings(app: App) {
       toggleRow("Play the next episode automatically", prefs.autoplay_next, (autoplay_next) => saveNow({ autoplay_next })),
       toggleRow("Calm mode (less animation)", prefs.reduced_motion, (reduced_motion) => saveNow({ reduced_motion })),
     );
+  }
+
+  function sounds(): HTMLElement {
+    const host = h("div", { class: "stack" });
+    const draw = () => {
+      const name = cryName();
+      const picker = h("input", {
+        type: "file",
+        id: "battle-cry",
+        class: "input",
+        accept: "audio/*",
+        on: {
+          change: () =>
+            attempt(async () => {
+              const ctx = audioContext();
+              if (!ctx || !picker.files?.[0]) return;
+              await saveCry(ctx, picker.files[0]);
+              draw();
+              notify("Your battle cry is ready.");
+            }),
+        },
+      });
+      const play = async () => {
+        const ctx = audioContext();
+        const cry = ctx && (await loadCry(ctx));
+        if (!ctx || !cry) return;
+        const voice = ctx.createBufferSource();
+        voice.buffer = cry;
+        voice.connect(ctx.destination);
+        voice.start();
+      };
+      fill(
+        host,
+        toggleRow("Tornado sounds when an episode opens", entranceSoundOn(), setEntranceSound),
+        field("battle-cry", "Your own battle cry", picker),
+        meta(
+          name
+            ? `${name} plays when the tornadoes join.`
+            : "Record yourself shouting “Ninja, go!” or pick a short sound. It stays on this computer.",
+        ),
+        name &&
+          actions(
+            button({ label: "Listen", icon: "play", onClick: play }),
+            button({
+              label: "Remove",
+              onClick: () => {
+                forgetCry();
+                draw();
+              },
+            }),
+          ),
+      );
+    };
+    draw();
+    return panel("Sounds", {}, host);
   }
 
   function links(prefs: Preferences): HTMLElement {
@@ -134,6 +191,7 @@ export function createSettings(app: App) {
     fill(
       shell.body,
       watching(prefs),
+      sounds(),
       links(prefs),
       backup(),
       panel(

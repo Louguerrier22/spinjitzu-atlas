@@ -1,15 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { funnelAt } from "./spinjitzu";
+import { ELEMENTS, GOLDEN, shades } from "./spinjitzu";
+import { rgb } from "./spinjitzuShader";
 
 describe("Spinjitzu tornado", () => {
-  it("widens from tip to top and stays inside its canvas", () => {
-    for (let time = 0; time < 20; time += 0.7) {
-      const tip = funnelAt(0, time, 100, 100);
-      const top = funnelAt(1, time, 100, 100);
-      expect(top.radius).toBeGreaterThan(tip.radius * 5);
-      expect(top.y).toBeLessThan(tip.y);
-      expect(top.x - top.radius).toBeGreaterThanOrEqual(0);
-      expect(top.x + top.radius).toBeLessThanOrEqual(100);
+  it("turns every colour it uses into a light the graphics card can draw", () => {
+    expect(rgb("#ff8000")).toEqual([1, 128 / 255, 0]);
+    for (const color of [...GOLDEN, ...ELEMENTS.flatMap(shades)]) {
+      expect(rgb(color).every((part) => part >= 0 && part <= 1)).toBe(true);
     }
   });
 });

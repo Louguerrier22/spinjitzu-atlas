@@ -6,12 +6,13 @@ import { IN_APP, opensInBrowser, OWN_FILE, serviceFor, watchPlaces } from "../se
 import type { EpisodeDetail, StreamLink, VideoSource } from "../types";
 import { button, createDialog, meta, type DialogShell } from "../ui/components";
 import { fill, h } from "../ui/dom";
-import { attempt, notify } from "../ui/feedback";
+import { attempt, notify, prefersCalm } from "../ui/feedback";
 import { openStream } from "../views/episodeCard";
-import { EXPLOSION_MS, swarm } from "../ui/spinjitzu";
+import { ENTRANCE, EXPLOSION_MS, swarm } from "../ui/spinjitzu";
 import { loadAudio } from "./audio";
 import { createControls, type Controls } from "./controls";
 import { episodeDetails, streamButton } from "./details";
+import { startEntranceSound, type EntranceSound } from "./entranceSound";
 import { actionFor, placeOf, SHORTCUTS, type PlayerAction } from "./keyboard";
 import { CUED, UNSTARTED, PERMANENT_ERRORS, loadYoutubeApi, mountYoutube, playableSources, segmentOf, type Segment, type YoutubeApi, type YoutubePlayer } from "./youtube";
 
@@ -22,6 +23,8 @@ const HIDE_CONTROLS_MS = 2600;
 const WAKE_GUARD_MS = 350;
 const AUTOPLAY_GRACE_MS = 4000;
 const LOADING_LIMIT_MS = 12000;
+const SOUND_FADE_STEPS = 12;
+const SOUND_FADE_STEP_MS = 90;
 
 export function inClosingCredits(position: number, duration: number): boolean {
   if (!Number.isFinite(duration) || duration < 600) return false;
@@ -34,6 +37,7 @@ export class EpisodePlayer {
   private shell: DialogShell;
   private stage = h("div", { class: "stage" });
   private help: DialogShell;
+  private entrance: EntranceSound | null = null;
   private controlsHost = h("div", {});
   private details = h("div", { class: "dialog-body" });
   private upNextBar: HTMLElement;
@@ -282,6 +286,7 @@ export class EpisodePlayer {
 
     const mount = h("div", {});
     const tornadoes = swarm();
+    this.entrance = startEntranceSound();
     const loading = h("div", { class: "stage-loading" }, tornadoes.element, h("strong", {}, "Ninja, go!"));
     const shield = h("button", {
       type: "button",
@@ -301,6 +306,7 @@ export class EpisodePlayer {
     let stage: "loading" | "entering" | "open" = "loading";
     const revealVideo = () => {
       if (stage === "open") return;
+      if (stage === "loading") this.entrance?.stop();
       stage = "open";
       loading.classList.add("is-gone");
       window.setTimeout(() => loading.remove(), EXPLOSION_MS);
@@ -308,9 +314,14 @@ export class EpisodePlayer {
     const makeEntrance = async (yt: YoutubeApi, player: YoutubePlayer) => {
       stage = "entering";
       player.pauseVideo();
-      await tornadoes.enter();
-      if (session !== this.session) return;
+      if (!prefersCalm()) {
+        this.entrance?.rush(ENTRANCE);
+        loading.classList.add("is-entering");
+        await tornadoes.enter();
+        if (session !== this.session) return;
+      } else this.entrance?.stop();
       revealVideo();
+      this.fadeInSound(player, session);
       if (player.getPlayerState() === yt.PlayerState.PLAYING) showPlaying(player);
       else player.playVideo();
     };
@@ -559,8 +570,19 @@ export class EpisodePlayer {
     else this.yt.playVideo();
   }
 
+  private fadeInSound(player: YoutubePlayer, session: number): void {
+    let step = 0;
+    player.setVolume(0);
+    const timer = window.setInterval(() => {
+      step += 1;
+      if (session !== this.session || step >= SOUND_FADE_STEPS) window.clearInterval(timer);
+      if (session === this.session) player.setVolume((loadAudio().volume * step) / SOUND_FADE_STEPS);
+    }, SOUND_FADE_STEP_MS);
+  }
+
   private applyAudio(): void {
     const { volume, muted } = loadAudio();
+    if (muted) this.entrance?.stop();
     if (this.video) {
       this.video.volume = volume / 100;
       this.video.muted = muted;
@@ -709,6 +731,8 @@ export class EpisodePlayer {
     this.started = false;
     this.stopTicker();
     this.cancelUpNext();
+    this.entrance?.stop();
+    this.entrance = null;
     this.yt?.destroy();
     this.yt = null;
     this.video?.pause();
