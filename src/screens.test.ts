@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import html from "../index.html?raw";
+import { api } from "./api";
 import { coverStyle, CRESTS } from "./covers";
 
 const click = (selector: string, text = "") => {
@@ -12,6 +13,8 @@ const click = (selector: string, text = "") => {
 };
 const see = (text: string) => vi.waitFor(() => expect(document.body.textContent).toContain(text));
 const openTab = (view: string) => click(`.tab[data-view="${view}"]`);
+
+let codexReads = 0;
 
 beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf("<body>") + 6, html.indexOf("<script"));
@@ -28,12 +31,21 @@ beforeAll(async () => {
   window.scrollTo = () => {};
   window.matchMedia = vi.fn(() => ({ matches: false }) as MediaQueryList);
   window.open = vi.fn();
+  const readCodex = api.getUniverseCodex;
+  api.getUniverseCodex = () => {
+    codexReads += 1;
+    return readCodex();
+  };
   localStorage.setItem("spinjitzu_onboarding_v1_done", "true");
   await import("./main");
   await see("Pick up where you left off");
 });
 
 describe("every screen works on the real catalog", () => {
+  it("loads the lore while idle, before Realms or Codex is opened", async () => {
+    await vi.waitFor(() => expect(codexReads).toBe(1));
+  });
+
   it("opens Episodes on the season you are watching", async () => {
     openTab("browse");
     await see("1 of 6 watched");

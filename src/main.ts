@@ -176,6 +176,8 @@ async function start(): Promise<void> {
   app.query = seasonQuery(next?.collection_id ?? "all", preferences.order_mode);
   show("home");
   if (needsOnboarding()) startOnboarding();
+  const whenIdle = window.requestIdleCallback ?? window.setTimeout;
+  whenIdle(() => void loadLore().catch(() => {}));
 }
 
 start();
