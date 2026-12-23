@@ -95,14 +95,14 @@ const views: Record<ViewId, () => unknown> = {
 
 function show(view: ViewId): void {
   activeView = view;
-  for (const tab of tabs) {
-    if (tab.dataset.view === view) tab.setAttribute("aria-current", "page");
-    else tab.removeAttribute("aria-current");
-  }
   dismissToast();
   const turn = ++switches;
   const swap = async () => {
     if (turn !== switches) return;
+    for (const tab of tabs) {
+      if (tab.dataset.view === view) tab.setAttribute("aria-current", "page");
+      else tab.removeAttribute("aria-current");
+    }
     host.dataset.view = view;
     const drawn = attempt(views[view], "Could not open this page");
     window.scrollTo(0, 0);
