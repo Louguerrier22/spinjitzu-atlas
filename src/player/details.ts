@@ -60,7 +60,7 @@ export function episodeDetails(app: App, detail: EpisodeDetail, inApp: boolean, 
         !inApp &&
           detail.prev_episode_id &&
           button({ label: "Previous", icon: "back", onClick: () => app.openEpisode(detail.prev_episode_id!) }),
-        button({
+        Object.assign(button({
           label: ep.watched ? "Watched" : "Mark watched",
           icon: "check",
           tone: ep.watched ? "green" : "plain",
@@ -69,7 +69,7 @@ export function episodeDetails(app: App, detail: EpisodeDetail, inApp: boolean, 
             await toggleWatched(app, ep, event.currentTarget as Element);
             await handlers.reload();
           },
-        }),
+        }), { id: "player-watched" }),
         !inApp &&
           detail.next_episode_id &&
           button({ label: "Next episode", icon: "forward", tone: "gold", onClick: handlers.next }),

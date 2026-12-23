@@ -137,3 +137,24 @@ describe("chapter inside a long video", () => {
     expect(tick([0, 0, 0, 0], 3)).not.toHaveBeenCalled();
   });
 });
+
+it("takes one step back at a time: countdown, then full screen, then close", () => {
+  const player = Object.assign(Object.create(EpisodePlayer.prototype), {
+    countdownTimer: 1,
+    isFullscreen: true,
+    upNextBar: document.createElement("div"),
+    upNextText: {},
+    btnUpNextNow: document.createElement("button"),
+    btnUpNextCancel: {},
+    refreshUpNext: vi.fn(),
+    setFullscreen: vi.fn(function (this: { isFullscreen: boolean }, on: boolean) {
+      this.isFullscreen = on;
+    }),
+  });
+  expect(player.stepBack()).toBe(true);
+  expect(player.stayHere).toBe(true);
+  expect(player.isFullscreen).toBe(true);
+  expect(player.stepBack()).toBe(true);
+  expect(player.isFullscreen).toBe(false);
+  expect(player.stepBack()).toBe(false);
+});

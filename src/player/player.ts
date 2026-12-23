@@ -1,5 +1,6 @@
 import { api, resolveLocalMediaSrc, setWindowFullscreen } from "../api";
 import type { App, WatchOptions } from "../app";
+import { formatDuration } from "../format";
 import { platformMark, platformOf } from "../platforms";
 import { IN_APP, opensInBrowser, OWN_FILE, serviceFor, watchPlaces } from "../services";
 import type { EpisodeDetail, StreamLink, VideoSource } from "../types";
@@ -8,9 +9,10 @@ import { fill, h } from "../ui/dom";
 import { attempt, notify } from "../ui/feedback";
 import { openStream } from "../views/episodeCard";
 import { swarm } from "../ui/spinjitzu";
-import { loadAudio, saveAudio } from "./audio";
+import { loadAudio } from "./audio";
 import { createControls, type Controls } from "./controls";
 import { episodeDetails, streamButton } from "./details";
+import { actionFor, placeOf, SHORTCUTS, type PlayerAction } from "./keyboard";
 import { CUED, UNSTARTED, PERMANENT_ERRORS, loadYoutubeApi, mountYoutube, playableSources, segmentOf, type Segment, type YoutubePlayer } from "./youtube";
 
 const COUNTDOWN_SECONDS = 5;
@@ -31,6 +33,7 @@ export class EpisodePlayer {
   private app: App;
   private shell: DialogShell;
   private stage = h("div", { class: "stage" });
+  private help: DialogShell;
   private controlsHost = h("div", {});
   private details = h("div", { class: "dialog-body" });
   private upNextBar: HTMLElement;
@@ -66,19 +69,26 @@ export class EpisodePlayer {
     this.btnUpNextNow = button({ label: "Next episode", icon: "forward", tone: "gold", onClick: () => this.advanceToNextEpisode() });
     this.btnUpNextCancel = button({
       label: "Stay here",
-      onClick: () => {
-        this.stayHere = true;
-        this.cancelUpNext();
-        this.refreshUpNext();
-      },
+      onClick: () => this.stay(),
     });
     this.upNextBar = h("div", { class: "up-next", hidden: true }, this.upNextText, this.btnUpNextCancel, this.btnUpNextNow);
     this.shell.body.replaceWith(this.stage, this.controlsHost, this.details);
 
+    this.help = createDialog("shortcuts-dialog");
+    this.help.setTitle("Keyboard shortcuts");
+    fill(
+      this.help.body,
+      h(
+        "dl",
+        { class: "shortcuts" },
+        ...SHORTCUTS.map(([keys, what]) =>
+          h("div", {}, h("dt", {}, ...keys.map((key) => h("kbd", {}, key))), h("dd", {}, what)),
+        ),
+      ),
+    );
+
     this.shell.dialog.addEventListener("cancel", (event) => {
-      if (!this.isFullscreen) return;
-      event.preventDefault();
-      this.setFullscreen(false);
+      if (this.stepBack()) event.preventDefault();
     });
     this.shell.dialog.addEventListener("close", () => {
       this.setFullscreen(false);
@@ -106,8 +116,33 @@ export class EpisodePlayer {
     this.shell.open();
     this.showStage(detail);
     this.renderDetails(detail);
+    this.focusMainControl();
     const opened = detail.official_links.find((l) => l.key === this.service);
     if (this.launched && opened) attempt(() => openStream(opened), `Could not open ${opened.provider}`);
+  }
+
+  private focusMainControl(): void {
+    if (this.controls) this.controls.focus();
+    else this.stage.querySelector<HTMLElement>(".btn-gold, button")?.focus({ preventScroll: true });
+  }
+
+  private keepFocus(): void {
+    if (!this.shell.dialog.contains(document.activeElement)) this.focusMainControl();
+  }
+
+  private stepBack(): boolean {
+    if (this.countdownTimer !== null) this.stay();
+    else if (this.isFullscreen) this.setFullscreen(false);
+    else return false;
+    return true;
+  }
+
+  private stay(): void {
+    const leavesFocusBehind = this.upNextBar.contains(document.activeElement);
+    this.stayHere = true;
+    this.cancelUpNext();
+    this.refreshUpNext();
+    if (leavesFocusBehind) this.focusMainControl();
   }
 
   private showStage(detail: EpisodeDetail): void {
@@ -209,7 +244,7 @@ export class EpisodePlayer {
   private renderDetails(detail: EpisodeDetail): void {
     fill(
       this.details,
-      ...episodeDetails(this.app, detail, this.source !== null, {
+      ...episodeDetails(this.app, detail, this.controls !== null, {
         close: () => this.close(),
         next: () => this.advanceToNextEpisode(),
         reload: () => this.reloadDetails(detail.episode.id),
@@ -239,7 +274,7 @@ export class EpisodePlayer {
   }
 
   private playYoutube(source: VideoSource, fallbacks: VideoSource[], isRetry = false): void {
-    const { episode, prev_episode_id: previousId, next_episode_id: nextId } = this.currentDetail!;
+    const { episode } = this.currentDetail!;
     this.source = source;
     this.segment = segmentOf(source.start_sec, source.end_sec, episode.duration_sec);
     const session = this.session;
@@ -251,7 +286,8 @@ export class EpisodePlayer {
       type: "button",
       class: "stage-shield",
       hidden: true,
-      "aria-label": "Pause",
+      tabindex: "-1",
+      "aria-hidden": "true",
       on: { click: () => this.toggle() },
     });
     fill(
@@ -266,26 +302,18 @@ export class EpisodePlayer {
       window.setTimeout(() => loading.remove(), LOADING_FADE_MS);
     };
     const showPaused = () => {
+      if (document.activeElement === shield) this.controls?.focus();
       shield.hidden = true;
       this.setPaused(true);
       this.controls?.setPlaying(false);
     };
-    this.controls = createControls(episode.title, {
-      toggle: () => this.toggle(),
-      skip: (seconds) => this.seekTo(this.position() + seconds),
-      seek: (position) => this.seekTo(position),
-      volume: () => this.applyAudio(),
-      fullscreen: () => this.setFullscreen(!this.isFullscreen),
-      previous: previousId ? () => void this.app.openEpisode(previousId) : null,
-      next: nextId ? () => void attempt(() => this.advanceToNextEpisode()) : null,
-    });
-    this.controls.setTime(resumeAt, this.segment.duration);
-    fill(this.controlsHost, this.controls.element);
+    this.showControls(resumeAt, this.segment.duration);
 
     const switchTo = (sources: VideoSource[]) => {
       if (session !== this.session) return;
       this.teardown();
       this.playFrom(sources);
+      this.keepFocus();
     };
     const finish = async () => {
       if (session !== this.session || !this.segment || this.ticker === null) return;
@@ -320,6 +348,7 @@ export class EpisodePlayer {
             else {
               this.teardown();
               this.playYoutube(source, fallbacks, true);
+              this.keepFocus();
             }
           },
           onStateChange: ({ data }) => {
@@ -343,6 +372,23 @@ export class EpisodePlayer {
         this.startTicker(session, finish);
       })
       .catch(() => switchTo([]));
+  }
+
+  private showControls(position: number, duration: number): void {
+    const { episode, prev_episode_id: previousId, next_episode_id: nextId } = this.currentDetail!;
+    this.controls = createControls(episode.title, {
+      toggle: () => this.toggle(),
+      skip: (seconds) => this.seekTo(this.position() + seconds),
+      seek: (target) => this.seekTo(target),
+      volume: () => this.applyAudio(),
+      fullscreen: () => this.setFullscreen(!this.isFullscreen),
+      help: () => this.help.open(),
+      previous: previousId ? () => void this.app.openEpisode(previousId) : null,
+      next: nextId ? () => void attempt(() => this.advanceToNextEpisode()) : null,
+    });
+    this.controls.setTime(position, duration);
+    this.controls.setFullscreen(this.isFullscreen);
+    fill(this.controlsHost, this.controls.element);
   }
 
   private useRealDuration(source: VideoSource, player: YoutubePlayer): void {
@@ -382,29 +428,32 @@ export class EpisodePlayer {
   private playLocal(path: string): void {
     const { episode } = this.currentDetail!;
     const session = this.session;
-    const audio = loadAudio();
     const video = h("video", {
-      controls: true,
       autoplay: true,
       preload: "metadata",
       src: resolveLocalMediaSrc(path),
       on: {
-        volumechange: () => saveAudio({ volume: Math.round(video.volume * 100), muted: video.muted }),
+        click: () => this.toggle(),
         loadedmetadata: () => {
           if (!episode.watched && episode.position_sec < video.duration - 5) video.currentTime = episode.position_sec;
+          this.controls?.setTime(this.position(), this.length());
         },
         pause: () => {
           if (session !== this.session) return;
           this.setPaused(true);
+          this.controls?.setPlaying(false);
           this.saveProgress();
         },
         play: () => {
           if (session !== this.session) return;
           this.started = true;
           this.setPaused(false);
+          this.controls?.setPlaying(true);
         },
         timeupdate: () => {
-          if (session === this.session && !video.ended) this.updateCreditPrompt(video.currentTime, video.duration);
+          if (session !== this.session || video.ended) return;
+          this.controls?.setTime(this.position(), this.length());
+          this.updateCreditPrompt(video.currentTime, video.duration);
         },
         ended: () =>
           attempt(async () => {
@@ -417,10 +466,11 @@ export class EpisodePlayer {
           }),
       },
     });
-    video.volume = audio.volume / 100;
-    video.muted = audio.muted;
     this.video = video;
+    this.applyAudio();
     fill(this.stage, video, this.upNextBar);
+    this.showControls(episode.watched ? 0 : episode.position_sec, episode.duration_sec);
+    this.controls?.setPlaying(false);
     this.ticker = window.setInterval(() => this.saveProgress(), SAVE_EVERY_TICKS * 1000);
   }
 
@@ -462,15 +512,26 @@ export class EpisodePlayer {
     return Math.floor(this.video?.currentTime ?? 0);
   }
 
+  private length(): number {
+    if (this.segment) return this.segment.duration;
+    return Math.floor(this.video?.duration || this.currentDetail!.episode.duration_sec);
+  }
+
   private seekTo(position: number): void {
-    if (!this.yt || !this.segment) return;
-    const target = Math.max(0, Math.min(this.segment.duration - 2, position));
-    this.yt.seekTo(this.segment.start + target, true);
-    this.controls?.setTime(target, this.segment.duration);
-    this.updateCreditPrompt(target, this.segment.duration);
+    const target = Math.max(0, Math.min(this.length() - 2, position));
+    if (this.yt && this.segment) this.yt.seekTo(this.segment.start + target, true);
+    else if (this.video) this.video.currentTime = target;
+    else return;
+    this.controls?.setTime(target, this.length());
+    this.updateCreditPrompt(target, this.length());
   }
 
   private toggle(): void {
+    if (this.video) {
+      if (this.video.paused) attempt(() => this.video?.play(), "This video file could not play");
+      else this.video.pause();
+      return;
+    }
     if (!this.yt) return;
     if (this.yt.getPlayerState() === window.YT?.PlayerState.PLAYING) this.yt.pauseVideo();
     else this.yt.playVideo();
@@ -478,6 +539,10 @@ export class EpisodePlayer {
 
   private applyAudio(): void {
     const { volume, muted } = loadAudio();
+    if (this.video) {
+      this.video.volume = volume / 100;
+      this.video.muted = muted;
+    }
     this.yt?.setVolume(volume);
     if (muted) this.yt?.mute();
     else this.yt?.unMute();
@@ -486,10 +551,8 @@ export class EpisodePlayer {
   private saveProgress(): void {
     const episode = this.currentDetail?.episode;
     if (!episode || !this.started) return;
-    const videoLength = Math.floor(this.video?.duration || episode.duration_sec);
-    const duration = this.yt && this.segment ? this.segment.duration : videoLength;
     api
-      .saveWatchProgress(episode.id, this.position(), duration)
+      .saveWatchProgress(episode.id, this.position(), this.length())
       .then((result) => {
         episode.position_sec = result.position_sec;
         if (result.auto_marked_watched) return this.app.refresh();
@@ -585,22 +648,37 @@ export class EpisodePlayer {
   }
 
   private onKey(event: KeyboardEvent): void {
-    if (!this.shell.dialog.open || event.ctrlKey || event.metaKey || event.altKey) return;
-    const target = event.target as HTMLElement;
-    if (target.matches("input, textarea, select")) return;
-    const shortcuts: Record<string, () => void> = {
-      f: () => this.setFullscreen(!this.isFullscreen),
-      k: () => this.toggle(),
-      " ": () => this.toggle(),
-      arrowleft: () => this.seekTo(this.position() - 10),
-      arrowright: () => this.seekTo(this.position() + 10),
-      n: () => attempt(() => this.advanceToNextEpisode()),
-    };
-    const run = shortcuts[event.key.toLowerCase()];
-    if (!run || (event.key === " " && target.matches("button, summary"))) return;
+    if (!this.shell.dialog.open || this.help.dialog.open || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "Escape") {
+      if (event.repeat || this.stepBack()) event.preventDefault();
+      return;
+    }
+    const place = placeOf(event.target as Element, [this.stage, this.controlsHost], this.isFullscreen);
+    const action = actionFor(event.key, place, event.repeat);
+    if (!action || !this.perform(action)) return;
     event.preventDefault();
     this.wake();
-    run();
+  }
+
+  private perform(action: PlayerAction): boolean {
+    const { next_episode_id: nextId, prev_episode_id: previousId } = this.currentDetail!;
+    if (action.do === "help") this.help.open();
+    else if (action.do === "next" && nextId) attempt(() => this.advanceToNextEpisode());
+    else if (action.do === "previous" && previousId) this.app.openEpisode(previousId);
+    else if (!this.controls) return false;
+    else if (action.do === "toggle") this.toggle();
+    else if (action.do === "mute") this.controls.toggleMute();
+    else if (action.do === "fullscreen") this.setFullscreen(!this.isFullscreen);
+    else if (action.do === "volume") this.controls.changeVolume(action.by);
+    else if (action.do === "skip") this.moveTo(this.position() + action.by);
+    else if (action.do === "jump") this.moveTo(action.to * this.length());
+    return true;
+  }
+
+  private moveTo(position: number): void {
+    this.seekTo(position);
+    const at = Math.max(0, Math.min(this.length() - 2, position));
+    this.controls?.announce(`${formatDuration(at)} of ${formatDuration(this.length())}`);
   }
 
   private teardown(): void {

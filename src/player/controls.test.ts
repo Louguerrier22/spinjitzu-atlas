@@ -8,6 +8,7 @@ const handlers = (change: Partial<ControlHandlers> = {}): ControlHandlers => ({
   seek: vi.fn(),
   volume: vi.fn(),
   fullscreen: vi.fn(),
+  help: vi.fn(),
   previous: null,
   next: vi.fn(),
   ...change,
@@ -28,7 +29,7 @@ describe("player controls", () => {
     const h = handlers();
     const { element, setPlaying } = createControls("Home", h);
     expect(find(element, "Previous episode").disabled).toBe(true);
-    find(element, "Next episode (N)").click();
+    find(element, "Next episode").click();
     find(element, "Back 10 seconds").click();
     find(element, "Forward 10 seconds").click();
     setPlaying(false);
@@ -36,5 +37,25 @@ describe("player controls", () => {
     expect(h.next).toHaveBeenCalledOnce();
     expect(vi.mocked(h.skip).mock.calls).toEqual([[-10], [10]]);
     expect(h.toggle).toHaveBeenCalledOnce();
+  });
+
+  it("changes volume from the keyboard, remembers it and says it out loud", () => {
+    localStorage.clear();
+    const h = handlers();
+    const { element, changeVolume, toggleMute } = createControls("Home", h);
+    const said = () => element.querySelector('[role="status"]')!.textContent;
+    changeVolume(-15);
+    expect(said()).toBe("Volume 65%");
+    toggleMute();
+    expect(said()).toBe("Muted");
+    changeVolume(5);
+    expect(said()).toBe("Volume 5%");
+    expect(h.volume).toHaveBeenLastCalledWith({ volume: 5, muted: false });
+  });
+
+  it("shows the key of every button", () => {
+    const { element } = createControls("Home", handlers());
+    const hints = [...element.querySelectorAll<HTMLButtonElement>("button")].map((b) => b.title);
+    expect(hints.every((title) => /\((.)\)$/.test(title))).toBe(true);
   });
 });

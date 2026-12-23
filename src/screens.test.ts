@@ -53,12 +53,46 @@ describe("every screen works on the real catalog", () => {
   it("stays on the streaming hand-off when you mark the episode watched", async () => {
     await see("Now playing on Netflix");
     vi.mocked(window.open).mockClear();
+    document.querySelector<HTMLElement>("#player-watched")!.focus();
     click("#player-dialog .btn", "Mark watched");
     await vi.waitFor(() => expect(document.querySelector('#player-dialog .btn[aria-pressed="true"]')).not.toBeNull());
+    expect(document.activeElement!.textContent).toContain("Watched");
     expect(document.querySelector("#player-dialog")!.textContent).toContain("Now playing on Netflix");
     expect(document.querySelector(".stage-video")).toBeNull();
     expect(window.open).not.toHaveBeenCalled();
     click('#player-dialog .icon-btn', "Close");
+  });
+
+  it("starts on the main control and keeps it there when a key changes the episode", async () => {
+    const title = () => document.querySelector("#player-dialog-title")!.textContent;
+    const press = (key: string) =>
+      document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+    click("#player-dialog button", "Close");
+    click(".season-chip", "VOS");
+    await see("Curiosity");
+    click(".cover-btn", "Curiosity");
+    await vi.waitFor(() => expect(document.activeElement!.matches(".control-play")).toBe(true));
+    press("n");
+    await vi.waitFor(() => expect(title()).toBe("Balance"));
+    expect(document.activeElement!.matches(".control-play")).toBe(true);
+    const volume = () => Number(document.querySelector<HTMLInputElement>(".control-volume")!.value);
+    const before = volume();
+    press("ArrowDown");
+    expect(volume()).toBe(before - 5);
+    const inFullscreen = () => document.querySelector('[aria-label="Leave full screen"]') !== null;
+    press("f");
+    await vi.waitFor(() => expect(inFullscreen()).toBe(true));
+    expect(press("Escape")).toBe(false);
+    expect(inFullscreen()).toBe(false);
+    expect(press("Escape")).toBe(true);
+    press("?");
+    expect(document.querySelector("#shortcuts-dialog")!.hasAttribute("open")).toBe(true);
+    press("m");
+    expect(volume()).toBe(before - 5);
+    click("#shortcuts-dialog button", "Close");
+    click("#player-dialog button", "Close");
+    click(".season-chip", "DR1");
+    await see("The Merge: Part 1");
   });
 
   it("lets you change a link and go back to the built-in one", async () => {

@@ -694,6 +694,10 @@ input[type="range"] {
   flex-wrap: wrap;
 }
 
+#shortcuts-dialog {
+  width: min(520px, 100vw);
+}
+
 #links-dialog,
 #settings-dialog,
 #onboarding-dialog {

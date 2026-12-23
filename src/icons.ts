@@ -27,6 +27,7 @@ const STROKES = {
   calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
   bulb: "M9 18h6M10 21h4M8.5 15a6 6 0 1 1 7 0v1.5h-7z",
   sword: "M14 4h6v6L9 18l-3-3zM4 15l5 5M4 20l3-3",
+  keyboard: "M3 7h18v11H3zM7 11h.01M11 11h.01M15 11h.01M18 11h.01M8 14.5h8",
   volume: "M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11",
   mute: "M4 9.5v5h4l5 4v-13l-5 4zM17 10l4 4M21 10l-4 4",
   fullscreen: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
