@@ -524,7 +524,14 @@ kbd.is-arrow {
 }
 
 .is-fullscreen:not(.is-idle) .stage :is(.stage-video, video) {
-  transform: scale(calc(1 - tan(atan2(124px, 100dvh))));
+  transform: scale(calc(1 - tan(atan2(var(--bar, 124px), 100dvh))));
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .is-fullscreen:not(.is-idle) .stage :is(.stage-video, video) {
+    height: calc(100% - var(--bar, 170px));
+    transform: none;
+  }
 }
 
 .is-fullscreen .up-next {

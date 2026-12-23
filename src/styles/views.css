@@ -46,7 +46,6 @@
 
 .hero-meta {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
   font-weight: 500;
@@ -69,7 +68,12 @@
   min-height: 190px;
 }
 
+.hero-small .hero-content {
+  padding: 70px 20px 16px;
+}
+
 .hero-small .hero-title {
+  max-width: 11em;
   font-size: var(--text-xl);
 }
 
@@ -1156,6 +1160,10 @@
   .season-slide {
     display: grid;
     flex: none;
+  }
+
+  .hero-small .hero-content {
+    padding: 24px 32px;
   }
 
   .season-rail {

@@ -6,7 +6,7 @@ import { IN_APP, opensInBrowser, OWN_FILE, serviceFor, watchPlaces } from "../se
 import type { EpisodeDetail, StreamLink, VideoSource } from "../types";
 import { button, createDialog, meta, type DialogShell } from "../ui/components";
 import { fill, h } from "../ui/dom";
-import { attempt, notify, prefersCalm } from "../ui/feedback";
+import { attempt, dismissToast, notify, prefersCalm } from "../ui/feedback";
 import { openStream } from "../views/episodeCard";
 import { ENTRANCE, EXPLOSION_MS, swarm } from "../ui/spinjitzu";
 import { loadAudio } from "./audio";
@@ -109,10 +109,12 @@ export class EpisodePlayer {
       this.shell.dialog.addEventListener(type, () => this.wake());
     }
     window.addEventListener("keydown", (event) => this.onKey(event));
+    window.addEventListener("resize", () => this.measureBar());
     window.setTimeout(() => void preloadEntranceSound(), SOUND_PRELOAD_MS);
   }
 
   open(detail: EpisodeDetail, options: WatchOptions = {}): void {
+    if (this.stuck) dismissToast();
     this.teardown();
     this.currentDetail = detail;
     const preferred = this.app.dashboard.preferences.preferred_services;
@@ -448,6 +450,7 @@ export class EpisodePlayer {
     this.controls.setTime(position, duration);
     this.controls.setFullscreen(this.isFullscreen);
     fill(this.controlsHost, this.controls.element);
+    this.measureBar();
   }
 
   private useRealDuration(source: VideoSource, player: YoutubePlayer): void {
@@ -717,11 +720,16 @@ export class EpisodePlayer {
     this.upNextBar.hidden = true;
   }
 
+  private measureBar(): void {
+    if (this.isFullscreen) this.shell.dialog.style.setProperty("--bar", `${this.controlsHost.firstElementChild?.clientHeight ?? 0}px`);
+  }
+
   private setFullscreen(enabled: boolean): void {
     if (enabled === this.isFullscreen) return;
     this.isFullscreen = enabled;
     this.shell.dialog.classList.toggle("is-fullscreen", enabled);
     this.controls?.setFullscreen(enabled);
+    this.measureBar();
     this.wake();
     setWindowFullscreen(enabled).catch(() => undefined);
   }
