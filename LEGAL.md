@@ -14,7 +14,7 @@ All references to Ninjago episodes, seasons, characters, realms, and LEGO set nu
 2. **Official Sources Only:** Embedded playback uses official YouTube privacy-enhanced embeds (`youtube-nocookie.com`) strictly allowlisted to official channels, alongside direct links to official streaming platforms.
 3. **Personal Local Files:** Optional local video linking plays only files already stored by the user on their own device and never uploads or shares them.
 4. **Original Artwork Only:** All illustrations in `public/assets/` are original stylized fan-inspired artwork created specifically for this project. No official LEGO photography, TV frames, box art, or trademarked logos are copied or bundled.
-5. **Minifigure Data and Pictures:** Names, sets and years come from the free [Rebrickable](https://rebrickable.com/downloads/) database. The app shows its pictures straight from Rebrickable and stores none in this repository. The LEGO Group holds the rights to the products shown.
+5. **Minifigure Data and Pictures:** Names, sets and years come from the [Rebrickable](https://rebrickable.com/downloads/) database. The app loads its pictures from Rebrickable when they are viewed, and this repository contains none of them.
 
 ## Open-Source License
 
