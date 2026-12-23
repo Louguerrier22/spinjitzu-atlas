@@ -31,7 +31,7 @@ Spinjitzu Atlas puts all of it in one place, from the 2011 pilots to *Dragons Ri
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/screenshots/player.gif" alt="An episode opening behind a golden tornado, with the player controls below" />
+      <img src="docs/screenshots/player.gif" alt="Six tornadoes gather, grow and burst into an episode, with the player controls below" />
       <h3>Ninja, go!</h3>
       Most episodes play right in the app. Skip, jump back 10 seconds, go full screen, and let the next one start by itself.
     </td>
@@ -82,8 +82,8 @@ Spinjitzu Atlas puts all of it in one place, from the 2011 pilots to *Dragons Ri
 
 | | Episodes | What happens |
 |---|---:|---|
-| **Inside the app** | 315 | Plays LEGO's own YouTube videos |
-| **Netflix or Tubi** | 48 | Opens the page of that exact episode, never a search |
+| **Inside the app** | 326 | Plays LEGO's own YouTube videos |
+| **Netflix or Tubi** | 37 | Opens the page of that exact episode, never a search |
 
 <img src="docs/screenshots/services.png" alt="Choosing Netflix first, Tubi second and YouTube as the backup" width="560" />
 
@@ -126,7 +126,7 @@ Already watched a few seasons? The welcome tour asks where you are and catches y
 | `Home` `End` | Go to the start or the end |
 | `N` `P` | Next or previous episode |
 | `F` | Full screen on or off |
-| `Esc` | Stay on this episode, leave full screen, or close |
+| `Esc` | Cancel the next episode, leave full screen, or close |
 | `?` | Show these keys in the app |
 
 `Tab` reaches every button, and the app starts on Play. The same keys work for YouTube videos and your own files.

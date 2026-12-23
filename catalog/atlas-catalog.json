@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "revision": 2026122302,
-  "updated_at": "2026-12-23T00:00:00Z",
+  "revision": 2026122303,
+  "updated_at": "2026-12-23T06:25:43.896Z",
   "eras": [
     {
       "id": "classic",
@@ -3075,6 +3075,9 @@
           "aired": "2022-05-20",
           "streams": [
             { "on": "tubi", "id": "200326811", "note": "First half of this double episode" }
+          ],
+          "youtube": [
+            { "id": "4ropcr3vc70", "regional": true }
           ]
         },
         {
@@ -3083,6 +3086,9 @@
           "aired": "2022-05-20",
           "streams": [
             { "on": "tubi", "id": "200326811", "note": "Second half of this double episode — skip to 11:00" }
+          ],
+          "youtube": [
+            { "id": "_Q9vyG7AiO8", "regional": true }
           ]
         },
         {
@@ -3091,6 +3097,9 @@
           "aired": "2022-05-20",
           "streams": [
             { "on": "tubi", "id": "200326812", "note": "First half of this double episode" }
+          ],
+          "youtube": [
+            { "id": "rEjqpvEl-cE", "regional": true }
           ]
         },
         {
@@ -3099,6 +3108,9 @@
           "aired": "2022-05-20",
           "streams": [
             { "on": "tubi", "id": "200326812", "note": "Second half of this double episode — skip to 11:00" }
+          ],
+          "youtube": [
+            { "id": "_pCOWEuGg08", "regional": true }
           ]
         },
         {
@@ -3107,6 +3119,9 @@
           "aired": "2022-05-20",
           "streams": [
             { "on": "tubi", "id": "200326814", "note": "First half of this double episode" }
+          ],
+          "youtube": [
+            { "id": "qpg1hjeddm0", "regional": true }
           ]
         },
         {
@@ -3115,6 +3130,9 @@
           "aired": "2022-05-20",
           "streams": [
             { "on": "tubi", "id": "200326814", "note": "Second half of this double episode — skip to 11:00" }
+          ],
+          "youtube": [
+            { "id": "dJlHinQU308", "regional": true }
           ]
         },
         {
@@ -3123,6 +3141,9 @@
           "aired": "2022-05-20",
           "streams": [
             { "on": "tubi", "id": "200326815", "note": "First half of this double episode" }
+          ],
+          "youtube": [
+            { "id": "NxDAyzDfJq0", "regional": true }
           ]
         },
         {
@@ -3131,6 +3152,9 @@
           "aired": "2022-05-20",
           "streams": [
             { "on": "tubi", "id": "200326815", "note": "Second half of this double episode — skip to 11:00" }
+          ],
+          "youtube": [
+            { "id": "h-rGSwum-1A", "regional": true }
           ]
         },
         {
@@ -3139,6 +3163,9 @@
           "aired": "2022-05-20",
           "streams": [
             { "on": "tubi", "id": "200326817", "note": "First half of this double episode" }
+          ],
+          "youtube": [
+            { "id": "YOyxRJTNnGo", "regional": true }
           ]
         },
         {
@@ -3147,6 +3174,9 @@
           "aired": "2022-05-20",
           "streams": [
             { "on": "tubi", "id": "200326817", "note": "Second half of this double episode — skip to 11:00" }
+          ],
+          "youtube": [
+            { "id": "ETaY_MK9mp8", "regional": true }
           ]
         },
         {
@@ -3181,8 +3211,10 @@
           "title": "Darkness Within",
           "aired": "2022-09-18",
           "streams": [
-            { "on": "tubi", "id": "200326819", "note": "Second half of this double episode — skip to 11:00" },
-            { "on": "youtube", "id": "BFvoO75I414", "note": "LEGO only shows this video in some countries" }
+            { "on": "tubi", "id": "200326819", "note": "Second half of this double episode — skip to 11:00" }
+          ],
+          "youtube": [
+            { "id": "NfAsw0Hc47g" }
           ]
         },
         {
