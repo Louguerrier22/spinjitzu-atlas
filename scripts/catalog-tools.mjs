@@ -15,9 +15,7 @@ export function mergeLinkEdits(catalog, edits, now) {
   }
   const merged = structuredClone(catalog);
   const episodes = new Map(
-    merged.collections.flatMap((col) =>
-      col.episodes.map((ep, i) => [`${col.id}-e${String(i + 1).padStart(2, "0")}`, ep]),
-    ),
+    merged.collections.flatMap((col) => col.episodes.map((ep) => [ep.id, ep])),
   );
   const applied = Object.keys(edits.episodes);
   for (const id of applied) {
@@ -26,7 +24,7 @@ export function mergeLinkEdits(catalog, edits, now) {
     const { youtube, streams } = edits.episodes[id];
     if (youtube) {
       const video = withoutEmpty(youtube);
-      if (video.end === undefined) delete video.start;
+      if (!video.start && video.end === undefined) delete video.start;
       episode.youtube = [video];
     }
     if (streams) episode.streams = streams.map(withoutEmpty);

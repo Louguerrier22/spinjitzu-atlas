@@ -32,7 +32,6 @@ pub fn run() {
                 db: Arc::clone(&db_arc),
             });
 
-            // Non-blocking daily catalog update & broken-link check loop.
             let handle = app.handle().clone();
             tauri::async_runtime::spawn(async move {
                 loop {

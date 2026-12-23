@@ -159,7 +159,7 @@
 }
 
 .controls input {
-  height: 28px;
+  height: var(--touch);
   margin: 0;
   accent-color: var(--gold);
 }
@@ -212,6 +212,16 @@
   flex: 1;
   max-height: none;
   aspect-ratio: auto;
+}
+
+@media (max-width: 479px) {
+  .control-volume {
+    display: none;
+  }
+
+  .controls .control:last-child {
+    margin-left: auto;
+  }
 }
 
 @media (min-width: 820px) {

@@ -490,3 +490,49 @@ fn youtube_links_are_read_from_every_common_shape() {
         assert_eq!(parse_youtube_id(raw), None, "{raw}");
     }
 }
+
+#[test]
+fn progress_follows_an_episode_when_a_new_catalog_reorders_the_season() {
+    let mut db = Database::open_in_memory().expect("db");
+    db.set_watched("s01-e02", true).expect("watch");
+    let update = next_revision(|v| {
+        let season = v["collections"].as_array_mut().unwrap().iter_mut().find(|c| c["id"] == "s01").unwrap();
+        season["episodes"].as_array_mut().unwrap().swap(1, 2);
+    });
+    apply_feed(&mut db, &update).expect("apply");
+    let ep = db.get_episode_detail("s01-e02", OrderMode::Chronological).expect("ep").episode;
+    assert_eq!((ep.title.as_str(), ep.watched, ep.episode_number), ("Home", true, 3));
+}
+
+#[test]
+fn removed_episodes_disappear_and_get_their_progress_back_if_they_return() {
+    let mut db = Database::open_in_memory().expect("db");
+    db.set_watched("s01-e13", true).expect("watch");
+    let removed = next_revision(|v| {
+        let season = v["collections"].as_array_mut().unwrap().iter_mut().find(|c| c["id"] == "s01").unwrap();
+        season["episodes"].as_array_mut().unwrap().pop();
+    });
+    apply_feed(&mut db, &removed).expect("remove");
+    assert_eq!(db.get_dashboard().expect("dash").total_episodes, 362);
+    assert!(db.get_episode_detail("s01-e13", OrderMode::Chronological).is_err());
+
+    let returned = next_revision(|v| v["revision"] = (bundled_catalog().revision + 2).into());
+    apply_feed(&mut db, &returned).expect("return");
+    assert!(db.get_episode_detail("s01-e13", OrderMode::Chronological).expect("back").episode.watched);
+}
+
+#[test]
+fn feeds_cannot_replace_personal_videos_or_block_future_updates() {
+    let mut db = Database::open_in_memory().expect("db");
+    let bundle = r#"{"schema_version":1,"updated_at":null,"sources":[{"id":"user-s01-e01","episode_id":"s01-e01","youtube_id":"abcdefghijk","channel_name":"LEGO","language":"en","is_official":true,"is_compilation":false,"start_sec":0,"end_sec":null,"status":"available","last_verified_at":null,"priority":1}]}"#;
+    assert_eq!(apply_feed(&mut db, bundle).expect("bundle"), 0);
+    let far_future = next_revision(|v| v["revision"] = 9_999_999_999i64.into());
+    assert!(apply_feed(&mut db, &far_future).is_err());
+}
+
+#[test]
+fn search_and_home_pages_are_not_episode_links() {
+    for raw in ["https://www.netflix.com/search?q=ninjago", "https://tubitv.com/search/ninjago", "https://www.netflix.com/", "https://www.netflix.com"] {
+        assert!(resolve_provider_url(raw).is_err(), "{raw}");
+    }
+}

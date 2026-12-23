@@ -92,7 +92,7 @@ export function episodeTile(app: App, ep: EpisodeCard): HTMLElement {
         { class: "tile-actions" },
         watchButton(app, ep),
         watched,
-        iconButton("link", `Edit links for ${ep.title}`, () => app.editLinks(ep.id)),
+        iconButton("edit", `Edit links for ${ep.title}`, () => app.editLinks(ep.id)),
       ),
     ),
   );

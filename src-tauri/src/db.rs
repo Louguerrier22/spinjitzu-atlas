@@ -4,7 +4,7 @@ use chrono::Utc;
 use rusqlite::{params, Connection, OptionalExtension};
 use thiserror::Error;
 
-use crate::catalog::{bundled_catalog, CatalogFile, CATALOG_SOURCE_PREFIX};
+use crate::catalog::{bundled_catalog, CatalogFile, SeedCatalog, CATALOG_SOURCE_PREFIX};
 use crate::encyclopedia::{build_seed_encyclopedia, SeedEncyclopedia};
 use crate::models::{
     ArcConnectionView, CatalogPage, CatalogQuery, Character, CharacterDetail,
@@ -28,7 +28,7 @@ pub enum DbError {
 
 pub type DbResult<T> = Result<T, DbError>;
 
-const USER_SOURCE_PREFIX: &str = "user-";
+pub const USER_SOURCE_PREFIX: &str = "user-";
 const USER_SOURCE_PRIORITY: i32 = -1000;
 
 pub struct Database {
@@ -182,6 +182,14 @@ impl Database {
                 to_character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
                 relation TEXT NOT NULL,
                 PRIMARY KEY (from_character_id, to_character_id, relation)
+            );
+
+            CREATE TABLE IF NOT EXISTS archived_progress (
+                episode_id TEXT PRIMARY KEY,
+                position_sec INTEGER NOT NULL,
+                watched INTEGER NOT NULL,
+                last_watched_at TEXT,
+                local_file_path TEXT
             );
 
             CREATE TABLE IF NOT EXISTS user_links (
@@ -347,6 +355,7 @@ impl Database {
                 ],
             )?;
         }
+        Self::remove_missing(&tx, &seed)?;
         tx.execute(
             "DELETE FROM video_sources WHERE substr(id, 1, ?2) = ?1",
             params![CATALOG_SOURCE_PREFIX, CATALOG_SOURCE_PREFIX.len() as i64],
@@ -354,7 +363,6 @@ impl Database {
         for src in &seed.sources {
             Self::write_source(&tx, src)?;
         }
-        tx.execute("DELETE FROM arc_connections", [])?;
         for conn in &seed.connections {
             tx.execute(
                 "INSERT INTO arc_connections (id, from_collection_id, to_collection_id, relation, summary)
@@ -379,6 +387,30 @@ impl Database {
         }
         tx.commit()?;
         Ok(true)
+    }
+
+    fn remove_missing(conn: &Connection, seed: &SeedCatalog) -> DbResult<()> {
+        let episode_ids = serde_json::to_string(&seed.episodes.iter().map(|e| &e.id).collect::<Vec<_>>())?;
+        let collection_ids = serde_json::to_string(&seed.collections.iter().map(|c| &c.id).collect::<Vec<_>>())?;
+        conn.execute(
+            "INSERT OR REPLACE INTO archived_progress
+             SELECT episode_id, position_sec, watched, last_watched_at, local_file_path FROM watch_progress
+             WHERE episode_id NOT IN (SELECT value FROM json_each(?1))",
+            params![episode_ids],
+        )?;
+        conn.execute("DELETE FROM episodes WHERE id NOT IN (SELECT value FROM json_each(?1))", params![episode_ids])?;
+        conn.execute("DELETE FROM arc_connections", [])?;
+        conn.execute(
+            "DELETE FROM collections WHERE id NOT IN (SELECT value FROM json_each(?1))",
+            params![collection_ids],
+        )?;
+        conn.execute(
+            "INSERT OR IGNORE INTO watch_progress (episode_id, position_sec, watched, last_watched_at, local_file_path)
+             SELECT * FROM archived_progress WHERE episode_id IN (SELECT id FROM episodes)",
+            [],
+        )?;
+        conn.execute("DELETE FROM archived_progress WHERE episode_id IN (SELECT id FROM episodes)", [])?;
+        Ok(())
     }
 
     fn write_source(conn: &Connection, src: &VideoSource) -> DbResult<()> {
@@ -679,7 +711,6 @@ impl Database {
             OrderMode::Release => "e.release_order",
         };
 
-        // Continue watching: in-progress episodes (position > 0 and not watched)
         let cw_sql = format!(
             "{} WHERE COALESCE(wp.position_sec, 0) > 0 AND COALESCE(wp.watched, 0) = 0
              ORDER BY wp.last_watched_at DESC LIMIT 6",
@@ -690,7 +721,6 @@ impl Database {
             .query_map([], Self::map_episode_row)?
             .collect::<Result<Vec<_>, _>>()?;
 
-        // Next unwatched episode in the active order
         let next_sql = format!(
             "{} WHERE COALESCE(wp.watched, 0) = 0 ORDER BY {} ASC LIMIT 1",
             Self::base_episode_select(),
@@ -1070,7 +1100,6 @@ impl Database {
         let mut cast = Vec::with_capacity(raw_cast.len());
         for (ch, role) in raw_cast {
             let mut figs = self.list_minifigures_for_character(&ch.id)?;
-            // Prioritize minifigures from the episode's own era first
             figs.sort_by_key(|f| if f.era_id == era_id { 0 } else { 1 });
             cast.push(EpisodeCastMember {
                 character: ch,
@@ -1359,7 +1388,6 @@ impl Database {
         Ok(MindMapPayload { nodes, edges })
     }
 
-    /// Saves playback position and automatically marks watched when >= 90% or within 30s of end.
     pub fn save_watch_progress(
         &self,
         episode_id: &str,

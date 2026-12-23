@@ -16,6 +16,7 @@
   transition: transform var(--fast) var(--ease), filter var(--fast), box-shadow var(--fast);
 }
 
+.btn[aria-busy="true"],
 .btn:disabled {
   opacity: 0.5;
   cursor: default;
@@ -147,6 +148,14 @@
   overflow-wrap: anywhere;
 }
 
+.problem {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--red-tint);
+  color: var(--red-ink);
+  font-weight: 500;
+}
+
 .callout {
   padding: 10px 14px;
   border-radius: var(--radius);
@@ -179,7 +188,7 @@ summary {
 }
 
 details > summary {
-  padding: 4px 0;
+  padding: 10px 0;
 }
 
 .panel.empty {
@@ -658,6 +667,10 @@ input[type="range"] {
   min-width: 0;
 }
 
+.dialog-title:focus {
+  outline: none;
+}
+
 .dialog-title {
   font-size: var(--text-l);
   font-weight: 700;
@@ -679,6 +692,10 @@ input[type="range"] {
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
   border-top: 2px solid var(--line);
   background: var(--page);
+}
+
+#onboarding-dialog .segmented {
+  flex-wrap: wrap;
 }
 
 #links-dialog,

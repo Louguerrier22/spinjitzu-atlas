@@ -106,7 +106,7 @@ export const LORE_TREE_TIERS: { title: string; nodes: LoreNode[] }[] = [
         tag: "Team Leader",
         accent: "#16a34a",
         summary:
-          "Started as a mischievous little kid trying to be bad like his dad — then grew up to become the legendary Green Ninja and now Master Lloyd!",
+          "Started as a mischievous little kid trying to be bad like his dad, Lord Garmadon — then grew up to become the legendary Green Ninja and now Master Lloyd!",
         why:
           "He carries Energy power and leads both the classic team and the new Dragons Rising students!",
         characterId: "lloyd",

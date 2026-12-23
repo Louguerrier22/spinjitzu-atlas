@@ -2,7 +2,7 @@ import type { App } from "../app";
 import { portraitOf } from "../assets";
 import { BIG_IDEAS, LORE_TREE_TIERS, type LoreNode } from "../data/lore";
 import type { UniverseCodex } from "../types";
-import { button, emptyState, inspector, meta, pill, searchInput, segmented } from "../ui/components";
+import { button, emptyState, inspector, meta, pill, revealInspector, searchInput, segmented } from "../ui/components";
 import { fill, h, type Child } from "../ui/dom";
 import { playEntrance } from "../ui/feedback";
 
@@ -75,6 +75,7 @@ export function renderCodex(host: HTMLElement, app: App, codex: UniverseCodex): 
                           view.nodeId = node.id;
                           drawTree();
                           body.querySelector<HTMLElement>(`[data-node="${node.id}"]`)?.focus({ preventScroll: true });
+                          revealInspector(body);
                         },
                       },
                     },

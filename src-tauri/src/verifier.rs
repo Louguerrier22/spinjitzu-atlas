@@ -9,7 +9,7 @@ use tokio::sync::Semaphore;
 use url::{Host, Url};
 
 use crate::catalog::{CatalogFile, DEFAULT_CATALOG_URL};
-use crate::db::Database;
+use crate::db::{Database, USER_SOURCE_PREFIX};
 use crate::models::{MaintenanceReport, RemoteCatalogBundle};
 
 const MAX_CONCURRENT_CHECKS: usize = 6;
@@ -243,7 +243,6 @@ pub async fn run_maintenance(db: Arc<Mutex<Database>>) -> Result<MaintenanceRepo
                         .map_err(|e| e.to_string())?;
                 }
                 LinkCheck::NetworkError => {
-                    // Offline or transient network error: preserve last known status.
                 }
             }
         }
@@ -343,6 +342,7 @@ pub fn apply_feed(db: &mut Database, text: &str) -> Result<usize, String> {
         let mut count = 0;
         for src in bundle.sources.iter().filter(|s| {
             s.is_official
+                && !s.id.starts_with(USER_SOURCE_PREFIX)
                 && is_valid_youtube_id(&s.youtube_id)
                 && is_official_channel(&s.channel_name)
         }) {
@@ -351,6 +351,14 @@ pub fn apply_feed(db: &mut Database, text: &str) -> Result<usize, String> {
         return Ok(count);
     }
     let file = CatalogFile::parse(text)?;
+    let newest_allowed: i64 = (Utc::now() + chrono::Duration::days(2))
+        .format("%Y%m%d99")
+        .to_string()
+        .parse()
+        .unwrap_or(i64::MAX);
+    if file.revision > newest_allowed {
+        return Err(format!("Catalog revision {} is in the future.", file.revision));
+    }
     let applied = db.apply_catalog(&file).map_err(|e| e.to_string())?;
     Ok(if applied { file.episode_count() } else { 0 })
 }

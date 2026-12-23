@@ -93,6 +93,7 @@ function show(view: ViewId): void {
   host.dataset.view = view;
   attempt(views[view], "Could not open this page");
   window.scrollTo(0, 0);
+  if (document.activeElement === document.body) host.focus({ preventScroll: true });
   playEntrance(host);
 }
 

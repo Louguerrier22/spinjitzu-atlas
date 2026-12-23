@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatDuration, parseTimestamp, shortHeroName } from "../format";
 import type { VideoSource } from "../types";
-import { draftOf, toLinksInput } from "./links";
+import { draftOf, editableSource, toLinksInput } from "./links";
 
 const chapter = { youtube_id: "caQEkGE7w4Y", start_sec: 660, end_sec: 1320 } as VideoSource;
 const netflix = { key: "netflix", provider: "Netflix", url: "https://www.netflix.com/watch/1", note: null };
@@ -37,6 +37,19 @@ describe("editing links", () => {
     const input = toLinksInput({ ...shown, end: "21:30", streams: [{ url: " ", note: "" }] }, shown, false);
     expect(input.end_sec).toBe(1290);
     expect(input.streams).toEqual([]);
+  });
+
+  it("keeps a start time that has no end time", () => {
+    const shown = draftOf({ ...chapter, start_sec: 60, end_sec: null } as VideoSource, []);
+    expect(shown.start).toBe("1:00");
+    expect(toLinksInput(shown, shown, true)).toMatchObject({ start_sec: 60, end_sec: null });
+  });
+
+  it("edits a personal video even when it stopped working", () => {
+    const own = { ...chapter, id: "user-e", status: "broken" } as VideoSource;
+    const builtIn = { ...chapter, id: "official-e", status: "available" } as VideoSource;
+    expect(editableSource([builtIn, own])).toBe(own);
+    expect(editableSource([builtIn])).toBe(builtIn);
   });
 
   it("falls back to the built-in video when the field is cleared", () => {

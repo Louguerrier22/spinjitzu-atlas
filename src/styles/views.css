@@ -32,6 +32,11 @@
   font-weight: 600;
 }
 
+.hero-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .hero-title {
   font-size: var(--text-hero);
   font-weight: 800;
@@ -363,6 +368,15 @@
   background: none;
 }
 
+.toy-card-open:focus-visible {
+  outline: none;
+}
+
+.toy-card:has(.toy-card-open:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
 .toy-card-open .portrait {
   border-radius: 0;
 }
@@ -505,8 +519,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  justify-self: center;
+  align-self: center;
   gap: 5px;
-  min-height: 36px;
+  min-height: 40px;
   padding: 4px 10px;
   border: 2px dashed #4ade80;
   border-radius: var(--radius);
@@ -883,7 +899,9 @@
     margin: 0;
     padding: 4px 4px 12px;
   }
+}
 
+@media (min-width: 1100px) {
   .sky {
     display: block;
     height: 660px;

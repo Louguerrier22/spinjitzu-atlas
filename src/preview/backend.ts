@@ -34,6 +34,7 @@ interface CatalogStream {
 }
 
 interface CatalogEpisode {
+  id: string;
   title: string;
   aired: string;
   duration_sec?: number;
@@ -74,7 +75,7 @@ for (const col of catalogCollections) {
   const era = catalogJson.eras.find((e) => e.id === col.era_id)!;
   (col.episodes as CatalogEpisode[]).forEach((ep, index) => {
     const number = String(index + 1).padStart(2, "0");
-    const id = `${col.id}-e${number}`;
+    const { id } = ep;
     sources.set(id, (ep.youtube ?? []).map((v, priority) => toSource(id, v, priority)));
     defaultLinks.set(
       id,

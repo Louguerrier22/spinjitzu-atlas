@@ -67,7 +67,7 @@ export const STORYLINE_HOPS: [string, string][] = [
 export const BONUS_ISLANDS: BonusIsland[] = [
   { collectionId: "mini_movies_2011", realmId: "underworld", label: "2011 Shorts", dx: 4, dy: -11 },
   { collectionId: "chen_shorts", realmId: "cursed_realm", label: "Chen's Chair", dx: -7, dy: -11 },
-  { collectionId: "tall_tales", realmId: "djinjago", label: "Tall Tales", dx: 9, dy: 1 },
+  { collectionId: "tall_tales", realmId: "djinjago", label: "Tall Tales", dx: -9, dy: -4 },
   { collectionId: "wus_teas", realmId: "ninjago", label: "Wu's Teas", dx: -10, dy: -12 },
   { collectionId: "monastery_tales", realmId: "first_realm", label: "Monastery Tales", dx: 10, dy: -10 },
   { collectionId: "prime_shorts", realmId: "never_realm", label: "Prime Shorts", dx: 9, dy: -11 },

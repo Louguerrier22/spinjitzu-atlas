@@ -97,7 +97,9 @@ export function createBrowseView(host: HTMLElement, app: App) {
   }
 
   function toolbar(): HTMLElement {
-    const { eras, collections } = app.dashboard;
+    const { eras } = app.dashboard;
+    const rank = app.query.order_mode === "release" ? "release_rank" : "chronological_rank";
+    const collections = [...app.dashboard.collections].sort((a, b) => a[rank] - b[rank]);
     const shown = collections.filter((c) => app.query.era_id === "all" || c.era_id === app.query.era_id);
     return h(
       "div",
@@ -151,8 +153,10 @@ export function createBrowseView(host: HTMLElement, app: App) {
         isFiltered() &&
           button({
             label: "Show everything",
-            onClick: () =>
-              update({ search: "", era_id: "all", collection_id: "all", kind: "all", watched_filter: "all" }, true),
+            onClick: () => {
+              update({ search: "", era_id: "all", collection_id: "all", kind: "all", watched_filter: "all" }, true);
+              host.querySelector<HTMLElement>(".input-search")?.focus({ preventScroll: true });
+            },
           }),
       ),
     );

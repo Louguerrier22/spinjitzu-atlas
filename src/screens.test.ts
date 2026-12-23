@@ -64,6 +64,15 @@ describe("every screen works on the real catalog", () => {
     await vi.waitFor(() => expect(document.querySelector(".episode-tile")!.textContent).not.toContain("Your links"));
   });
 
+  it("keeps keyboard focus where it was when the list redraws", async () => {
+    const button = [...document.querySelectorAll<HTMLElement>(".check-btn")][1];
+    const label = button.getAttribute("aria-label");
+    button.focus();
+    button.click();
+    await vi.waitFor(() => expect(button.isConnected).toBe(false));
+    expect(document.activeElement?.getAttribute("aria-label")).toBe(label);
+  });
+
   it("draws the realms, the timeline and the hero web", async () => {
     openTab("mindmap");
     await vi.waitFor(() => expect(document.querySelectorAll(".portal")).toHaveLength(16));

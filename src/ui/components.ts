@@ -2,7 +2,7 @@ import { portraitOf, seasonBackdrop } from "../assets";
 import { icon, type IconName } from "../icons";
 import type { Character, Collection } from "../types";
 import { h, type Child } from "./dom";
-import { attempt } from "./feedback";
+import { attempt, prefersCalm } from "./feedback";
 
 export type Tone = "gold" | "red" | "blue" | "green" | "purple" | "plain";
 
@@ -33,12 +33,13 @@ export function button(options: ButtonOptions): HTMLButtonElement {
       disabled: options.disabled ?? false,
       on: {
         click: async (event) => {
+          if (el.getAttribute("aria-busy") === "true") return;
           const result = options.onClick(event);
           if (!(result instanceof Promise)) return;
-          el.disabled = true;
+          el.setAttribute("aria-busy", "true");
           if (options.busyLabel) label.textContent = options.busyLabel;
           await attempt(() => result);
-          el.disabled = false;
+          el.removeAttribute("aria-busy");
           label.textContent = options.label;
         },
       },
@@ -225,6 +226,11 @@ export function inspector(title: string, ...children: Child[]): HTMLElement {
   );
 }
 
+export function revealInspector(host: Element): void {
+  if (!window.matchMedia("(max-width: 819px)").matches) return;
+  host.querySelector(".inspector")?.scrollIntoView({ behavior: prefersCalm() ? "auto" : "smooth", block: "start" });
+}
+
 export function emptyState(message: string, action?: Child): HTMLElement {
   return h("div", { class: "panel empty" }, h("p", {}, message), action);
 }
@@ -247,7 +253,7 @@ export interface DialogShell {
 
 export function createDialog(id: string, options: { tone?: "red" | "blue"; actions?: Child[] } = {}): DialogShell {
   const badge = h("span", { class: "pill pill-gold" });
-  const heading = h("h2", { id: `${id}-title`, class: "dialog-title" });
+  const heading = h("h2", { id: `${id}-title`, class: "dialog-title", tabindex: "-1" });
   const body = h("div", { class: "dialog-body" });
   const close = () => dialog.open && dialog.close();
   const dialog = h(
@@ -280,6 +286,7 @@ export function createDialog(id: string, options: { tone?: "red" | "blue"; actio
     },
     open: () => {
       if (!dialog.open) dialog.showModal();
+      else if (!dialog.contains(document.activeElement)) heading.focus();
       dialog.querySelector(".dialog-shell")?.scrollTo(0, 0);
     },
   };

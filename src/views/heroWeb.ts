@@ -1,7 +1,7 @@
 import type { App } from "../app";
 import { shortHeroName } from "../format";
 import type { CharacterSummary, MindMapPayload } from "../types";
-import { button, inspector, meta, pill, portrait } from "../ui/components";
+import { button, inspector, meta, pill, portrait, revealInspector } from "../ui/components";
 import { fill, h, svg } from "../ui/dom";
 
 interface Relation {
@@ -34,6 +34,7 @@ export function renderHeroWeb(host: HTMLElement, app: App, map: MindMapPayload):
     selectedId = id;
     renderHeroWeb(host, app, map);
     host.querySelector<HTMLElement>(`[data-hero="${id}"]`)?.focus({ preventScroll: true });
+    revealInspector(host);
   };
 
   const node = (item: CharacterSummary, x: number, y: number, label?: string) =>

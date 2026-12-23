@@ -52,6 +52,25 @@ export function svg(tag: string, options: ElementOptions = {}, ...children: Chil
   return el;
 }
 
+const FOCUS_MEMORY_MS = 2000;
+let lostFocus: { tag: string; key: string; at: number } | null = null;
+
+const focusName = (el: Element) => el.getAttribute("aria-label") || el.id || el.textContent || "";
+
+function restoreFocus(host: Element): void {
+  if (!lostFocus || document.activeElement !== document.body) return;
+  if (performance.now() - lostFocus.at > FOCUS_MEMORY_MS) return;
+  const { tag, key } = lostFocus;
+  const match = [...host.querySelectorAll<HTMLElement>(tag)].find((el) => focusName(el) === key);
+  match?.focus({ preventScroll: true });
+  if (match) lostFocus = null;
+}
+
 export function fill(host: Element, ...children: Child[]): void {
+  const active = document.activeElement;
+  if (active && active !== host && host.contains(active)) {
+    lostFocus = { tag: active.localName, key: focusName(active), at: performance.now() };
+  }
   host.replaceChildren(...toNodes(children));
+  restoreFocus(host);
 }

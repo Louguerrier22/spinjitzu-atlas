@@ -19,7 +19,7 @@ import {
   textInput,
 } from "../ui/components";
 import { fill, h } from "../ui/dom";
-import { notify } from "../ui/feedback";
+import { describeError, notify } from "../ui/feedback";
 
 const PAGE_SIZE = 10;
 const FILTERS = [
@@ -40,10 +40,16 @@ export function videoUrl(source: Pick<VideoSource, "youtube_id">): string {
   return `https://www.youtube.com/watch?v=${source.youtube_id}`;
 }
 
+const isPersonal = (source: VideoSource) => source.id.startsWith("user-");
+
+export function editableSource(sources: VideoSource[]): VideoSource | undefined {
+  return sources.find(isPersonal) ?? sources.find((s) => s.status === "available");
+}
+
 export function draftOf(source: VideoSource | undefined, links: StreamLink[]): LinkDraft {
   return {
     video: source ? videoUrl(source) : "",
-    start: source && source.end_sec ? formatDuration(source.start_sec) : "",
+    start: source && (source.end_sec || source.start_sec) ? formatDuration(source.start_sec) : "",
     end: source?.end_sec ? formatDuration(source.end_sec) : "",
     streams: links.map((l) => ({ url: l.url, note: l.note ?? "" })),
   };
@@ -66,9 +72,19 @@ export function createLinkLibrary(app: App) {
   const shell = createDialog("links-dialog");
   const query = { ...seasonQuery("all"), page_size: PAGE_SIZE };
   let returnToList = false;
+  let hasUnsavedEdits = () => false;
+  let warned = false;
+
+  shell.dialog.addEventListener("cancel", (event) => {
+    if (!hasUnsavedEdits() || warned) return;
+    event.preventDefault();
+    warned = true;
+    notify("You have unsaved links. Press Escape again to leave without saving.");
+  });
 
   async function showList(): Promise<void> {
     returnToList = true;
+    hasUnsavedEdits = () => false;
     const list = h("div", { class: "stack" });
     let request = 0;
 
@@ -76,6 +92,11 @@ export function createLinkLibrary(app: App) {
       const current = ++request;
       const page = await api.queryEpisodes(query);
       if (current !== request) return;
+      if (page.items.length === 0 && query.page > 1) {
+        query.page = page.total_pages;
+        await load();
+        return;
+      }
       const go = (step: number) => async () => {
         query.page += step;
         await load();
@@ -148,10 +169,12 @@ export function createLinkLibrary(app: App) {
 
   function editor(detail: EpisodeDetail): HTMLElement[] {
     const ep = detail.episode;
-    const source = detail.sources.find((s) => s.status === "available");
-    const isOwnVideo = source?.id.startsWith("user-") ?? false;
+    const source = editableSource(detail.sources);
+    const isOwnVideo = source !== undefined && isPersonal(source);
     const shown = draftOf(source, detail.official_links);
     const draft = structuredClone(shown);
+    const problem = h("p", { class: "problem", role: "alert", tabindex: "-1", hidden: true });
+    hasUnsavedEdits = () => JSON.stringify(draft) !== JSON.stringify(shown);
 
     const bound = (key: "video" | "start" | "end", placeholder: string) => {
       const input = textInput({ value: draft[key], placeholder, on: { input: () => (draft[key] = input.value) } });
@@ -213,6 +236,7 @@ export function createLinkLibrary(app: App) {
         meta("Only official channels such as LEGO work here. Use the times when one long video holds several episodes."),
       ),
       panel("Opens in the browser", {}, streams),
+      problem,
       h(
         "div",
         { class: "row-between dialog-foot" },
@@ -234,7 +258,15 @@ export function createLinkLibrary(app: App) {
           tone: "gold",
           busyLabel: "Checking…",
           onClick: async () => {
-            await api.saveEpisodeLinks(ep.id, toLinksInput(draft, shown, isOwnVideo));
+            problem.hidden = true;
+            try {
+              await api.saveEpisodeLinks(ep.id, toLinksInput(draft, shown, isOwnVideo));
+            } catch (error) {
+              problem.textContent = describeError(error);
+              problem.hidden = false;
+              problem.focus();
+              return;
+            }
             await finish(`Links saved for ${ep.title}.`);
           },
         }),
@@ -245,6 +277,7 @@ export function createLinkLibrary(app: App) {
   async function showEditor(episodeId: string): Promise<void> {
     const detail = await api.getEpisodeDetail(episodeId, app.query.order_mode);
     shell.setTitle(detail.episode.title, detail.episode.code);
+    warned = false;
     fill(shell.body, ...editor(detail));
     shell.open();
   }

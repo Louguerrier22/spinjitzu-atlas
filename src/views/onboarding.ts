@@ -170,7 +170,7 @@ export function createOnboarding(app: App) {
           "Where are you in the show?",
           [
             { id: "keep", label: watched > 0 ? "Keep my progress" : "I am new here" },
-            { id: "spot", label: "I am at one episode" },
+            { id: "spot", label: "Pick my spot" },
             { id: "seasons", label: "Pick watched seasons" },
           ],
           choice,
@@ -234,6 +234,7 @@ export function createOnboarding(app: App) {
       }
       shell.close();
       await app.refresh();
+      app.query = seasonQuery(app.dashboard.next_unwatched?.collection_id ?? "all", prefs.order_mode);
       app.show("home");
       notify("You are all set. Welcome to Spinjitzu Atlas!");
     }
@@ -242,10 +243,9 @@ export function createOnboarding(app: App) {
       step = to;
       shell.setTitle(STEPS[step], `Step ${step + 1} of ${STEPS.length}`);
       fill(shell.body, ...[welcome, progress, style][step]());
-      shell.dialog.querySelector(".dialog-shell")?.scrollTo(0, 0);
+      shell.open();
     }
 
     go(0);
-    shell.open();
   };
 }

@@ -12,6 +12,7 @@ import {
   meta,
   pill,
   progressBar,
+  revealInspector,
   seasonArt,
   segmented,
   toggleRow,
@@ -45,6 +46,7 @@ export function renderTimeline(host: HTMLElement, app: App): void {
     view.selectedId = col.id;
     redraw();
     host.querySelector<HTMLElement>(`[data-stop="${col.id}"]`)?.focus({ preventScroll: true });
+    revealInspector(host);
   };
 
   function stop(col: Collection, step: number): HTMLElement {

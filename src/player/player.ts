@@ -4,7 +4,7 @@ import { icon } from "../icons";
 import type { EpisodeDetail, VideoSource } from "../types";
 import { button, createDialog, meta, type DialogShell } from "../ui/components";
 import { fill, h } from "../ui/dom";
-import { attempt } from "../ui/feedback";
+import { attempt, notify } from "../ui/feedback";
 import { loadAudio, saveAudio } from "./audio";
 import { createControls, type Controls } from "./controls";
 import { episodeDetails, streamButton } from "./details";
@@ -40,6 +40,7 @@ export class EpisodePlayer {
   private countdownTimer: number | null = null;
   private session = 0;
   private started = false;
+  private saveFailed = false;
   private advancing = false;
   private hovering = false;
   private paused = false;
@@ -168,6 +169,7 @@ export class EpisodePlayer {
     const finish = async () => {
       if (session !== this.session || !this.segment || this.ticker === null) return;
       this.stopTicker();
+      this.started = false;
       this.yt?.pauseVideo();
       const { duration } = this.segment;
       await attempt(() => api.saveWatchProgress(episode.id, duration, duration), "Could not save progress");
@@ -190,6 +192,7 @@ export class EpisodePlayer {
             if (session !== this.session) return;
             if (data === yt.PlayerState.PLAYING) {
               this.started = true;
+              if (this.ticker === null) this.startTicker(session, finish);
               this.useRealDuration(source, player);
               this.setPaused(false);
               curtain.hidden = true;
@@ -270,6 +273,7 @@ export class EpisodePlayer {
         ended: () =>
           attempt(async () => {
             if (session !== this.session) return;
+            this.started = false;
             const duration = Math.floor(video.duration);
             await api.saveWatchProgress(episode.id, duration, duration);
             await this.app.refresh();
@@ -354,7 +358,10 @@ export class EpisodePlayer {
         episode.position_sec = result.position_sec;
         if (result.auto_marked_watched) return this.app.refresh();
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!this.saveFailed) notify("Your place in this episode is not being saved.", true);
+        this.saveFailed = true;
+      });
   }
 
   private async advanceToNextEpisode(): Promise<void> {

@@ -106,6 +106,10 @@ impl Provider {
 pub fn resolve_provider_url(raw: &str) -> Result<(&'static Provider, Url), String> {
     let parsed = validate_https_public_url(raw)?;
     let host = parsed.host_str().unwrap_or_default().to_lowercase();
+    let mut segments = parsed.path_segments().into_iter().flatten().filter(|s| !s.is_empty()).peekable();
+    if segments.peek().is_none() || segments.any(|s| s.eq_ignore_ascii_case("search")) {
+        return Err("Use the link of the episode itself, not a search or home page.".to_string());
+    }
     PROVIDERS
         .iter()
         .find(|p| {

@@ -54,6 +54,7 @@ struct CatalogCollection {
 
 #[derive(Debug, Deserialize)]
 struct CatalogEpisode {
+    id: String,
     title: String,
     aired: String,
     duration_sec: Option<i64>,
@@ -146,6 +147,7 @@ impl CatalogFile {
         }
         let eras: HashSet<&str> = self.eras.iter().map(|e| e.id.as_str()).collect();
         let mut collections: HashSet<&str> = HashSet::new();
+        let mut episodes: HashSet<&str> = HashSet::new();
         for col in &self.collections {
             if !collections.insert(&col.id) {
                 return Err(format!("Duplicate collection '{}'.", col.id));
@@ -155,6 +157,9 @@ impl CatalogFile {
             }
             for (idx, ep) in col.episodes.iter().enumerate() {
                 let at = format!("{} episode {}", col.id, idx + 1);
+                if ep.id.is_empty() || !episodes.insert(&ep.id) {
+                    return Err(format!("{at}: missing or repeated id '{}'.", ep.id));
+                }
                 for video in &ep.youtube {
                     let start = video.start.unwrap_or(0);
                     if !is_valid_youtube_id(&video.id)
@@ -211,7 +216,7 @@ impl CatalogFile {
 
             for (idx, ep) in col.episodes.iter().enumerate() {
                 let number = idx as i32 + 1;
-                let id = format!("{}-e{number:02}", col.id);
+                let id = ep.id.clone();
                 sources.extend(ep.youtube.iter().map(|v| v.to_source(&id, &self.updated_at)));
                 episodes.push(EpisodeSeed {
                     collection_id: col.id.clone(),
