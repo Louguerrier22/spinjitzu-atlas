@@ -11,12 +11,12 @@ export const SHORTCUTS: readonly (readonly [keys: string[], what: string])[] = [
   [["J", "L"], "Back or forward 10 seconds"],
   [["↑", "↓"], "Volume up or down"],
   [["M"], "Mute or unmute"],
-  [["0", "9"], "Jump to a part of the episode: 5 is halfway"],
+  [["0 to 9"], "Jump to a part of the episode: 5 is halfway"],
   [["Home", "End"], "Go to the start or the end"],
   [["N"], "Next episode"],
   [["P"], "Previous episode"],
   [["F"], "Full screen on or off"],
-  [["Esc"], "Stay on this episode, leave full screen, or close"],
+  [["Esc"], "Cancel the next episode, leave full screen, or close"],
   [["?"], "Show these keys"],
 ];
 

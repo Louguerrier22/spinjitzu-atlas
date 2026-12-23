@@ -95,6 +95,50 @@ describe("every screen works on the real catalog", () => {
     await see("The Merge: Part 1");
   });
 
+  it("holds the episode behind the tornado entrance, then starts it", async () => {
+    const calls: string[] = [];
+    let state = -1;
+    let tell = (_: { data: number }) => {};
+    const change = (data: number, name: string) => {
+      state = data;
+      calls.push(name);
+      tell({ data });
+    };
+    class Player {
+      constructor(_: HTMLElement, { events }: { events: { onReady: () => void; onStateChange: typeof tell } }) {
+        tell = events.onStateChange;
+        window.setTimeout(() => {
+          events.onReady();
+          change(1, "loaded");
+        });
+      }
+      playVideo = () => change(1, "play");
+      pauseVideo = () => change(2, "pause");
+      getPlayerState = () => state;
+      getCurrentTime = () => 0;
+      getDuration = () => 258;
+      setVolume() {}
+      mute() {}
+      unMute() {}
+      destroy() {}
+    }
+    Object.assign(window, { YT: { Player, PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2 } } });
+    click(".season-chip", "VOS");
+    await see("Curiosity");
+    await vi.waitFor(() => click(".cover-btn", "Curiosity"));
+    await vi.waitFor(() => expect(calls).toEqual(["loaded", "pause"]));
+    expect(document.querySelectorAll(".swarm .vortex:not(.creation)")).toHaveLength(6);
+    expect(document.querySelectorAll(".swarm .creation")).toHaveLength(1);
+    expect(document.querySelector(".control-play")!.getAttribute("aria-label")).toBe("Pause");
+    await vi.waitFor(() => expect(calls).toEqual(["loaded", "pause", "play"]), { timeout: 3000 });
+    expect(document.querySelector(".explosion")).not.toBeNull();
+    expect(document.querySelector<HTMLElement>(".stage-shield")!.hidden).toBe(false);
+    click("#player-dialog button", "Close");
+    Object.assign(window, { YT: undefined });
+    click(".season-chip", "DR1");
+    await see("The Merge: Part 1");
+  });
+
   it("lets you change a link and go back to the built-in one", async () => {
     click(".episode-tile .icon-btn", "Edit links for The Merge: Part 1");
     await see("Opens in the browser");

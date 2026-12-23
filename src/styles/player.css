@@ -159,9 +159,19 @@
   z-index: 1;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 50% 60%, #2b2350, var(--deck) 68%);
   pointer-events: none;
-  transition: opacity 420ms;
+}
+
+.stage-loading::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 60%, #2b2350, var(--deck) 68%);
+}
+
+.stage-loading::before,
+.stage-loading strong {
+  transition: opacity 620ms ease-in;
 }
 
 .stage-loading strong {
@@ -172,7 +182,8 @@
   font-size: var(--text-l);
 }
 
-.stage-loading.is-gone {
+.stage-loading.is-gone::before,
+.stage-loading.is-gone strong {
   opacity: 0;
 }
 
@@ -231,7 +242,6 @@
 .control-seek {
   display: block;
   height: 24px;
-  margin-top: -9px;
 }
 
 .control-seek:focus-visible {
@@ -509,10 +519,12 @@ kbd {
     justify-content: center;
   }
 
-  .volume .control-volume,
-  .control-keys,
   #player-dialog .dialog-heading .pill {
     display: none;
+  }
+
+  .volume .control-volume {
+    width: 72px;
   }
 
   .switcher button {

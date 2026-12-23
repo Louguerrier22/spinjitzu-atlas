@@ -26,7 +26,7 @@ interface YoutubeEvents {
   onError: (event: { data: number }) => void;
 }
 
-interface YoutubeApi {
+export interface YoutubeApi {
   Player: new (
     element: HTMLElement,
     options: { host: string; videoId: string; playerVars: Record<string, string | number>; events: YoutubeEvents },

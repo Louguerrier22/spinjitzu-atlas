@@ -8,20 +8,20 @@ import { button, createDialog, meta, type DialogShell } from "../ui/components";
 import { fill, h } from "../ui/dom";
 import { attempt, notify } from "../ui/feedback";
 import { openStream } from "../views/episodeCard";
-import { swarm } from "../ui/spinjitzu";
+import { EXPLOSION_MS, swarm } from "../ui/spinjitzu";
 import { loadAudio } from "./audio";
 import { createControls, type Controls } from "./controls";
 import { episodeDetails, streamButton } from "./details";
 import { actionFor, placeOf, SHORTCUTS, type PlayerAction } from "./keyboard";
-import { CUED, UNSTARTED, PERMANENT_ERRORS, loadYoutubeApi, mountYoutube, playableSources, segmentOf, type Segment, type YoutubePlayer } from "./youtube";
+import { CUED, UNSTARTED, PERMANENT_ERRORS, loadYoutubeApi, mountYoutube, playableSources, segmentOf, type Segment, type YoutubeApi, type YoutubePlayer } from "./youtube";
 
 const COUNTDOWN_SECONDS = 5;
 const SAVE_EVERY_TICKS = 5;
 const EARLY_START_SECONDS = 20;
 const HIDE_CONTROLS_MS = 2600;
 const WAKE_GUARD_MS = 350;
-const AUTOPLAY_GRACE_MS = 2500;
-const LOADING_FADE_MS = 450;
+const AUTOPLAY_GRACE_MS = 4000;
+const LOADING_LIMIT_MS = 12000;
 
 export function inClosingCredits(position: number, duration: number): boolean {
   if (!Number.isFinite(duration) || duration < 600) return false;
@@ -281,7 +281,8 @@ export class EpisodePlayer {
     const resumeAt = episode.watched ? 0 : Math.min(episode.position_sec, Math.max(0, this.segment.duration - 10));
 
     const mount = h("div", {});
-    const loading = h("div", { class: "stage-loading" }, swarm(), h("strong", {}, "Ninja, go!"));
+    const tornadoes = swarm();
+    const loading = h("div", { class: "stage-loading" }, tornadoes.element, h("strong", {}, "Ninja, go!"));
     const shield = h("button", {
       type: "button",
       class: "stage-shield",
@@ -297,9 +298,30 @@ export class EpisodePlayer {
       loading,
       this.upNextBar,
     );
+    let stage: "loading" | "entering" | "open" = "loading";
     const revealVideo = () => {
+      if (stage === "open") return;
+      stage = "open";
       loading.classList.add("is-gone");
-      window.setTimeout(() => loading.remove(), LOADING_FADE_MS);
+      window.setTimeout(() => loading.remove(), EXPLOSION_MS);
+    };
+    const makeEntrance = async (yt: YoutubeApi, player: YoutubePlayer) => {
+      stage = "entering";
+      player.pauseVideo();
+      await tornadoes.enter();
+      if (session !== this.session) return;
+      revealVideo();
+      if (player.getPlayerState() === yt.PlayerState.PLAYING) showPlaying(player);
+      else player.playVideo();
+    };
+    const showPlaying = (player: YoutubePlayer) => {
+      this.started = true;
+      if (this.ticker === null) this.startTicker(session, finish);
+      this.useRealDuration(source, player);
+      this.setPaused(false);
+      shield.hidden = false;
+      if (document.activeElement?.localName === "iframe") this.controls?.focus();
+      this.controls?.setPlaying(true);
     };
     const showPaused = () => {
       if (document.activeElement === shield) this.controls?.focus();
@@ -335,11 +357,15 @@ export class EpisodePlayer {
             if (session !== this.session) return;
             this.yt = player;
             this.applyAudio();
-            revealVideo();
             window.setTimeout(() => {
               const waiting = player.getPlayerState() === UNSTARTED || player.getPlayerState() === CUED;
-              if (session === this.session && !this.started && waiting) showPaused();
+              if (session !== this.session || stage !== "loading" || !waiting) return;
+              revealVideo();
+              showPaused();
             }, AUTOPLAY_GRACE_MS);
+            window.setTimeout(() => {
+              if (session === this.session && stage === "loading") revealVideo();
+            }, LOADING_LIMIT_MS);
           },
           onError: ({ data }) => {
             if (session !== this.session) return;
@@ -353,14 +379,10 @@ export class EpisodePlayer {
           },
           onStateChange: ({ data }) => {
             if (session !== this.session) return;
+            if (stage === "entering") return;
             if (data === yt.PlayerState.PLAYING) {
-              this.started = true;
-              if (this.ticker === null) this.startTicker(session, finish);
-              this.useRealDuration(source, player);
-              this.setPaused(false);
-              shield.hidden = false;
-              if (document.activeElement?.localName === "iframe") this.controls?.focus();
-              this.controls?.setPlaying(true);
+              if (stage === "loading") makeEntrance(yt, player);
+              else showPlaying(player);
             } else if (data === yt.PlayerState.PAUSED) {
               showPaused();
               this.saveProgress();
