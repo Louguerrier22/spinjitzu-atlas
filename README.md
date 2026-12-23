@@ -67,11 +67,11 @@ Spinjitzu Atlas puts all of it in one place, from the 2011 pilots to *Dragons Ri
     <td valign="top"><b>See the whole story.</b> One timeline from start to finish, with the side quests marked so you can skip them.</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/codex.png" alt="Story tree from the Source Dragons to the new heroes" /></td>
+    <td><img src="docs/screenshots/codex.png" alt="The Codex showing each Spinjitzu tornado, with the Tornado of Creation spinning" /></td>
     <td><img src="docs/screenshots/links.png" alt="Editor for the links of one episode" /></td>
   </tr>
   <tr>
-    <td valign="top"><b>Understand it all.</b> Who are the Source Dragons? Why is Garmadon like that? The Codex explains it in plain words.</td>
+    <td valign="top"><b>Understand it all.</b> Spinjitzu, weapons, powers, dragons, villains and places in plain words, with one search box and links to the episodes.</td>
     <td valign="top"><b>Fix a link yourself.</b> Change where any episode opens. Your version stays, and one click brings the original back.</td>
   </tr>
 </table>
