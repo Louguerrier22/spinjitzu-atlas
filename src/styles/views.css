@@ -398,10 +398,6 @@
   gap: var(--gap-l);
 }
 
-.character-intro > .portrait {
-  max-width: 340px;
-}
-
 .facts {
   display: grid;
   gap: 6px;
@@ -928,7 +924,7 @@
     width: max-content;
     max-width: 150px;
     transform: translate(-50%, -50%);
-    transition: transform var(--slow) var(--ease), opacity var(--slow);
+    transition: transform 900ms cubic-bezier(0.5, 0, 0.1, 1), opacity var(--slow);
   }
 
   .portal {

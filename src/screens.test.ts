@@ -73,6 +73,14 @@ describe("every screen works on the real catalog", () => {
     expect(document.activeElement?.getAttribute("aria-label")).toBe(label);
   });
 
+  it("celebrates when a whole season is finished", async () => {
+    click(".season-chip", "EM");
+    await see("0 of 3 watched");
+    click(".btn", "Mark season watched");
+    await see("Every episode watched!");
+    expect(document.querySelector(".celebration strong")!.textContent).toBe("The Elemental Mechs");
+  });
+
   it("draws the realms, the timeline and the hero web", async () => {
     openTab("mindmap");
     await vi.waitFor(() => expect(document.querySelectorAll(".portal")).toHaveLength(16));

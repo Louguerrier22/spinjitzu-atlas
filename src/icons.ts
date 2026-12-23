@@ -31,11 +31,13 @@ const STROKES = {
   mute: "M4 9.5v5h4l5 4v-13l-5 4zM17 10l4 4M21 10l-4 4",
   fullscreen: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
   windowed: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
-  rewind: "M4 5v5h5M4.6 14.5a8 8 0 1 0 1.4-8L4 10",
-  skip: "M20 5v5h-5M19.4 14.5a8 8 0 1 1-1.4-8l2 3.5",
+  rewind: "M12 4a8.5 8.5 0 1 1-8.3 6.7M12 4L8.5 1.2M12 4L8.5 6.8",
+  skip: "M12 4a8.5 8.5 0 1 0 8.3 6.7M12 4l3.5-2.8M12 4l3.5 2.8",
 } as const;
 
 const SOLIDS = {
+  previous: "M6 5h2.5v14H6zM19 5v14L9.5 12z",
+  next: "M15.5 5H18v14h-2.5zM5 5v14l9.5-7z",
   play: "M7 4.5v15l12.5-7.5z",
   pause: "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z",
   bolt: "M13 2L4 14h6l-1 8l10-13h-7z",

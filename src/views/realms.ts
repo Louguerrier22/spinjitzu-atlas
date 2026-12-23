@@ -7,6 +7,7 @@ import type { Collection, EpisodeCard, MindMapPayload, RealmEntry, UniverseCodex
 import { actions, button, isComplete, meta, panel, pill, portrait, segmented, toggleRow } from "../ui/components";
 import { fill, h, svg } from "../ui/dom";
 import { attempt, playEntrance } from "../ui/feedback";
+import { ELEMENTS, vortex } from "../ui/spinjitzu";
 import { seasonMarkButtons } from "./browse";
 import { renderHeroWeb } from "./heroWeb";
 import { renderTimeline } from "./timeline";
@@ -104,6 +105,7 @@ export function renderRealms(host: HTMLElement, app: App, codex: UniverseCodex, 
     const sky = h(
       "div",
       { class: "sky" },
+      vortex(ELEMENTS, "sky-vortex"),
       h("span", { class: "merge-ring", "aria-hidden": "true" }),
       svg("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" }, ...lines),
       ...portals,

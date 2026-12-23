@@ -14,9 +14,11 @@ import {
   progressBar,
   searchInput,
   segmented,
+  staggered,
 } from "../ui/components";
 import { fill, h } from "../ui/dom";
-import { attempt, burstStuds } from "../ui/feedback";
+import { attempt, burstStuds, prefersCalm } from "../ui/feedback";
+import { shades, spinIn, vortex } from "../ui/spinjitzu";
 
 const FACTIONS = [
   { id: "all", label: "Everyone" },
@@ -53,7 +55,17 @@ function characterCard(app: App, item: CharacterSummary): HTMLElement {
         type: "button",
         class: "toy-card-open",
         "aria-label": unlocked ? `Open ${ch.name}` : `${ch.name}, locked`,
-        on: { click: () => app.openCharacter(ch.id) },
+        on: {
+          click: () => app.openCharacter(ch.id),
+          pointerenter: (event) => {
+            if (event.pointerType !== "touch" && !prefersCalm()) {
+              (event.currentTarget as Element).append(vortex(shades(ch.accent_color), "toy-vortex"));
+            }
+          },
+          pointerleave: (event) => {
+            (event.currentTarget as Element).querySelectorAll(".toy-vortex").forEach((v) => v.remove());
+          },
+        },
       },
       portrait(ch, "fill"),
       h("span", { class: "level" }, unlocked ? `Lv ${item.level}` : "Locked"),
@@ -82,7 +94,7 @@ export function createToyboxView(host: HTMLElement, app: App) {
         shelf,
         meta(`${unlocked} of ${items.length} unlocked. Watching episodes unlocks heroes and levels them up.`),
         items.length > 0
-          ? h("div", { class: "toy-grid" }, ...items.map((item) => characterCard(app, item)))
+          ? h("div", { class: "toy-grid" }, ...items.map((item, i) => staggered(characterCard(app, item), i)))
           : emptyState("Nobody matches that search."),
       );
     }, "Could not open the toybox");
@@ -137,7 +149,7 @@ export function createCharacterDialog(app: App) {
       h(
         "div",
         { class: "character-intro" },
-        portrait(ch, "fill"),
+        spinIn(portrait(ch, "fill"), ch.accent_color),
         h(
           "div",
           { class: "stack" },

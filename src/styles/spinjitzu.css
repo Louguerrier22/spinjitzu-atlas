@@ -1,0 +1,223 @@
+.vortex {
+  display: block;
+  pointer-events: none;
+}
+
+.hero-vortex {
+  position: absolute;
+  right: 2%;
+  bottom: -4%;
+  height: 100%;
+  aspect-ratio: 0.8;
+  opacity: 0.9;
+  mix-blend-mode: screen;
+}
+
+.sky-vortex {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 96%;
+  aspect-ratio: 0.95;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.3);
+  transition: opacity 700ms, transform 900ms var(--ease);
+}
+
+.is-merged .sky-vortex {
+  opacity: 0.5;
+  transform: translate(-50%, -50%);
+}
+
+.toy-vortex {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.7;
+  mix-blend-mode: screen;
+  animation: vortex-in 260ms var(--ease);
+}
+
+.spin-in {
+  position: relative;
+  max-width: 340px;
+}
+
+.spin-in .portrait {
+  animation: emerge 900ms var(--ease) backwards;
+}
+
+.spin-in .vortex {
+  position: absolute;
+  inset: -12% -16% -4%;
+  width: 132%;
+  height: 116%;
+  max-width: none;
+  animation: vortex-out 700ms 650ms ease-in forwards;
+}
+
+.spin-burst {
+  position: fixed;
+  z-index: 71;
+  width: 170px;
+  height: 190px;
+  pointer-events: none;
+  transform: translate(-50%, -78%);
+}
+
+.spin-burst .vortex {
+  width: 100%;
+  height: 100%;
+  filter: saturate(1.4) drop-shadow(0 0 3px rgb(180 83 9 / 0.9));
+  animation: whirl-by 900ms var(--ease) forwards;
+}
+
+.celebration {
+  position: fixed;
+  z-index: 72;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  background: radial-gradient(circle, rgb(18 16 46 / 0.94) 20%, rgb(18 16 46 / 0.72));
+  color: #ffffff;
+  text-align: center;
+  pointer-events: none;
+  animation: fade 320ms, vanish 420ms 2750ms ease-in forwards;
+}
+
+.celebration .vortex {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  margin: 0 auto;
+  aspect-ratio: 0.9;
+}
+
+.celebration strong {
+  position: relative;
+  max-width: 90vw;
+  font-size: var(--text-hero);
+  font-weight: 800;
+  line-height: 1.05;
+  text-shadow: 0 4px 24px #000000;
+  animation: emerge 900ms 200ms var(--ease) backwards;
+}
+
+.celebration span {
+  position: relative;
+  padding: 4px 14px;
+  border-radius: 8px;
+  background: rgb(11 16 32 / 0.8);
+  color: #fde68a;
+  font-size: var(--text-l);
+  font-weight: 600;
+  text-shadow: 0 2px 12px #000000;
+}
+
+.brand img {
+  transition: rotate 700ms var(--ease);
+}
+
+.brand:hover img,
+.brand:focus-visible img {
+  rotate: 360deg;
+}
+
+.tab[aria-current] .icon {
+  animation: spin-once 520ms var(--ease);
+}
+
+.is-entering .episode-tile,
+.is-entering .toy-card {
+  animation: tile-spin 520ms var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 38ms);
+}
+
+.cover-btn .cover::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.5) 50%, transparent 60%);
+  content: "";
+  transform: translateX(-100%);
+}
+
+@media (hover: hover) {
+  .cover-btn:hover .cover::after {
+    transform: translateX(100%);
+    transition: transform 620ms var(--ease);
+  }
+}
+
+@media (max-width: 819px) {
+  .hero-vortex {
+    top: 0;
+    right: 6%;
+    bottom: auto;
+    height: 62%;
+  }
+}
+
+@media (max-width: 1099px) {
+  .sky-vortex {
+    height: min(96%, 560px);
+  }
+}
+
+@keyframes emerge {
+  from {
+    opacity: 0;
+    transform: perspective(700px) rotateY(-540deg) scale(0.4);
+  }
+}
+
+@keyframes vortex-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes vortex-out {
+  to {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes whirl-by {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-46px) scale(1.1);
+  }
+}
+
+@keyframes vanish {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes spin-once {
+  from {
+    transform: perspective(200px) rotateY(-360deg);
+  }
+}
+
+@keyframes tile-spin {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-75deg) translateX(-24px);
+  }
+}

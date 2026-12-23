@@ -231,6 +231,11 @@ export function revealInspector(host: Element): void {
   host.querySelector(".inspector")?.scrollIntoView({ behavior: prefersCalm() ? "auto" : "smooth", block: "start" });
 }
 
+export function staggered(el: HTMLElement, index: number): HTMLElement {
+  el.style.setProperty("--i", String(Math.min(index, 11)));
+  return el;
+}
+
 export function emptyState(message: string, action?: Child): HTMLElement {
   return h("div", { class: "panel empty" }, h("p", {}, message), action);
 }

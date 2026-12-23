@@ -5,6 +5,7 @@ import type { EpisodeDetail, VideoSource } from "../types";
 import { button, createDialog, meta, type DialogShell } from "../ui/components";
 import { fill, h } from "../ui/dom";
 import { attempt, notify } from "../ui/feedback";
+import { GOLDEN, vortex } from "../ui/spinjitzu";
 import { loadAudio, saveAudio } from "./audio";
 import { createControls, type Controls } from "./controls";
 import { episodeDetails, streamButton } from "./details";
@@ -12,6 +13,7 @@ import { loadYoutubeApi, mountYoutube, playableSources, segmentOf, type Segment,
 
 const COUNTDOWN_SECONDS = 5;
 const SAVE_EVERY_TICKS = 5;
+const HIDE_CONTROLS_MS = 2600;
 
 export function inClosingCredits(position: number, duration: number): boolean {
   if (!Number.isFinite(duration) || duration < 600) return false;
@@ -47,6 +49,7 @@ export class EpisodePlayer {
   private credits = false;
   private stayHere = false;
   private isFullscreen = false;
+  private idleTimer = 0;
 
   constructor(app: App) {
     this.app = app;
@@ -80,6 +83,7 @@ export class EpisodePlayer {
         this.refreshUpNext();
       });
     }
+    this.shell.dialog.addEventListener("pointermove", () => this.wake());
     window.addEventListener("keydown", (event) => this.onKey(event));
   }
 
@@ -131,13 +135,14 @@ export class EpisodePlayer {
   }
 
   private playYoutube(source: VideoSource, fallbacks: VideoSource[]): void {
-    const { episode } = this.currentDetail!;
+    const { episode, prev_episode_id: previousId, next_episode_id: nextId } = this.currentDetail!;
     this.source = source;
     this.segment = segmentOf(source.start_sec, source.end_sec, episode.duration_sec);
     const session = this.session;
     const resumeAt = episode.watched ? 0 : Math.min(episode.position_sec, Math.max(0, this.segment.duration - 10));
 
     const mount = h("div", {});
+    const loading = h("div", { class: "stage-loading" }, vortex(GOLDEN), h("strong", {}, "Ninja, go!"));
     const curtain = h(
       "button",
       { type: "button", class: "curtain", hidden: true, "aria-label": "Resume", on: { click: () => this.toggle() } },
@@ -149,6 +154,7 @@ export class EpisodePlayer {
       h("div", { class: "stage-video" }, mount),
       h("button", { type: "button", class: "stage-shield", "aria-label": "Play or pause", on: { click: () => this.toggle() } }),
       curtain,
+      loading,
       this.upNextBar,
     );
     this.controls = createControls(episode.title, {
@@ -157,6 +163,8 @@ export class EpisodePlayer {
       seek: (position) => this.seekTo(position),
       volume: () => this.applyAudio(),
       fullscreen: () => this.setFullscreen(!this.isFullscreen),
+      previous: previousId ? () => void this.app.openEpisode(previousId) : null,
+      next: nextId ? () => void attempt(() => this.advanceToNextEpisode()) : null,
     });
     this.controls.setTime(resumeAt, this.segment.duration);
     fill(this.controlsHost, this.controls.element);
@@ -196,6 +204,7 @@ export class EpisodePlayer {
               this.useRealDuration(source, player);
               this.setPaused(false);
               curtain.hidden = true;
+              loading.classList.add("is-gone");
               this.controls?.setPlaying(true);
             } else if (data === yt.PlayerState.PAUSED) {
               this.setPaused(true);
@@ -380,8 +389,16 @@ export class EpisodePlayer {
     }
   }
 
+  private wake(): void {
+    window.clearTimeout(this.idleTimer);
+    this.shell.dialog.classList.remove("is-idle");
+    if (!this.isFullscreen || this.paused) return;
+    this.idleTimer = window.setTimeout(() => this.shell.dialog.classList.add("is-idle"), HIDE_CONTROLS_MS);
+  }
+
   private setPaused(paused: boolean): void {
     this.paused = paused;
+    this.wake();
     if (!paused && this.countdownTimer !== null) this.cancelUpNext();
     this.refreshUpNext();
   }
@@ -405,8 +422,10 @@ export class EpisodePlayer {
     let remaining = COUNTDOWN_SECONDS;
     const show = () => {
       this.upNextText.textContent = `Next episode in ${remaining}`;
+      this.btnUpNextNow.style.setProperty("--count", String(1 - (remaining - 1) / COUNTDOWN_SECONDS));
     };
     show();
+    this.btnUpNextNow.classList.add("is-counting");
     this.countdownTimer = window.setInterval(() => {
       remaining -= 1;
       if (remaining > 0) show();
@@ -419,6 +438,8 @@ export class EpisodePlayer {
     if (this.countdownTimer !== null) window.clearInterval(this.countdownTimer);
     this.countdownTimer = null;
     this.upNextText.textContent = "";
+    this.btnUpNextNow.classList.remove("is-counting");
+    this.btnUpNextNow.style.removeProperty("--count");
     this.btnUpNextCancel.hidden = true;
     this.upNextBar.hidden = true;
   }
@@ -428,6 +449,7 @@ export class EpisodePlayer {
     this.isFullscreen = enabled;
     this.shell.dialog.classList.toggle("is-fullscreen", enabled);
     this.controls?.setFullscreen(enabled);
+    this.wake();
     setWindowFullscreen(enabled).catch(() => undefined);
   }
 
@@ -446,6 +468,7 @@ export class EpisodePlayer {
     const run = shortcuts[event.key.toLowerCase()];
     if (!run || (event.key === " " && target.matches("button, summary"))) return;
     event.preventDefault();
+    this.wake();
     run();
   }
 

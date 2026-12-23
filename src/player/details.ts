@@ -48,7 +48,8 @@ export function episodeDetails(app: App, detail: EpisodeDetail, handlers: Detail
     await handlers.reload();
     notify(path ? "Your video file is linked." : "Video file removed.");
   };
-  const alsoOn = ep.primary_youtube_id || ep.local_file_path ? detail.official_links : [];
+  const inApp = ep.primary_youtube_id !== null;
+  const alsoOn = inApp || ep.local_file_path ? detail.official_links : [];
 
   return [
     h(
@@ -58,7 +59,8 @@ export function episodeDetails(app: App, detail: EpisodeDetail, handlers: Detail
         `Story #${ep.chronological_order} · Release #${ep.release_order} · ${formatDate(ep.release_date)} · ${formatDuration(ep.duration_sec)}`,
       ),
       actions(
-        detail.prev_episode_id &&
+        !inApp &&
+          detail.prev_episode_id &&
           button({ label: "Previous", icon: "back", onClick: () => app.openEpisode(detail.prev_episode_id!) }),
         button({
           label: ep.watched ? "Watched" : "Mark watched",
@@ -70,7 +72,9 @@ export function episodeDetails(app: App, detail: EpisodeDetail, handlers: Detail
             await handlers.reload();
           },
         }),
-        detail.next_episode_id && button({ label: "Next episode", icon: "forward", tone: "gold", onClick: handlers.next }),
+        !inApp &&
+          detail.next_episode_id &&
+          button({ label: "Next episode", icon: "forward", tone: "gold", onClick: handlers.next }),
       ),
     ),
     h(

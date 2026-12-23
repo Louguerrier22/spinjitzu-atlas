@@ -21,9 +21,10 @@ All generated artwork is resized and compressed (~780 KB total across 14 files) 
 - **Lane:** reuse. New screens come from `src/ui/components.ts` before any new CSS.
 
 ## 4. Motion
-- 150 ms for presses and hovers, 240 ms for dialogs, page entrances and The Merge. Only `transform`, `scale` and `opacity` move.
-- **Signature moment:** marking something watched pops ten LEGO studs from the button.
-- Calm mode and the system's reduced-motion setting switch all of it off.
+- **Signature: the Spinjitzu tornado** (`src/ui/spinjitzu.ts`), one canvas effect drawn live in any set of colours. It always means something: a video is loading, a hero arrives in the colour of their element, an episode is marked watched, a season is finished (all five elements, full screen), the realms merge.
+- Register: brand. The tornado and page entrances may run up to a second. They never block a click, except that a video loads behind one.
+- Presses, hovers and dialogs stay at 150 to 240 ms.
+- The tornado stops drawing when it is off screen. Calm mode and the system's reduced-motion setting show one still picture or skip it.
 
 ## 5. Interaction & Resource Budget
 - No frontend framework: TypeScript, CSS and SVG, about 40 KB gzipped plus a 35 KB font.

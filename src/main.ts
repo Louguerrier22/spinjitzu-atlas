@@ -3,10 +3,11 @@ import { seasonQuery, type App, type ViewId } from "./app";
 import { getNinjaRank } from "./assets";
 import { icon, type IconName } from "./icons";
 import { EpisodePlayer } from "./player/player";
-import type { CharacterSummary, MindMapPayload, UniverseCodex } from "./types";
-import { button, emptyState } from "./ui/components";
+import type { CharacterSummary, Collection, MindMapPayload, UniverseCodex } from "./types";
+import { button, emptyState, isComplete } from "./ui/components";
 import { fill, h } from "./ui/dom";
 import { attempt, dismissToast, notify, playEntrance } from "./ui/feedback";
+import { celebrate } from "./ui/spinjitzu";
 import { createBrowseView } from "./views/browse";
 import { renderCodex } from "./views/codex";
 import { renderHome } from "./views/home";
@@ -106,9 +107,16 @@ function announceUnlocks(before: CharacterSummary[], after: CharacterSummary[]):
   else if (leveled.length > 0) notify(`Level up: ${names(leveled)}`);
 }
 
+function announceFinishedSeason(before: Collection[], after: Collection[]): void {
+  const wasOpen = new Set(before.filter((c) => !isComplete(c)).map((c) => c.id));
+  const finished = after.filter((c) => isComplete(c) && wasOpen.has(c.id));
+  if (finished.length === 1) celebrate(finished[0].title, "Every episode watched!");
+}
+
 async function loadState(): Promise<void> {
   const [dashboard, characters] = await Promise.all([api.getDashboard(), api.listCharacters(null, null)]);
   announceUnlocks(app.characters, characters);
+  announceFinishedSeason(app.dashboard?.collections ?? [], dashboard.collections);
   app.dashboard = dashboard;
   app.characters = characters;
   const rank = getNinjaRank(dashboard.watched_episodes);

@@ -7,6 +7,7 @@ import type { EpisodeCard, StreamLink } from "../types";
 import { button, iconButton, listRow, pill } from "../ui/components";
 import { h } from "../ui/dom";
 import { attempt, burstStuds } from "../ui/feedback";
+import { spinFrom } from "../ui/spinjitzu";
 
 export async function openStream(link: StreamLink): Promise<void> {
   await api.openOfficialSource(link.url);
@@ -20,7 +21,10 @@ async function openFirstStream(app: App, ep: EpisodeCard): Promise<void> {
 }
 
 export async function toggleWatched(app: App, ep: EpisodeCard, origin: Element): Promise<void> {
-  if (!ep.watched) burstStuds(origin);
+  if (!ep.watched) {
+    burstStuds(origin);
+    spinFrom(origin);
+  }
   await api.setWatched(ep.id, !ep.watched);
   await app.refresh();
 }

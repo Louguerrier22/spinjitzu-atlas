@@ -14,6 +14,7 @@ import {
   segmented,
   select,
   skeletonGrid,
+  staggered,
 } from "../ui/components";
 import { fill, h } from "../ui/dom";
 import { attempt, burstStuds, playEntrance } from "../ui/feedback";
@@ -191,7 +192,7 @@ export function createBrowseView(host: HTMLElement, app: App) {
         results,
         resultsHeader(page),
         page.items.length > 0
-          ? h("div", { class: "episode-grid" }, ...page.items.map((ep) => episodeTile(app, ep)))
+          ? h("div", { class: "episode-grid" }, ...page.items.map((ep, i) => staggered(episodeTile(app, ep), i)))
           : emptyState("No episodes match. Try a different word or show everything."),
         pager(page),
       );
