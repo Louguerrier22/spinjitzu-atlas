@@ -38,6 +38,7 @@ export class EpisodePlayer {
   private stage = h("div", { class: "stage" });
   private help: DialogShell;
   private entrance: EntranceSound | null = null;
+  private curtain: { stayPaused: boolean } | null = null;
   private controlsHost = h("div", {});
   private details = h("div", { class: "dialog-body" });
   private upNextBar: HTMLElement;
@@ -98,7 +99,7 @@ export class EpisodePlayer {
       this.setFullscreen(false);
       this.teardown();
       this.switchedTo = null;
-      this.app.refresh();
+      void this.app.refresh().then(() => this.returnFocus());
     });
     for (const type of ["pointermove", "pointerdown", "pointerup", "keydown", "focusin"] as const) {
       this.shell.dialog.addEventListener(type, () => this.wake());
@@ -128,6 +129,15 @@ export class EpisodePlayer {
   private focusMainControl(): void {
     if (this.controls) this.controls.focus();
     else this.stage.querySelector<HTMLElement>(".btn-gold, button")?.focus({ preventScroll: true });
+  }
+
+  private returnFocus(): void {
+    if (this.shell.dialog.open || (document.activeElement && document.activeElement !== document.body)) return;
+    const title = this.currentDetail?.episode.title ?? "";
+    const card = [...document.querySelectorAll<HTMLElement>("main .cover-btn, main button")].find((el) =>
+      (el.getAttribute("aria-label") ?? "").endsWith(title),
+    );
+    (card ?? document.querySelector<HTMLElement>("main"))?.focus({ preventScroll: !card });
   }
 
   private keepFocus(): void {
@@ -312,15 +322,25 @@ export class EpisodePlayer {
       window.setTimeout(() => loading.remove(), EXPLOSION_MS);
     };
     const makeEntrance = async (yt: YoutubeApi, player: YoutubePlayer) => {
+      if (prefersCalm()) {
+        revealVideo();
+        showPlaying(player);
+        return;
+      }
       stage = "entering";
+      const curtain = { stayPaused: false };
+      this.curtain = curtain;
       player.pauseVideo();
-      if (!prefersCalm()) {
-        this.entrance?.rush(ENTRANCE);
-        loading.classList.add("is-entering");
-        await tornadoes.enter();
-        if (session !== this.session) return;
-      } else this.entrance?.stop();
+      this.entrance?.rush(ENTRANCE);
+      loading.classList.add("is-entering");
+      await tornadoes.enter();
+      if (session !== this.session) return;
+      this.curtain = null;
       revealVideo();
+      if (curtain.stayPaused) {
+        showPaused();
+        return;
+      }
       this.fadeInSound(player, session);
       if (player.getPlayerState() === yt.PlayerState.PLAYING) showPlaying(player);
       else player.playVideo();
@@ -374,9 +394,6 @@ export class EpisodePlayer {
               revealVideo();
               showPaused();
             }, AUTOPLAY_GRACE_MS);
-            window.setTimeout(() => {
-              if (session === this.session && stage === "loading") revealVideo();
-            }, LOADING_LIMIT_MS);
           },
           onError: ({ data }) => {
             if (session !== this.session) return;
@@ -403,6 +420,9 @@ export class EpisodePlayer {
           },
         });
         this.startTicker(session, finish);
+        window.setTimeout(() => {
+          if (session === this.session && stage === "loading") revealVideo();
+        }, LOADING_LIMIT_MS);
       })
       .catch(() => switchTo([]));
   }
@@ -560,6 +580,11 @@ export class EpisodePlayer {
   }
 
   private toggle(): void {
+    if (this.curtain) {
+      this.curtain.stayPaused = !this.curtain.stayPaused;
+      this.controls?.setPlaying(!this.curtain.stayPaused);
+      return;
+    }
     if (this.video) {
       if (this.video.paused) attempt(() => this.video?.play(), "This video file could not play");
       else this.video.pause();
@@ -707,6 +732,7 @@ export class EpisodePlayer {
   private perform(action: PlayerAction): boolean {
     const { next_episode_id: nextId, prev_episode_id: previousId } = this.currentDetail!;
     if (action.do === "help") this.help.open();
+    else if (action.do === "watched") this.details.querySelector<HTMLElement>("#player-watched")?.click();
     else if (action.do === "next" && nextId) attempt(() => this.advanceToNextEpisode());
     else if (action.do === "previous" && previousId) this.app.openEpisode(previousId);
     else if (!this.controls) return false;
@@ -733,6 +759,7 @@ export class EpisodePlayer {
     this.cancelUpNext();
     this.entrance?.stop();
     this.entrance = null;
+    this.curtain = null;
     this.yt?.destroy();
     this.yt = null;
     this.video?.pause();

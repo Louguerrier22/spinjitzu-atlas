@@ -7,7 +7,7 @@ const MAX_BURST_WIDTH = 1600;
 const MAX_PIXEL_RATIO = 1.5;
 const FRAME_MS = 1000 / 60;
 const WAIT_FOR_MOUNT_MS = 2000;
-const SWARM_SLOTS = [8, 25, 42, 59, 76, 92];
+const SWARM_SLOTS = [7, 19, 31, 44, 56, 69, 81, 93];
 const CELEBRATION_MS = 3200;
 const ROAM_STOPS = 4;
 const ROAM_MS = 6000;
@@ -22,7 +22,18 @@ export const ENTRANCE = { gathered: OUT_MS + GATHER_MS, burst: ENTER_MS };
 
 export const GOLDEN = ["#fff3b0", "#fbbf24", "#f97316"];
 export const ELEMENTS = ["#ff5a36", "#4cc3ff", "#ffe066", "#4ade80", "#c084fc"];
-const CREATION = [...ELEMENTS, GOLDEN[2]];
+
+const TEAM: Record<string, string[]> = {
+  kai: ["#ff3b1f", "#ff6a2b", "#ffc46b"],
+  jay: ["#2f7bff", "#5db0ff", "#e8f6ff"],
+  nya: ["#0fb8b0", "#38e0d0", "#1c8fb8"],
+  zane: ["#ffffff", "#d3ecff", "#a9d2ee"],
+  cole: ["#2a2623", "#141110", "#8f857c", "#1a1614", "#0f0d0c", "#d9731f"],
+  lloyd: ["#22c55e", "#7dff8a", "#15a34a"],
+  wu: ["#ffd23f", "#fff0a8", "#f5a315"],
+  garmadon: ["#8b3dff", "#c78bff", "#5b1fc9"],
+};
+const CREATION = ["#ff3b1f", "#ffd23f", "#22c55e", "#38e0d0", "#2f7bff", "#8b3dff", "#ffffff"];
 
 export function shades(color: string): string[] {
   return ["#fff7e0", color, color];
@@ -128,7 +139,7 @@ function tornadoOfCreation(): HTMLElement {
 
 export function swarm(): Swarm {
   const slots = [...SWARM_SLOTS].sort(() => Math.random() - 0.5);
-  const tornadoes = [GOLDEN, ...ELEMENTS.map(shades)].map((colors, i) => {
+  const tornadoes = Object.values(TEAM).map((colors, i) => {
     const tornado = vortex(colors);
     tornado.style.height = `${30 + Math.random() * 30}%`;
     return { tornado, roaming: roam(tornado, slots[i]) };

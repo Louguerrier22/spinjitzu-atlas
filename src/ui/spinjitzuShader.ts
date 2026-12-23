@@ -65,6 +65,8 @@ vec4 lit(vec3 glow) {
 }`;
 
 const TORNADO = `${COMMON}
+float mass = 0.0;
+
 float axis(float height) {
   float bend = sin(time * 1.5 + seed + height * 3.4) * 0.07 + sin(time * 2.3 + seed * 2.0 + height * 7.0) * 0.02;
   return 0.5 + bend * (0.25 + height) * (1.0 - height * 0.45);
@@ -99,7 +101,9 @@ vec3 shell(float height, float size, float side, float layer) {
   vec3 color = colorAt(helix / float(count) + layer * 0.13);
   float heat = smoothstep(0.55, 1.0, streak) * (0.75 - 0.35 * h);
   vec3 body = color * (0.05 + strand * 0.55 + streak * 1.25);
-  return (body + vec3(1.0, 0.93, 0.78) * heat) * 1.45 * rim * ends * front;
+  mass += (0.1 + strand * 0.4 + streak * 0.7) * soft * ends * front;
+  float ember = smoothstep(0.02, 0.5, max(color.r, max(color.g, color.b)));
+  return (body + vec3(1.0, 0.93, 0.78) * heat * ember) * 1.45 * rim * ends * front;
 }
 
 vec3 debris(float height) {
@@ -136,7 +140,8 @@ void main() {
   glow += colorAt(0.3) * exp(-length(foot) * 9.0) * dust * 1.5;
   glow += debris(height);
   vec2 edge = smoothstep(vec2(0.0), vec2(0.04), uv) * smoothstep(vec2(0.0), vec2(0.04), 1.0 - uv);
-  gl_FragColor = lit(glow * edge.x * edge.y);
+  vec4 light = lit(glow * edge.x * edge.y);
+  gl_FragColor = vec4(light.rgb, max(light.a, (1.0 - exp(-mass * 2.6)) * 0.92 * edge.x * edge.y));
 }`;
 
 const BURST = `${COMMON}

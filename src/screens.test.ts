@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import html from "../index.html?raw";
 import { coverStyle, CRESTS } from "./covers";
 
@@ -91,18 +91,21 @@ describe("every screen works on the real catalog", () => {
     expect(volume()).toBe(before - 5);
     click("#shortcuts-dialog button", "Close");
     click("#player-dialog button", "Close");
+    await vi.waitFor(() => expect(document.activeElement!.getAttribute("aria-label")).toContain("Balance"));
     click(".season-chip", "DR1");
     await see("The Merge: Part 1");
   });
 
-  it("holds the episode behind the tornado entrance, then starts it", async () => {
+  describe("the tornado entrance", () => {
     const calls: string[] = [];
     let state = -1;
     let tell = (_: { data: number }) => {};
     const change = (data: number, name: string) => {
-      state = data;
       calls.push(name);
-      tell({ data });
+      window.setTimeout(() => {
+        state = data;
+        tell({ data });
+      });
     };
     class Player {
       constructor(_: HTMLElement, { events }: { events: { onReady: () => void; onStateChange: typeof tell } }) {
@@ -122,19 +125,79 @@ describe("every screen works on the real catalog", () => {
       unMute() {}
       destroy() {}
     }
+    const playLabel = () => document.querySelector(".control-play")!.getAttribute("aria-label");
+    const pressPlay = () => document.querySelector<HTMLElement>(".control-play")!.click();
+    const settled = () => new Promise((done) => window.setTimeout(done, 60));
+
+    beforeEach(async () => {
+      calls.length = 0;
+      state = -1;
+      Object.assign(window, { YT: { Player, PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2 } } });
+      click(".season-chip", "VOS");
+      await vi.waitFor(() => click(".cover-btn", "Curiosity"));
+    });
+
+    afterEach(() => {
+      click("#player-dialog button", "Close");
+      Object.assign(window, { YT: undefined });
+    });
+
+    it("holds the episode while the team joins, then starts it", async () => {
+      await vi.waitFor(() => expect(calls).toEqual(["loaded", "pause"]));
+      expect(document.querySelectorAll(".swarm .vortex:not(.creation)")).toHaveLength(8);
+      expect(document.querySelectorAll(".swarm .creation")).toHaveLength(1);
+      expect(playLabel()).toBe("Pause");
+      await vi.waitFor(() => expect(calls).toEqual(["loaded", "pause", "play"]), { timeout: 3000 });
+      expect(document.querySelector(".explosion")).not.toBeNull();
+      await settled();
+      expect(document.querySelector<HTMLElement>(".stage-shield")!.hidden).toBe(false);
+    });
+
+    it("stays paused when you press pause before the episode shows", async () => {
+      await vi.waitFor(() => expect(calls).toEqual(["loaded", "pause"]));
+      pressPlay();
+      expect(playLabel()).toBe("Play");
+      await vi.waitFor(() => expect(document.querySelector(".explosion")).not.toBeNull(), { timeout: 3000 });
+      await settled();
+      expect(calls).toEqual(["loaded", "pause"]);
+      expect(playLabel()).toBe("Play");
+      pressPlay();
+      await settled();
+      expect(calls.at(-1)).toBe("play");
+      expect(playLabel()).toBe("Pause");
+    });
+  });
+
+  it("starts straight away in calm mode", async () => {
+    let plays = true;
+    class Player {
+      constructor(_: HTMLElement, { events }: { events: { onReady: () => void; onStateChange: (e: { data: number }) => void } }) {
+        window.setTimeout(() => {
+          events.onReady();
+          events.onStateChange({ data: 1 });
+        });
+      }
+      playVideo() {}
+      pauseVideo() {
+        plays = false;
+      }
+      getPlayerState = () => 1;
+      getCurrentTime = () => 0;
+      getDuration = () => 258;
+      setVolume() {}
+      mute() {}
+      unMute() {}
+      destroy() {}
+    }
+    vi.mocked(window.matchMedia).mockReturnValue({ matches: true } as MediaQueryList);
     Object.assign(window, { YT: { Player, PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2 } } });
     click(".season-chip", "VOS");
-    await see("Curiosity");
     await vi.waitFor(() => click(".cover-btn", "Curiosity"));
-    await vi.waitFor(() => expect(calls).toEqual(["loaded", "pause"]));
-    expect(document.querySelectorAll(".swarm .vortex:not(.creation)")).toHaveLength(6);
-    expect(document.querySelectorAll(".swarm .creation")).toHaveLength(1);
-    expect(document.querySelector(".control-play")!.getAttribute("aria-label")).toBe("Pause");
-    await vi.waitFor(() => expect(calls).toEqual(["loaded", "pause", "play"]), { timeout: 3000 });
-    expect(document.querySelector(".explosion")).not.toBeNull();
-    expect(document.querySelector<HTMLElement>(".stage-shield")!.hidden).toBe(false);
+    await vi.waitFor(() => expect(document.querySelector(".stage-loading.is-gone")).not.toBeNull());
+    expect(plays).toBe(true);
     click("#player-dialog button", "Close");
     Object.assign(window, { YT: undefined });
+    vi.mocked(window.matchMedia).mockReturnValue({ matches: false } as MediaQueryList);
     click(".season-chip", "DR1");
     await see("The Merge: Part 1");
   });

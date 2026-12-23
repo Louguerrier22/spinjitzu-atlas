@@ -1,5 +1,5 @@
 export type PlayerAction =
-  | { do: "toggle" | "mute" | "fullscreen" | "next" | "previous" | "help" }
+  | { do: "toggle" | "mute" | "fullscreen" | "next" | "previous" | "help" | "watched" }
   | { do: "skip" | "volume"; by: number }
   | { do: "jump"; to: number };
 
@@ -15,6 +15,7 @@ export const SHORTCUTS: readonly (readonly [keys: string[], what: string])[] = [
   [["Home", "End"], "Go to the start or the end"],
   [["N"], "Next episode"],
   [["P"], "Previous episode"],
+  [["W"], "Mark as watched, or undo it"],
   [["F"], "Full screen on or off"],
   [["Esc"], "Cancel the next episode, leave full screen, or close"],
   [["?"], "Show these keys"],
@@ -31,6 +32,7 @@ const LETTERS: Record<string, PlayerAction> = {
   f: { do: "fullscreen" },
   n: { do: "next" },
   p: { do: "previous" },
+  w: { do: "watched" },
   "?": { do: "help" },
 };
 

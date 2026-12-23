@@ -31,7 +31,7 @@ Spinjitzu Atlas puts all of it in one place, from the 2011 pilots to *Dragons Ri
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/screenshots/player.gif" alt="Six tornadoes gather, grow and burst into an episode, with the player controls below" />
+      <img src="docs/screenshots/player.gif" alt="Eight tornadoes, one for each hero, gather, grow and burst into an episode, with the player controls below" />
       <h3>Ninja, go!</h3>
       Most episodes play right in the app. Skip, jump back 10 seconds, go full screen, and let the next one start by itself.
     </td>
@@ -127,6 +127,7 @@ Already watched a few seasons? The welcome tour asks where you are and catches y
 | `0` to `9` | Jump to a part of the episode: `5` is halfway |
 | `Home` `End` | Go to the start or the end |
 | `N` `P` | Next or previous episode |
+| `W` | Mark as watched, or undo it |
 | `F` | Full screen on or off |
 | `Esc` | Cancel the next episode, leave full screen, or close |
 | `?` | Show these keys in the app |

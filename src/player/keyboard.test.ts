@@ -11,11 +11,12 @@ describe("player keys", () => {
     expect(actionFor("ArrowUp", "button")).toEqual({ do: "volume", by: 5 });
     expect(actionFor("5", "player")).toEqual({ do: "jump", to: 0.5 });
     expect(actionFor("End", "player")).toEqual({ do: "jump", to: 1 });
-    expect(["m", "f", "n", "p", "?"].map((k) => actionFor(k, "player")?.do)).toEqual([
+    expect(["m", "f", "n", "p", "w", "?"].map((k) => actionFor(k, "player")?.do)).toEqual([
       "mute",
       "fullscreen",
       "next",
       "previous",
+      "watched",
       "help",
     ]);
   });
