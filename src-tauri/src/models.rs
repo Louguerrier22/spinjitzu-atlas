@@ -325,42 +325,8 @@ pub struct RealmEntry {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ArtifactEntry {
-    pub id: String,
-    pub name: String,
-    pub kind: String,
-    pub holder: String,
-    pub debut_collection: String,
-    pub status: String,
-    pub power: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ElementalPowerEntry {
-    pub id: String,
-    pub name: String,
-    pub master: String,
-    pub color: String,
-    pub category: String,
-    pub description: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct FactionEntry {
-    pub id: String,
-    pub name: String,
-    pub alignment: String,
-    pub leader: String,
-    pub active_eras: String,
-    pub summary: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UniverseCodex {
     pub realms: Vec<RealmEntry>,
-    pub artifacts: Vec<ArtifactEntry>,
-    pub powers: Vec<ElementalPowerEntry>,
-    pub factions: Vec<FactionEntry>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

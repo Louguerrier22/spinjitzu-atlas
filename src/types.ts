@@ -170,39 +170,8 @@ export interface RealmEntry {
   accent: string;
 }
 
-export interface ArtifactEntry {
-  id: string;
-  name: string;
-  kind: string;
-  holder: string;
-  debut_collection: string;
-  status: string;
-  power: string;
-}
-
-export interface ElementalPowerEntry {
-  id: string;
-  name: string;
-  master: string;
-  color: string;
-  category: string;
-  description: string;
-}
-
-export interface FactionEntry {
-  id: string;
-  name: string;
-  alignment: string;
-  leader: string;
-  active_eras: string;
-  summary: string;
-}
-
 export interface UniverseCodex {
   realms: RealmEntry[];
-  artifacts: ArtifactEntry[];
-  powers: ElementalPowerEntry[];
-  factions: FactionEntry[];
 }
 
 export interface EpisodeDetail {

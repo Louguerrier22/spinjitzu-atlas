@@ -4,7 +4,7 @@ Spinjitzu Atlas keeps heavy work (SQLite storage, catalog queries, character pro
 
 ```mermaid
 flowchart LR
-    UI["Vanilla TypeScript UI (~40 KB gz)"] <-->|Tauri v2 IPC| CMD["commands.rs (Async)"]
+    UI["Vanilla TypeScript UI (~60 KB gz)"] <-->|Tauri v2 IPC| CMD["commands.rs (Async)"]
     CMD -->|spawn_blocking| DB["db.rs (SQLite WAL)"]
     CAT["catalog/atlas-catalog.json"] --> DB
     CMD --> CODEX["codex.rs & encyclopedia.rs"]

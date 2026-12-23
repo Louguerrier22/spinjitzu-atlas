@@ -20,6 +20,7 @@ All generated artwork is resized and compressed (~780 KB total across 14 files) 
 - **Phone:** five tabs at the bottom, the realm map becomes a grid, tables of filters stack.
 - **Player:** the deck sits under the video, with one gold play button and no second one on the picture. The badges at the top show which service is playing and switch between them.
 - **Lane:** reuse. New screens come from `src/ui/components.ts` before any new CSS.
+- **Codex:** one search box over everything, section tabs that wrap so all are visible, and plain cards with an episode button. The Spinjitzu section is a picker with one live tornado on a night-blue stage, so pale tornadoes stay visible. The data lives in `src/data/codex/` and its sources in `docs/codex-sources.md`.
 
 ## 4. Motion
 - **Episode entrance:** eight tornadoes, one for each hero (Kai, Jay, Nya, Zane, Cole, Lloyd, Master Wu, Lord Garmadon), race around and bounce off each other while the video loads. Once it is ready they pull back to the edges, aim at the centre, charge towards the viewer and crash. The Tornado of Creation, a white-gold cone as in the show, erupts and bursts into the episode, which waits paused until then. Sounds follow the same timing (`src/player/entranceSound.ts`). With reduced motion on, the cover only fades.
@@ -30,5 +31,5 @@ All generated artwork is resized and compressed (~780 KB total across 14 files) 
 - The tornado stops drawing when it is off screen. Calm mode and the system's reduced-motion setting show one still picture or skip it.
 
 ## 5. Interaction & Resource Budget
-- No frontend framework: TypeScript, CSS and SVG, about 40 KB gzipped plus a 35 KB font.
+- No frontend framework: TypeScript, CSS and SVG, about 60 KB gzipped plus a 35 KB font.
 - Touch targets are at least 44 px, small buttons in dense rows 38 px. Everything works from the keyboard.

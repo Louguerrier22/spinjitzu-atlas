@@ -271,9 +271,6 @@ fn encyclopedia_provides_episode_cast_voice_actors_and_mind_map() {
 
     let codex = spinjitzu_atlas_lib::codex::build_universe_codex();
     assert_eq!(codex.realms.len(), 16);
-    assert!(codex.artifacts.len() >= 12);
-    assert!(codex.powers.len() >= 15);
-    assert!(codex.factions.len() >= 10);
 }
 
 const CATALOG_JSON: &str = include_str!("../../catalog/atlas-catalog.json");
