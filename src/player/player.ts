@@ -7,7 +7,7 @@ import { button, createDialog, meta, type DialogShell } from "../ui/components";
 import { fill, h } from "../ui/dom";
 import { attempt, notify } from "../ui/feedback";
 import { openStream } from "../views/episodeCard";
-import { GOLDEN, vortex } from "../ui/spinjitzu";
+import { swarm } from "../ui/spinjitzu";
 import { loadAudio, saveAudio } from "./audio";
 import { createControls, type Controls } from "./controls";
 import { episodeDetails, streamButton } from "./details";
@@ -222,7 +222,7 @@ export class EpisodePlayer {
     const resumeAt = episode.watched ? 0 : Math.min(episode.position_sec, Math.max(0, this.segment.duration - 10));
 
     const mount = h("div", {});
-    const loading = h("div", { class: "stage-loading" }, vortex(GOLDEN), h("strong", {}, "Ninja, go!"));
+    const loading = h("div", { class: "stage-loading" }, swarm(), h("strong", {}, "Ninja, go!"));
     const shield = h("button", {
       type: "button",
       class: "stage-shield",

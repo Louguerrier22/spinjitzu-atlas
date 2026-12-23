@@ -38,8 +38,16 @@ function hero(app: App, spotlight: EpisodeCard | null): HTMLElement {
   return h(
     "section",
     { class: "hero" },
-    h("img", { class: "hero-art", src: HERO_MONASTERY_ART, alt: "", fetchpriority: "high" }),
-    vortex(GOLDEN, "hero-vortex"),
+    h(
+      "div",
+      { class: "hero-view", "aria-hidden": "true" },
+      h(
+        "div",
+        { class: "hero-scene" },
+        h("img", { src: HERO_MONASTERY_ART, alt: "", fetchpriority: "high" }),
+        vortex(GOLDEN, "hero-vortex"),
+      ),
+    ),
     h("div", { class: "hero-content" }, ...content),
   );
 }

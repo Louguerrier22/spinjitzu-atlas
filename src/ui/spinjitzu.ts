@@ -8,7 +8,9 @@ const CURVE_POINTS = 16;
 const SPIN_SPEED = 7.5;
 const SPARKS = 26;
 const MAX_PIXEL_RATIO = 1.5;
+const FRAME_MS = 1000 / 60;
 const WAIT_FOR_MOUNT_MS = 2000;
+const SWARM_SLOTS = [8, 25, 42, 59, 76, 92];
 const CELEBRATION_MS = 3200;
 
 export const GOLDEN = ["#fff3b0", "#fbbf24", "#f97316"];
@@ -114,6 +116,7 @@ export function vortex(colors: string[] = GOLDEN, className = ""): HTMLCanvasEle
   const born = performance.now();
   let visible = true;
   let mounted = false;
+  let drawnAt = 0;
 
   const watcher =
     typeof IntersectionObserver === "undefined"
@@ -130,7 +133,10 @@ export function vortex(colors: string[] = GOLDEN, className = ""): HTMLCanvasEle
       return;
     }
     const { clientWidth, clientHeight } = canvas;
-    if (visible && clientWidth > 0) {
+    const dialog = document.querySelector("dialog[open]");
+    const covered = dialog !== null && !dialog.contains(canvas);
+    if (visible && !covered && clientWidth > 0 && now - drawnAt > FRAME_MS - 2) {
+      drawnAt = now;
       const ratio = Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio);
       const width = Math.round(clientWidth * ratio);
       const tall = Math.round(clientHeight * ratio);
@@ -151,6 +157,23 @@ export function vortex(colors: string[] = GOLDEN, className = ""): HTMLCanvasEle
   };
   requestAnimationFrame(frame);
   return canvas;
+}
+
+export function swarm(): HTMLElement {
+  const slots = [...SWARM_SLOTS].sort(() => Math.random() - 0.5);
+  return h(
+    "div",
+    { class: "swarm", "aria-hidden": "true" },
+    ...[GOLDEN, ...ELEMENTS.map(shades)].map((colors, i) => {
+      const height = 30 + Math.random() * 34;
+      const tornado = vortex(colors);
+      tornado.style.height = `${height}%`;
+      tornado.style.left = `${slots[i] + Math.random() * 6 - 3}%`;
+      tornado.style.top = `${Math.random() * (88 - height)}%`;
+      tornado.style.setProperty("--drift", `${(Math.random() < 0.5 ? -1 : 1) * (30 + Math.random() * 50)}px`);
+      return tornado;
+    }),
+  );
 }
 
 function passing(el: HTMLElement, lifeMs: number): void {

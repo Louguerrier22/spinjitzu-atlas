@@ -168,14 +168,8 @@
   transition: opacity 420ms;
 }
 
-.stage-loading .vortex {
-  position: absolute;
-  top: 3%;
-  height: 84%;
-  aspect-ratio: 0.86;
-}
-
 .stage-loading strong {
+  text-shadow: 0 2px 12px #000000;
   position: absolute;
   bottom: 7%;
   color: #fde68a;

@@ -3,15 +3,49 @@
   pointer-events: none;
 }
 
+.hero-view {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
+.hero-scene {
+  --cover: max(100cqw, 177.8cqh);
+
+  position: absolute;
+  top: calc((100cqh - var(--cover) * 0.5625) * 0.1);
+  left: calc((100cqw - var(--cover)) * 0.9);
+  width: var(--cover);
+  aspect-ratio: 16 / 9;
+}
+
+.hero-scene img {
+  width: 100%;
+  height: 100%;
+}
+
 .hero-vortex {
   position: absolute;
-  right: 2%;
-  bottom: -4%;
-  height: 100%;
-  aspect-ratio: 0.8;
-  opacity: 0.9;
-  mix-blend-mode: screen;
+  bottom: 55.5%;
+  left: 89%;
+  height: 41%;
+  aspect-ratio: 0.86;
+  transform: translateX(-50%);
 }
+
+.swarm {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.swarm .vortex {
+  position: absolute;
+  aspect-ratio: 0.86;
+  translate: -50% 0;
+  animation: drift 2600ms ease-in-out infinite alternate;
+}
+
 
 .sky-vortex {
   position: absolute;
@@ -156,15 +190,6 @@
   }
 }
 
-@media (max-width: 819px) {
-  .hero-vortex {
-    top: 0;
-    right: 6%;
-    bottom: auto;
-    height: 62%;
-  }
-}
-
 @media (max-width: 1099px) {
   .sky-vortex {
     height: min(96%, 560px);
@@ -218,5 +243,15 @@
   from {
     opacity: 0;
     transform: perspective(900px) rotateY(-75deg) translateX(-24px);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(calc(var(--drift) * -1));
+  }
+
+  to {
+    transform: translateX(var(--drift));
   }
 }
