@@ -60,7 +60,7 @@ export const RIDES: CodexSection = {
           text: "Zane's Elemental Dragon. He unlocks it after accepting who he has become: the Titanium Ninja.",
           accent: "#94a3b8",
           characterId: "zane",
-          episode: "s04-e03",
+          episode: "s04-e08",
         },
         {
           id: "energy-dragon",

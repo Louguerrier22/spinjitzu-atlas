@@ -60,7 +60,7 @@ export const VILLAINS: CodexSection = {
         foe("aspheera", "Aspheera and the Pyro Vipers", "Serpent sorceress", "Wu's old friend, locked in a pyramid for thousands of years. She steals Kai's fire when the ninja free her.", { characterId: "aspheera", episode: "s11_fire-e05" }),
         foe("ice-emperor", "The Ice Emperor", "Ruler of the Never-Realm", "He turns out to be Zane, who lost his memory and was taken over by a forbidden scroll. His friends free him.", { characterId: "zane", episode: "s11_ice-e14" }),
         foe("unagami", "Unagami", "Video game villain", "The angry mind of the game Prime Empire, who traps players inside. He calms down when his hurt is soothed.", { episode: "s12-e01" }),
-        foe("vangelis", "The Skull Sorcerer", "King Vangelis", "Shintaro's king uses dark magic on his own people. He ends up in Kryptarium Prison.", { also: "shintaro skull", episode: "s13-e07" }),
+        foe("vangelis", "The Skull Sorcerer", "King Vangelis", "Shintaro's king uses dark magic on his own people. In the end he is arrested, and his daughter Vania becomes queen.", { also: "shintaro skull", episode: "s13-e07" }),
         foe("kalmaar", "King Kalmaar", "Merlopia", "He hates people who live on land and wakes the sea serpent Wojira to drown them.", { characterId: "kalmaar", also: "wojira", episode: "s14-e05" }),
         foe("beatrix", "Empress Beatrix", "Imperium", "A ruler who took the throne by betraying her own family and uses captured dragons for power.", { also: "imperium", episode: "dr_s01-e02" }),
         foe("ras", "Lord Ras", "Wyldness tiger", "Leads the Claws of Imperium, then serves a hidden master and the Forbidden Five.", { characterId: "ras", also: "claws" }),

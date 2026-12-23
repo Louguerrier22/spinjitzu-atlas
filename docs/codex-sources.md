@@ -93,6 +93,10 @@ Wiki: Monastery of Spinjitzu, Ninjago City, Golden Peaks, Caves of Despair, Ouro
 
 Wiki: the pages above, plus Nya, The Shape of Nya and Once and for All. Wikipedia: List of Ninjago characters.
 
+## Second check
+
+An independent check in December 2026 tested 64 claims and corrected 9. The wiki could not be opened that day, so most of that check used search summaries and Wikipedia. Most of the powers, places and big events were not checked a second time.
+
 ## Not included
 
 These could not be confirmed well enough, so they are left out:
