@@ -40,10 +40,18 @@ export interface VideoSource {
   priority: number;
 }
 
-export interface OfficialFallbackLink {
+export interface StreamLink {
+  key: string;
   provider: string;
-  label: string;
   url: string;
+  note: string | null;
+}
+
+export interface EpisodeLinksInput {
+  youtube: string | null;
+  start_sec: number | null;
+  end_sec: number | null;
+  streams: { url: string; note: string | null }[];
 }
 
 export interface EpisodeCard {
@@ -72,6 +80,8 @@ export interface EpisodeCard {
   position_sec: number;
   watched: boolean;
   last_watched_at: string | null;
+  platforms: string[];
+  links_edited: boolean;
 }
 
 export interface ArcConnectionView {
@@ -212,7 +222,7 @@ export interface UniverseCodex {
 export interface EpisodeDetail {
   episode: EpisodeCard;
   sources: VideoSource[];
-  official_links: OfficialFallbackLink[];
+  official_links: StreamLink[];
   connections: ArcConnectionView[];
   cast: EpisodeCastMember[];
   prev_episode_id: string | null;
@@ -256,6 +266,8 @@ export interface DashboardPayload {
   watched_episodes: number;
   available_episodes: number;
   last_verified_at: string | null;
+  catalog_updated_at: string | null;
+  edited_links: number;
   preferences: Preferences;
 }
 

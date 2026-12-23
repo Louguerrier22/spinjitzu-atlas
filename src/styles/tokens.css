@@ -1,0 +1,116 @@
+@font-face {
+  font-family: "Rubik";
+  src: url("/assets/brand/rubik.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+:root {
+  --page: #fff8ea;
+  --page-deep: #f5ebd6;
+  --surface: #ffffff;
+  --ink: #231811;
+  --ink-soft: #655343;
+  --line: #d9c8ab;
+  --line-strong: #3a2618;
+  --night: #121a33;
+  --focus: #1d4ed8;
+
+  --gold: #fbbf24;
+  --gold-edge: #b45309;
+  --gold-tint: #fef3c7;
+  --gold-ink: #713f12;
+  --red: #dc2626;
+  --red-edge: #7f1d1d;
+  --red-tint: #fee2e2;
+  --red-ink: #991b1b;
+  --blue: #2563eb;
+  --blue-edge: #1e3a8a;
+  --blue-tint: #dbeafe;
+  --blue-ink: #1e40af;
+  --green: #15803d;
+  --green-edge: #14532d;
+  --green-tint: #dcfce7;
+  --green-ink: #166534;
+  --purple: #7c3aed;
+  --purple-edge: #4c1d95;
+  --purple-tint: #ede9fe;
+  --purple-ink: #5b21b6;
+
+  --font: "Rubik", "Segoe UI", system-ui, sans-serif;
+  --text-s: 0.8125rem;
+  --text-m: 0.9375rem;
+  --text-l: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-hero: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+
+  --gap-s: 8px;
+  --gap: 14px;
+  --gap-l: 24px;
+  --gap-xl: 36px;
+  --radius-s: 8px;
+  --radius: 12px;
+  --radius-l: 18px;
+  --brick: 4px;
+  --touch: 44px;
+
+  --fast: 150ms;
+  --slow: 240ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tone-red,
+.btn-red,
+.pill-red {
+  --tone: var(--red);
+  --edge: var(--red-edge);
+  --tint: var(--red-tint);
+  --tint-ink: var(--red-ink);
+  --on-tone: #ffffff;
+}
+
+.tone-blue,
+.btn-blue,
+.pill-blue {
+  --tone: var(--blue);
+  --edge: var(--blue-edge);
+  --tint: var(--blue-tint);
+  --tint-ink: var(--blue-ink);
+  --on-tone: #ffffff;
+}
+
+.tone-green,
+.btn-green,
+.pill-green {
+  --tone: var(--green);
+  --edge: var(--green-edge);
+  --tint: var(--green-tint);
+  --tint-ink: var(--green-ink);
+  --on-tone: #ffffff;
+}
+
+.tone-gold,
+.btn-gold,
+.pill-gold {
+  --tone: var(--gold);
+  --edge: var(--gold-edge);
+  --tint: var(--gold-tint);
+  --tint-ink: var(--gold-ink);
+  --on-tone: var(--ink);
+}
+
+.tone-purple,
+.btn-purple,
+.pill-purple {
+  --tone: var(--purple);
+  --edge: var(--purple-edge);
+  --tint: var(--purple-tint);
+  --tint-ink: var(--purple-ink);
+  --on-tone: #ffffff;
+}
+
+.btn-plain {
+  --tone: var(--surface);
+  --edge: var(--line);
+  --on-tone: var(--ink);
+}

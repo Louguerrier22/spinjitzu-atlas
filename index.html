@@ -2,147 +2,34 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Spinjitzu Atlas — Complete LEGO Ninjago Universe</title>
-    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff8ea" />
+    <title>Spinjitzu Atlas</title>
+    <link rel="icon" href="/assets/brand/logo-mark.png" />
+    <link rel="stylesheet" href="/src/styles/index.css" />
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to adventure</a>
-
-    <div id="app" class="game-shell">
-      <header class="brick-header" aria-label="Primary navigation">
-        <div class="brick-header-inner">
-          <button type="button" class="brand-crest" id="btn-brand-home" aria-label="Go to Home">
-            <img class="brand-emblem" src="/assets/brand/logo-mark.png" width="36" height="36" alt="" style="border-radius:8px;border:2px solid #FEF08A" />
-            <span class="brand-stack">
-              <span class="brand-title">Spinjitzu Atlas</span>
-              <span class="brand-tag">Unofficial Fan Companion</span>
-            </span>
-          </button>
-
-          <nav class="brick-nav" aria-label="Main sections">
-            <button type="button" class="brick-tab tab-red is-active" data-view="home" aria-current="page">
-              <span class="tab-icon" data-icon="home"></span>
-              <span>Home</span>
-            </button>
-            <button type="button" class="brick-tab tab-blue" data-view="browse">
-              <span class="tab-icon" data-icon="catalog"></span>
-              <span>Episodes</span>
-            </button>
-            <button type="button" class="brick-tab tab-green" data-view="mindmap">
-              <span class="tab-icon" data-icon="mindmap"></span>
-              <span>Realms Map</span>
-            </button>
-            <button type="button" class="brick-tab tab-gold" data-view="characters">
-              <span class="tab-icon" data-icon="characters"></span>
-              <span>Toybox</span>
-            </button>
-            <button type="button" class="brick-tab tab-purple" data-view="codex">
-              <span class="tab-icon" data-icon="arcs"></span>
-              <span>Codex</span>
-            </button>
-          </nav>
-
-          <div class="header-hud">
-            <div class="stud-counter" id="rail-progress" aria-live="polite">0 Studs</div>
-            <div class="order-switch" role="group" aria-label="Episode ordering">
-              <button type="button" id="btn-order-chrono" class="order-btn is-active" aria-pressed="true">Story</button>
-              <button type="button" id="btn-order-release" class="order-btn" aria-pressed="false">Release</button>
-            </div>
-            <button type="button" id="btn-open-settings" class="game-btn btn-white" style="min-height:38px;padding:6px 10px" title="Sync, Import & Settings" aria-label="Open Sync, Import and Settings">
-              <span class="tab-icon" data-icon="settings"></span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main id="main-content" class="game-stage" tabindex="-1">
-        <div class="page-head-row" id="page-head-row" hidden>
-          <h1 id="page-title" class="page-title">Home</h1>
-        </div>
-
-        <div id="status-banner" class="toast-banner" role="status" aria-live="polite" hidden></div>
-
-        <section id="view-home" class="game-view"></section>
-        <section id="view-browse" class="game-view" hidden></section>
-        <section id="view-mindmap" class="game-view" hidden></section>
-        <section id="view-characters" class="game-view" hidden></section>
-        <section id="view-codex" class="game-view" hidden></section>
-      </main>
-    </div>
-
-    <dialog id="player-dialog" class="quest-dialog" aria-labelledby="player-title">
-      <div class="quest-dialog-shell">
-        <header class="quest-dialog-bar">
-          <div class="quest-title-wrap">
-            <span id="player-code" class="brick-pill pill-gold"></span>
-            <h2 id="player-title" class="quest-dialog-title"></h2>
-          </div>
-          <div class="inline-actions">
-            <button type="button" id="btn-fullscreen" class="game-btn btn-blue" title="Toggle Fullscreen (F)">Fullscreen</button>
-            <button type="button" id="btn-close-player" class="game-btn btn-red" aria-label="Close player">Close</button>
-          </div>
-        </header>
-
-        <div id="player-stage" class="quest-video-stage"></div>
-
-        <div id="up-next-bar" class="up-next-banner" hidden>
-          <span id="up-next-text"></span>
-          <div class="inline-actions">
-            <button type="button" id="btn-up-next-now" class="game-btn btn-gold">Play Next Episode</button>
-            <button type="button" id="btn-up-next-cancel" class="game-btn btn-white">Stay Here</button>
-          </div>
-        </div>
-
-        <div id="player-details" class="quest-dialog-body"></div>
+    <a class="skip-link" href="#view">Skip to content</a>
+    <header class="top-bar">
+      <button type="button" class="brand" id="brand" aria-label="Spinjitzu Atlas, go to Home">
+        <img src="/assets/brand/logo-mark.png" width="36" height="36" alt="" />
+        <span>Spinjitzu Atlas<small>Unofficial fan companion</small></span>
+      </button>
+      <nav class="tabs" aria-label="Main sections">
+        <button type="button" class="tab tone-red" data-view="home"><span data-icon="home"></span>Home</button>
+        <button type="button" class="tab tone-blue" data-view="browse"><span data-icon="episodes"></span>Episodes</button>
+        <button type="button" class="tab tone-green" data-view="mindmap"><span data-icon="realms"></span>Realms</button>
+        <button type="button" class="tab tone-gold" data-view="characters"><span data-icon="toybox"></span>Toybox</button>
+        <button type="button" class="tab tone-purple" data-view="codex"><span data-icon="codex"></span>Codex</button>
+      </nav>
+      <div class="top-bar-end">
+        <span class="rank" id="rank"></span>
+        <button type="button" class="icon-btn" id="open-settings" aria-label="Settings" title="Settings">
+          <span data-icon="settings"></span>
+        </button>
       </div>
-    </dialog>
-
-    <dialog id="character-dialog" class="quest-dialog" aria-labelledby="char-dialog-title">
-      <div class="quest-dialog-shell">
-        <header class="quest-dialog-bar bar-crimson">
-          <div class="quest-title-wrap">
-            <span id="char-dialog-badge" class="brick-pill pill-gold"></span>
-            <h2 id="char-dialog-title" class="quest-dialog-title"></h2>
-          </div>
-          <div class="inline-actions">
-            <button type="button" id="btn-close-character" class="game-btn btn-white" aria-label="Close character profile">Close</button>
-          </div>
-        </header>
-        <div id="character-dialog-body" class="quest-dialog-body"></div>
-      </div>
-    </dialog>
-
-    <dialog id="settings-dialog" class="quest-dialog" aria-labelledby="settings-dialog-title">
-      <div class="quest-dialog-shell">
-        <header class="quest-dialog-bar">
-          <div class="quest-title-wrap">
-            <span class="brick-pill pill-gold">ATLAS TOOLS</span>
-            <h2 id="settings-dialog-title" class="quest-dialog-title">Sync, Import &amp; Settings</h2>
-          </div>
-          <div class="inline-actions">
-            <button type="button" id="btn-close-settings" class="game-btn btn-red" aria-label="Close settings">Close</button>
-          </div>
-        </header>
-        <div id="settings-dialog-body" class="quest-dialog-body"></div>
-      </div>
-    </dialog>
-
-    <dialog id="onboarding-dialog" class="quest-dialog" aria-labelledby="onboarding-dialog-title">
-      <div class="quest-dialog-shell">
-        <header class="quest-dialog-bar">
-          <div class="quest-title-wrap">
-            <span id="onboarding-step-badge" class="brick-pill pill-gold">STEP 1 OF 4</span>
-            <h2 id="onboarding-dialog-title" class="quest-dialog-title">Welcome to Spinjitzu Atlas</h2>
-          </div>
-          <div class="inline-actions">
-            <button type="button" id="btn-skip-onboarding" class="game-btn btn-white">Skip for now</button>
-          </div>
-        </header>
-        <div id="onboarding-dialog-body" class="quest-dialog-body"></div>
-      </div>
-    </dialog>
-
+    </header>
+    <main id="view" class="view" tabindex="-1"></main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

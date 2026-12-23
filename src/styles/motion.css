@@ -1,0 +1,75 @@
+.btn:active:not(:disabled),
+.stream-btn:active,
+.chip:active,
+.tab:active,
+.season-chip:active,
+.check-btn:active {
+  transform: translateY(2px);
+}
+
+.dialog[open] {
+  animation: rise var(--slow) var(--ease);
+}
+
+.dialog[open]::backdrop {
+  animation: fade var(--slow);
+}
+
+.toast {
+  animation: rise var(--slow) var(--ease);
+}
+
+.is-entering > * {
+  animation: rise var(--slow) var(--ease) backwards;
+}
+
+.is-entering > :nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.is-entering > :nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.is-entering > :nth-child(n + 4) {
+  animation-delay: 120ms;
+}
+
+.skeleton {
+  animation: breathe 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.5;
+  }
+}
+
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::backdrop {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}

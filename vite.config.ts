@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 
 const host = process.env.TAURI_DEV_HOST;
 
@@ -18,6 +18,10 @@ export default defineConfig({
     watch: {
       ignored: ["**/src-tauri/**"],
     },
+  },
+  test: {
+    setupFiles: ["src/test-setup.ts"],
+    exclude: ["**/node_modules/**", "**/src-tauri/**", "**/.brainiac/**"],
   },
   build: {
     target: "es2022",

@@ -1,0 +1,94 @@
+// @vitest-environment jsdom
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import html from "../index.html?raw";
+import { coverStyle, CRESTS } from "./covers";
+
+const click = (selector: string, text = "") => {
+  const el = [...document.querySelectorAll<HTMLElement>(selector)].find((e) =>
+    `${e.textContent} ${e.getAttribute("aria-label")}`.includes(text),
+  );
+  if (!el) throw new Error(`Nothing matches ${selector} "${text}"`);
+  el.click();
+};
+const see = (text: string) => vi.waitFor(() => expect(document.body.textContent).toContain(text));
+const openTab = (view: string) => click(`.tab[data-view="${view}"]`);
+
+beforeAll(async () => {
+  document.body.innerHTML = html.slice(html.indexOf("<body>") + 6, html.indexOf("<script"));
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute("open");
+    this.dispatchEvent(new Event("close"));
+  };
+  Element.prototype.scrollTo = () => {};
+  Element.prototype.scrollIntoView = () => {};
+  Element.prototype.animate = vi.fn(() => ({}) as Animation);
+  window.scrollTo = () => {};
+  window.matchMedia = vi.fn(() => ({ matches: false }) as MediaQueryList);
+  window.open = vi.fn();
+  localStorage.setItem("spinjitzu_onboarding_v1_done", "true");
+  await import("./main");
+  await see("Pick up where you left off");
+});
+
+describe("every screen works on the real catalog", () => {
+  it("opens Episodes on the season you are watching", async () => {
+    openTab("browse");
+    await see("1 of 6 watched");
+    expect(document.querySelectorAll(".episode-tile")).toHaveLength(6);
+    expect(document.querySelectorAll(".season-chip")).toHaveLength(32);
+  });
+
+  it("sends a streaming-only episode straight to its own page", async () => {
+    click(".season-chip", "DR1");
+    await see("The Merge: Part 1");
+    click(".episode-tile .btn", "Watch The Merge: Part 1 on Netflix");
+    await vi.waitFor(() =>
+      expect(window.open).toHaveBeenCalledWith("https://www.netflix.com/watch/81610718", "_blank", "noopener"),
+    );
+  });
+
+  it("lets you change a link and go back to the built-in one", async () => {
+    click(".episode-tile .icon-btn", "Edit links for The Merge: Part 1");
+    await see("Opens in the browser");
+    const url = document.querySelector<HTMLInputElement>('#links-dialog input[type="url"]')!;
+    url.value = "https://www.netflix.com/watch/999";
+    url.dispatchEvent(new Event("input"));
+    click("#links-dialog .btn", "Save links");
+    await see("Your links");
+    click(".episode-tile .icon-btn", "Edit links for The Merge: Part 1");
+    await see("Use built-in links");
+    click("#links-dialog .btn", "Use built-in links");
+    await vi.waitFor(() => expect(document.querySelector(".episode-tile")!.textContent).not.toContain("Your links"));
+  });
+
+  it("draws the realms, the timeline and the hero web", async () => {
+    openTab("mindmap");
+    await vi.waitFor(() => expect(document.querySelectorAll(".portal")).toHaveLength(16));
+    click(".segmented button", "Timeline");
+    const stops = [...document.querySelectorAll<HTMLElement>("[data-stop]")].map((e) => e.dataset.stop);
+    expect(stops).toHaveLength(32);
+    expect(stops.indexOf("virtues")).toBe(stops.indexOf("the_island") + 1);
+    click(".segmented button", "Hero web");
+    expect(document.querySelectorAll(".web-node").length).toBeGreaterThan(3);
+  });
+
+  it("opens the toybox, a hero, the codex and settings", async () => {
+    openTab("characters");
+    await see("unlocked. Watching episodes");
+    click(".toy-card-open", "Open Kai");
+    await see("Vincent Tong");
+    openTab("codex");
+    await see("Where Everything Came From");
+    click("#open-settings");
+    await see("Open link library");
+  });
+});
+
+it("always finds a crest for a cover", () => {
+  for (let i = 0; i < 500; i += 1) {
+    expect(CRESTS).toContain(coverStyle({ id: `s-${i}`, title: `T${i}`, episode_number: i }).crest);
+  }
+});
