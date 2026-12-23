@@ -85,7 +85,12 @@
   color: #ffffff;
   text-align: center;
   pointer-events: none;
-  animation: fade 320ms, vanish 420ms 2750ms ease-in forwards;
+  animation: fade 320ms;
+  transition: opacity 420ms ease-in;
+}
+
+.celebration.is-leaving {
+  opacity: 0;
 }
 
 .celebration .vortex {
@@ -200,12 +205,6 @@
   100% {
     opacity: 0;
     transform: translateY(-46px) scale(1.1);
-  }
-}
-
-@keyframes vanish {
-  to {
-    opacity: 0;
   }
 }
 

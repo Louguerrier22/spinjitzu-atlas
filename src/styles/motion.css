@@ -60,6 +60,7 @@
 
 .reduced-motion *,
 .reduced-motion *::before,
+.reduced-motion *::after,
 .reduced-motion *::backdrop {
   animation: none !important;
   transition: none !important;
@@ -68,6 +69,7 @@
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
+  *::after,
   *::backdrop {
     animation: none !important;
     transition: none !important;

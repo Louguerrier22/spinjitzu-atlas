@@ -9,11 +9,14 @@ import { GOLDEN, vortex } from "../ui/spinjitzu";
 import { loadAudio, saveAudio } from "./audio";
 import { createControls, type Controls } from "./controls";
 import { episodeDetails, streamButton } from "./details";
-import { loadYoutubeApi, mountYoutube, playableSources, segmentOf, type Segment, type YoutubePlayer } from "./youtube";
+import { CUED, UNSTARTED, loadYoutubeApi, mountYoutube, playableSources, segmentOf, type Segment, type YoutubePlayer } from "./youtube";
 
 const COUNTDOWN_SECONDS = 5;
 const SAVE_EVERY_TICKS = 5;
 const HIDE_CONTROLS_MS = 2600;
+const WAKE_GUARD_MS = 350;
+const AUTOPLAY_GRACE_MS = 2500;
+const LOADING_FADE_MS = 450;
 
 export function inClosingCredits(position: number, duration: number): boolean {
   if (!Number.isFinite(duration) || duration < 600) return false;
@@ -83,7 +86,9 @@ export class EpisodePlayer {
         this.refreshUpNext();
       });
     }
-    this.shell.dialog.addEventListener("pointermove", () => this.wake());
+    for (const type of ["pointermove", "pointerdown", "pointerup", "keydown", "focusin"] as const) {
+      this.shell.dialog.addEventListener(type, () => this.wake());
+    }
     window.addEventListener("keydown", (event) => this.onKey(event));
   }
 
@@ -157,6 +162,16 @@ export class EpisodePlayer {
       loading,
       this.upNextBar,
     );
+    const revealVideo = () => {
+      loading.classList.add("is-gone");
+      window.setTimeout(() => loading.remove(), LOADING_FADE_MS);
+    };
+    const showPaused = () => {
+      revealVideo();
+      this.setPaused(true);
+      curtain.hidden = false;
+      this.controls?.setPlaying(false);
+    };
     this.controls = createControls(episode.title, {
       toggle: () => this.toggle(),
       skip: (seconds) => this.seekTo(this.position() + seconds),
@@ -194,6 +209,10 @@ export class EpisodePlayer {
             if (session !== this.session) return;
             this.yt = player;
             this.applyAudio();
+            window.setTimeout(() => {
+              const waiting = player.getPlayerState() === UNSTARTED || player.getPlayerState() === CUED;
+              if (session === this.session && !this.started && waiting) showPaused();
+            }, AUTOPLAY_GRACE_MS);
           },
           onError: () => switchTo(fallbacks),
           onStateChange: ({ data }) => {
@@ -204,12 +223,10 @@ export class EpisodePlayer {
               this.useRealDuration(source, player);
               this.setPaused(false);
               curtain.hidden = true;
-              loading.classList.add("is-gone");
+              revealVideo();
               this.controls?.setPlaying(true);
             } else if (data === yt.PlayerState.PAUSED) {
-              this.setPaused(true);
-              curtain.hidden = false;
-              this.controls?.setPlaying(false);
+              showPaused();
               this.saveProgress();
             } else if (data === yt.PlayerState.ENDED) {
               finish();
@@ -391,7 +408,11 @@ export class EpisodePlayer {
 
   private wake(): void {
     window.clearTimeout(this.idleTimer);
-    this.shell.dialog.classList.remove("is-idle");
+    const { classList } = this.shell.dialog;
+    if (classList.contains("is-idle")) {
+      classList.replace("is-idle", "is-waking");
+      window.setTimeout(() => classList.remove("is-waking"), WAKE_GUARD_MS);
+    }
     if (!this.isFullscreen || this.paused) return;
     this.idleTimer = window.setTimeout(() => this.shell.dialog.classList.add("is-idle"), HIDE_CONTROLS_MS);
   }

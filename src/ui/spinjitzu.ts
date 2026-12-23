@@ -1,5 +1,5 @@
 import { h } from "./dom";
-import { prefersCalm } from "./feedback";
+import { notify, prefersCalm } from "./feedback";
 
 const TAU = Math.PI * 2;
 const TURNS = 2.6;
@@ -9,6 +9,7 @@ const SPIN_SPEED = 7.5;
 const SPARKS = 26;
 const MAX_PIXEL_RATIO = 1.5;
 const WAIT_FOR_MOUNT_MS = 2000;
+const CELEBRATION_MS = 3200;
 
 export const GOLDEN = ["#fff3b0", "#fbbf24", "#f97316"];
 export const ELEMENTS = ["#ff5a36", "#4cc3ff", "#ffe066", "#4ade80", "#c084fc"];
@@ -169,18 +170,24 @@ export function spinFrom(origin: Element, colors: string[] = GOLDEN): void {
 }
 
 export function spinIn(portrait: HTMLElement, color: string): HTMLElement {
-  return h("div", { class: "spin-in" }, portrait, !prefersCalm() && vortex(shades(color)));
+  if (prefersCalm()) return h("div", { class: "spin-in" }, portrait);
+  const tornado = vortex(shades(color));
+  tornado.addEventListener("animationend", () => tornado.remove());
+  return h("div", { class: "spin-in" }, portrait, tornado);
 }
 
 export function celebrate(title: string, detail: string): void {
-  passing(
-    h(
-      "div",
-      { class: "celebration", role: "status" },
-      vortex(ELEMENTS),
-      h("strong", {}, title),
-      h("span", {}, detail),
-    ),
-    3200,
+  if (prefersCalm()) {
+    notify(`${title}: ${detail}`);
+    return;
+  }
+  const party = h(
+    "div",
+    { class: "celebration", role: "status" },
+    vortex(ELEMENTS),
+    h("strong", {}, title),
+    h("span", {}, detail),
   );
+  passing(party, CELEBRATION_MS);
+  window.setTimeout(() => party.classList.add("is-leaving"), CELEBRATION_MS - 450);
 }

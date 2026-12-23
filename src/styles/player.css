@@ -222,6 +222,19 @@
   margin-top: -9px;
 }
 
+.control-seek:focus-visible {
+  outline: none;
+}
+
+.control-seek:focus-visible::-webkit-slider-runnable-track {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.control-seek:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px #ffffff;
+}
+
 .control-seek::-webkit-slider-runnable-track {
   border-radius: 0;
 }
@@ -416,6 +429,11 @@
 
 .is-fullscreen .stage-loading strong {
   bottom: 19%;
+}
+
+.is-idle :is(.controls, .up-next),
+.is-waking :is(.controls, .up-next, .stage-shield) {
+  pointer-events: none;
 }
 
 .is-fullscreen.is-idle .controls {

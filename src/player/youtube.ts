@@ -3,6 +3,8 @@ import type { VideoSource } from "../types";
 const YT_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
 const API_URL = "https://www.youtube.com/iframe_api";
 const API_TIMEOUT_MS = 12000;
+export const UNSTARTED = -1;
+export const CUED = 5;
 
 export interface YoutubePlayer {
   getCurrentTime(): number;
