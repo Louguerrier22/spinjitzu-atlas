@@ -35,7 +35,7 @@ export function streamButton(link: StreamLink): HTMLElement {
   );
 }
 
-export function episodeDetails(app: App, detail: EpisodeDetail, handlers: DetailHandlers): HTMLElement[] {
+export function episodeDetails(app: App, detail: EpisodeDetail, inApp: boolean, handlers: DetailHandlers): HTMLElement[] {
   const ep = detail.episode;
   const localFile = textInput({
     placeholder: "Path inside Videos, Documents or Downloads",
@@ -48,8 +48,6 @@ export function episodeDetails(app: App, detail: EpisodeDetail, handlers: Detail
     await handlers.reload();
     notify(path ? "Your video file is linked." : "Video file removed.");
   };
-  const inApp = ep.primary_youtube_id !== null;
-  const alsoOn = inApp || ep.local_file_path ? detail.official_links : [];
 
   return [
     h(
@@ -84,7 +82,6 @@ export function episodeDetails(app: App, detail: EpisodeDetail, handlers: Detail
         "div",
         { class: "stack-lg" },
         h("p", { class: "lede" }, ep.synopsis),
-        alsoOn.length > 0 && panel("Also on", {}, h("div", { class: "streams" }, ...alsoOn.map(streamButton))),
         detail.connections.length > 0 &&
           panel(
             "Connected stories",

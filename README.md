@@ -1,164 +1,146 @@
 <div align="center">
 
-<img src="public/assets/brand/logo-mark.png" alt="Spinjitzu Atlas crest" width="110" />
+<img src="public/assets/brand/logo-mark.png" alt="" width="96" />
 
 # Spinjitzu Atlas
 
-**A fast, kid-friendly desktop app for watching, tracking, and exploring the entire LEGO Ninjago universe.**
+**Every LEGO Ninjago episode, in the right order, in one app.**
 
-Built with Rust, Tauri v2, SQLite, and vanilla TypeScript. Everything stays on your computer.
+Pick up where you left off. Watch your heroes level up. Never lose your place again.
 
-![Rust](https://img.shields.io/badge/Rust-Tauri%20v2-orange?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
-![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=flat-square)
-![Catalog](https://img.shields.io/badge/Catalog-363%20Episodes%20%7C%2016%20Realms-gold?style=flat-square)
+<img src="docs/screenshots/home.gif" alt="The home screen, with a golden Spinjitzu tornado spinning beside the monastery" width="760" />
 
-<br />
+![Episodes](https://img.shields.io/badge/episodes-363-f59e0b?style=for-the-badge)
+![Realms](https://img.shields.io/badge/realms-16-7c3aed?style=for-the-badge)
+![Heroes and villains](https://img.shields.io/badge/characters-23-dc2626?style=for-the-badge)
+![License](https://img.shields.io/badge/license-MIT-15803d?style=for-the-badge)
 
-<img src="public/assets/hero/monastery-hero.jpg" alt="Sunlit Monastery of Spinjitzu adventure hub artwork" width="880" />
+[What it does](#what-it-does) · [Where episodes play](#where-episodes-play) · [Install](#install) · [For parents](#for-parents) · [Help out](#help-out)
 
 </div>
 
 ---
 
-## What It Does
+Ninjago has 19 seasons, plus specials and shorts, spread over YouTube, Netflix and Tubi. Working out what comes next is harder than beating the Overlord.
 
-Spinjitzu Atlas puts every Ninjago season, special, and short into one local app so kids and fans can pick up where they left off without hunting through playlists or losing their place.
+Spinjitzu Atlas puts all of it in one place, from the 2011 pilots to *Dragons Rising* Season 4, and remembers exactly where you stopped.
 
-| Feature | How It Works |
+## What it does
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/player.gif" alt="An episode opening behind a golden tornado, with the player controls below" />
+      <h3>Ninja, go!</h3>
+      Most episodes play right in the app. Skip, jump back 10 seconds, go full screen, and let the next one start by itself.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/heroes.gif" alt="Kai, Nya and Lloyd spinning out of red, blue and green tornadoes" />
+      <h3>Heroes unlock as you watch</h3>
+      All 23 characters spin in with their own element. Watch their episodes to level them up, and tick off the minifigures you own.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="docs/screenshots/merge.gif" alt="Sixteen realm portals pulled together by a giant tornado" />
+      <h3>Set off The Merge</h3>
+      Travel a map of all 16 realms, or press one button and smash them together. Step into any realm to find its episodes.
+    </td>
+    <td valign="top">
+      <img src="docs/screenshots/season.gif" alt="A full-screen rainbow tornado celebrating a finished season" />
+      <h3>Finish a season in style</h3>
+      Tick off the last episode and all five elements show up to celebrate.
+    </td>
+  </tr>
+</table>
+
+### And the rest
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/episodes.png" alt="Episode browser with a row of seasons and episode cards" /></td>
+    <td width="50%"><img src="docs/screenshots/timeline.png" alt="Timeline of seasons with a side quest branching off" /></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>Find anything fast.</b> Choose a season, search, or show only what you have not seen. Switch between story order and release order.</td>
+    <td valign="top"><b>See the whole story.</b> One timeline from start to finish, with the side quests marked so you can skip them.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/codex.png" alt="Story tree from the Source Dragons to the new heroes" /></td>
+    <td><img src="docs/screenshots/links.png" alt="Editor for the links of one episode" /></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>Understand it all.</b> Who are the Source Dragons? Why is Garmadon like that? The Codex explains it in plain words.</td>
+    <td valign="top"><b>Fix a link yourself.</b> Change where any episode opens. Your version stays, and one click brings the original back.</td>
+  </tr>
+</table>
+
+## Where episodes play
+
+| | Episodes | What happens |
+|---|---:|---|
+| **Inside the app** | 315 | Plays LEGO's own YouTube videos |
+| **Netflix or Tubi** | 48 | Opens the page of that exact episode, never a search |
+
+<img src="docs/screenshots/services.png" alt="Choosing Netflix first, Tubi second and YouTube as the backup" width="560" />
+
+**Already pay for Netflix, or prefer Tubi?** Tell the app in the welcome tour or in Settings, favourite first. Play then opens that service at the right episode, and YouTube steps in when it is not there. You can also switch for one episode with the buttons at the top of the player.
+
+Services open in your browser, where you are already signed in, so the app never sees a password. Netflix needs an account, and what each service offers depends on your country.
+
+When LEGO adds or moves a video, we update [one list](catalog/atlas-catalog.json) and the app picks it up within a day. Your progress and your own links are not touched.
+
+## Install
+
+There is no ready-made download yet, so for now you build it yourself. It takes a few minutes.
+
+1. Install [Rust](https://rustup.rs/) and [Node.js 20 or newer](https://nodejs.org/). Then add what your system needs:
+   - **Windows:** the Microsoft C++ Build Tools
+   - **macOS:** the Xcode Command Line Tools
+   - **Linux:** `libwebkit2gtk-4.1-dev`, `libayatana-appindicator3-dev` and `librsvg2-dev`
+2. Get the code and build it:
+
+   ```bash
+   git clone https://github.com/Louguerrier22/spinjitzu-atlas.git
+   cd spinjitzu-atlas
+   npm install
+   npm run tauri build
+   ```
+
+3. The app and its installer are in `src-tauri/target/release`.
+
+Already watched a few seasons? The welcome tour asks where you are and catches you up. You can also [import a list](docs/importing.md).
+
+### Player shortcuts
+
+| Key | What it does |
 |---|---|
-| **363 Episodes in Order** | Covers all 4 eras and 32 collections from the 2011 Pilots through *Dragons Rising* Season 4. Switch between **Story Order** and **TV Release Order** anytime. |
-| **315 Episodes Play in the App** | Plays official English uploads from LEGO's YouTube channel (`youtube-nocookie.com`). Long season compilations are split cleanly by exact chapter timestamps so each episode plays like a standalone video. |
-| **Exact Streaming Links** | The other episodes open on their own Netflix or Tubi page, never on a search page. Netflix and Tubi libraries differ by country, and some links need an account. |
-| **Link Library** | See and change the links of any episode in **Settings**. Your changes are kept when the built-in list updates, and one click brings the built-in links back. |
-| **App-Controlled Theater Player** | Handles Play/Pause, `-10s / +10s` skip, episode-only timeline scrubbing, saved volume and mute, edge-to-edge video fullscreen, and a 5-second Up Next countdown. |
-| **First-Start Welcome Walkthrough** | Opens on first launch to let you pick your exact Season and Episode (or check off seasons you already saw) and set your watch style. Replay it anytime from **Settings**. |
-| **16 Realms Floating Portals Map** | Explore all 16 Realms across a cosmic sky connected by storyline paths, trigger **The Merge** to watch the realms snap together, show or hide side quests, and zoom into any realm's stepping-stone episode path. |
-| **Official Timeline Tree** | Follow the golden Main Story trunk with side quests branching off it, collapsible eras, and one-click buttons to mark a season, or everything up to it, as watched. The **Hero Web** next to it shows who is family, friend or rival. |
-| **Minifigure Toybox** | Unlock and level up 23 characters as you watch their episodes, browse voice actors and 28 official LEGO minifigure variants (`njo...` codes and set numbers), and check off minifigures you own in real life. |
-| **Picture-Book Universe Codex** | Explore the visual **How Ninjago Works** story tree, illustrated **Big Ideas** cards, Elemental Powers, Legendary Artifacts, and Hero/Villain Teams. |
+| `Space` or `K` | Play or pause |
+| `←` `→` | Back or forward 10 seconds |
+| `F` | Full screen |
+| `N` | Next episode |
+| `Esc` | Leave full screen, then close |
 
----
+## For parents
 
-## Live App Screenshots
+- **No account, and nothing about your child is sent to us.** Watch history stays in a file on your computer.
+- **Only official videos.** The app refuses videos that are not from LEGO or its partners.
+- **YouTube is still YouTube.** Videos come from YouTube's privacy-enhanced player. YouTube shows its own title and logo, and decides whether to show ads.
+- **Too much spinning?** Turn on Calm mode in Settings and the animations stop. The app also follows your computer's reduced-motion setting.
 
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/screenshots/adventure-hub.png" alt="Spinjitzu Atlas Adventure Hub desktop screenshot" width="420" /><br />
-      <strong>Home</strong><br />
-      <sub>Resume where you stopped, see what is next, and watch your squad level up.</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/screenshots/episodes.png" alt="Spinjitzu Atlas episode browser with the season rail" width="420" /><br />
-      <strong>Episodes</strong><br />
-      <sub>Pick a season from the rail. Badges show where each episode plays.</sub>
-    </td>
-  </tr>
-</table>
+## Help out
 
----
+Found a dead link or a missing episode? That is the most useful thing you can fix, and it needs no programming: [here is how](docs/catalog-schema.md).
 
-## Inside the Atlas
-
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <img src="public/assets/codex/the-merge.jpg" alt="Sixteen floating realms merging in a starry sky" width="420" /><br />
-      <strong>16 Realms Portals &amp; The Merge</strong><br />
-      <sub>Follow the story from realm to realm, snap all 16 worlds together, and zoom into stepping-stone episode paths.</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="public/assets/codex/spinjitzu.jpg" alt="Glowing golden Spinjitzu whirlwind in a sunlit dojo" width="420" /><br />
-      <strong>Picture-Book Codex</strong><br />
-      <sub>Simple kid-friendly guides explaining Spinjitzu, Source Dragons, the 4 Golden Weapons, and Rising Dragon vs. Shatterspin.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="public/assets/codex/source-dragons.jpg" alt="Seven glowing elemental dragons soaring in the sky" width="420" /><br />
-      <strong>Official Timeline Tree</strong><br />
-      <sub>Clear Main Story trunk with toggleable Canon Bridges and optional comedy shorts, plus 1-click season catch-up.</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="public/assets/codex/mechs-and-bounty.jpg" alt="Flying wooden ship and colorful elemental mechs in the clouds" width="420" /><br />
-      <strong>Fast &amp; Private Desktop App</strong><br />
-      <sub>Runs on your OS WebView with local SQLite storage and a ~40 KB gzipped frontend bundle.</sub>
-    </td>
-  </tr>
-</table>
-
-<div align="center">
-  <img src="public/assets/minifigs/energy.jpg" alt="Green Ninja portrait" width="88" />
-  <img src="public/assets/minifigs/fire.jpg" alt="Fire Ninja portrait" width="88" />
-  <img src="public/assets/minifigs/water.jpg" alt="Water Ninja portrait" width="88" />
-  <img src="public/assets/minifigs/lightning.jpg" alt="Lightning Ninja portrait" width="88" />
-  <img src="public/assets/minifigs/ice.jpg" alt="Ice Ninja portrait" width="88" />
-  <img src="public/assets/minifigs/earth.jpg" alt="Earth Ninja portrait" width="88" />
-  <img src="public/assets/minifigs/arin.jpg" alt="Arin portrait" width="88" />
-  <img src="public/assets/minifigs/sora.jpg" alt="Sora portrait" width="88" />
-  <br />
-  <sub>Unlock and level up all 23 characters in the Minifigure Toybox as you watch.</sub>
-</div>
-
----
-
-## Quick Start
-
-### Prerequisites
-
-- **Rust** 1.80+ ([rustup.rs](https://rustup.rs/))
-- **Node.js** 20+ ([nodejs.org](https://nodejs.org/))
-- **Windows:** WebView2 Runtime (included in Windows 10/11) and MSVC Build Tools
-- **macOS:** Xcode Command Line Tools
-- **Linux:** `libwebkit2gtk-4.1-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`
-
-### Run or Build Locally
+For code, start with [how it is built](docs/architecture.md), [the design guide](docs/design-dna.md) and [the ground rules](CONTRIBUTING.md). To try changes in a browser with the full catalog, run:
 
 ```bash
-# 1. Install frontend packages
 npm install
-
-# 2. Launch the desktop app in development mode
-npm run tauri dev
-
-# 3. Build an optimized desktop binary and installer
-npm run tauri build
+npm run dev
 ```
 
-### Run Tests
+It is made with Rust, Tauri, SQLite and plain TypeScript. Even the tornado is drawn by [one small file](src/ui/spinjitzu.ts).
 
-```bash
-npm run build
-npm test
-cargo test --manifest-path src-tauri/Cargo.toml
-```
+## The small print
 
----
-
-## Player Shortcuts
-
-| Key | Action |
-|---|---|
-| `Space` or `K` | Play / Pause |
-| `←` / `→` | Rewind or skip ahead 10 seconds |
-| `F` | Toggle edge-to-edge video fullscreen |
-| `N` | Mark current episode watched and play the next one |
-| `Esc` | Exit fullscreen (or close the active modal) |
-
----
-
-## Guides & Docs
-
-- [How It's Built (Architecture & Speed)](docs/architecture.md)
-- [Catalog: Fixing and Adding Episode Links](docs/catalog-schema.md)
-- [Importing Your Watch Progress](docs/importing.md)
-- [Design DNA & Security](docs/design-dna.md)
-- [Contributing Guide](CONTRIBUTING.md)
-- [Legal & Fair Play Notice](LEGAL.md)
-
----
-
-## Legal & Fair Play
-
-Spinjitzu Atlas is an unofficial, non-commercial, MIT-licensed open-source fan companion. **LEGO®, NINJAGO®, the Minifigure, and SPINJITZU® are trademarks of The LEGO Group, which does not sponsor, authorize, or endorse this application.** This app embeds official LEGO YouTube uploads and links to official streaming platforms; it hosts and downloads zero copyrighted videos or official LEGO logos. See [LEGAL.md](LEGAL.md) for full details.
+Spinjitzu Atlas is an unofficial, free, [MIT-licensed](LICENSE) fan project. LEGO®, NINJAGO®, the Minifigure and SPINJITZU® are trademarks of the LEGO Group, which does not sponsor, authorize or endorse it. The app hosts and downloads no episodes. More in [LEGAL.md](LEGAL.md).

@@ -5,6 +5,7 @@ import type { Preferences } from "../types";
 import { actions, button, createDialog, field, meta, panel, segmented, textInput, toggleRow } from "../ui/components";
 import { fill, h } from "../ui/dom";
 import { attempt, notify } from "../ui/feedback";
+import { servicePicker } from "./servicePicker";
 
 export function createSettings(app: App) {
   const shell = createDialog("settings-dialog");
@@ -36,6 +37,8 @@ export function createSettings(app: App) {
           },
         ),
       ),
+      h("h3", { class: "tile-title" }, "Your streaming services"),
+      servicePicker(prefs.preferred_services, (preferred_services) => saveNow({ preferred_services })),
       toggleRow("Play the next episode automatically", prefs.autoplay_next, (autoplay_next) => saveNow({ autoplay_next })),
       toggleRow("Calm mode (less animation)", prefs.reduced_motion, (reduced_motion) => saveNow({ reduced_motion })),
     );

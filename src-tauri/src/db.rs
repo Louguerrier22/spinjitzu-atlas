@@ -559,6 +559,9 @@ impl Database {
                 "reduced_motion" => prefs.reduced_motion = v == "true",
                 "remote_catalog_url" => prefs.remote_catalog_url = v,
                 "preferred_language" => prefs.preferred_language = v,
+                "preferred_services" => {
+                    prefs.preferred_services = serde_json::from_str(&v).unwrap_or_default()
+                }
                 _ => {}
             }
         }
@@ -573,6 +576,7 @@ impl Database {
             ("reduced_motion", prefs.reduced_motion.to_string()),
             ("remote_catalog_url", prefs.remote_catalog_url.trim().to_string()),
             ("preferred_language", prefs.preferred_language.trim().to_string()),
+            ("preferred_services", serde_json::to_string(&prefs.preferred_services)?),
         ];
         let tx = self.conn.transaction()?;
         for (k, v) in pairs {

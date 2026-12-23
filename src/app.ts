@@ -2,12 +2,17 @@ import type { CatalogQuery, CharacterSummary, DashboardPayload } from "./types";
 
 export type ViewId = "home" | "browse" | "mindmap" | "characters" | "codex";
 
+export interface WatchOptions {
+  service?: string;
+  launch?: boolean;
+}
+
 export interface App {
   dashboard: DashboardPayload;
   characters: CharacterSummary[];
   query: CatalogQuery;
   show: (view: ViewId) => void;
-  openEpisode: (episodeId: string) => Promise<void>;
+  openEpisode: (episodeId: string, options?: WatchOptions) => Promise<void>;
   openCharacter: (characterId: string) => Promise<void>;
   openCollection: (collectionId: string) => void;
   openEra: (eraId: string) => void;

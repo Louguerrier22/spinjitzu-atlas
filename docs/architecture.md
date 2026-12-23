@@ -22,6 +22,7 @@ flowchart LR
 | `src/ui/` | Shared building blocks: elements, buttons, panels, dialogs, messages |
 | `src/views/` | One file for each screen, made from those blocks |
 | `src/player/` | Video player, controls and episode details |
+| `src/services.ts` | Picks where an episode opens: favourite service first, YouTube as the backup |
 | `src/styles/tokens.css` | Colours, spacing, type and timing used everywhere |
 | `src/preview/` | A stand-in for the Rust side, so `npm run dev` shows the real catalog in a browser. It is left out of the built app |
 
@@ -35,6 +36,12 @@ After changing characters or the codex in Rust, refresh the preview data with `c
 - **Non-Blocking Database Calls:** Every SQLite query executes inside `tokio::task::spawn_blocking`, keeping scrolling and playback smooth.
 - **Small Release Binaries:** Compiled with `opt-level = "z"`, `lto = true`, `codegen-units = 1`, and stripped symbols.
 - **Bounded Background Checks:** Daily link checks run at most 6 concurrent requests with an 8-second timeout and a 5 MB payload cap.
+
+## Playing Videos
+
+- Season videos hold many episodes. The app starts at the episode's own time and stops at its end. YouTube may land a few seconds early, and the app leaves it alone: jumping back again and again makes the picture stutter.
+- [YouTube's rules](https://developers.google.com/youtube/terms/required-minimum-functionality) do not allow covering or restyling its player, so the app's controls sit below the video and YouTube's title stays. "Next episode" only appears over the video during the credits.
+- Netflix and Tubi offer no way for other apps to play or track episodes. The app opens the page and asks whether you finished it.
 
 ## Security & Privacy
 

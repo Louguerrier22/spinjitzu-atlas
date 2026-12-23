@@ -34,8 +34,8 @@ const app: App = {
   characters: [],
   query: seasonQuery("all"),
   show,
-  openEpisode: async (id) => {
-    await attempt(async () => player.open(await api.getEpisodeDetail(id, app.query.order_mode)), "Could not open the episode");
+  openEpisode: async (id, options) => {
+    await attempt(async () => player.open(await api.getEpisodeDetail(id, app.query.order_mode), options), "Could not open the episode");
   },
   openCharacter: async (id) => {
     await attempt(() => openCharacterDialog(id), "Could not open the character");

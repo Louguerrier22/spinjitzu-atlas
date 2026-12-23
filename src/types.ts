@@ -255,6 +255,7 @@ export interface Preferences {
   reduced_motion: boolean;
   remote_catalog_url: string;
   preferred_language: string;
+  preferred_services: string[];
 }
 
 export interface DashboardPayload {

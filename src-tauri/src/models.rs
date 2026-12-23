@@ -430,6 +430,8 @@ pub struct Preferences {
     pub reduced_motion: bool,
     pub remote_catalog_url: String,
     pub preferred_language: String,
+    #[serde(default)]
+    pub preferred_services: Vec<String>,
 }
 
 impl Default for Preferences {
@@ -441,6 +443,7 @@ impl Default for Preferences {
             reduced_motion: false,
             remote_catalog_url: String::new(),
             preferred_language: "en".to_string(),
+            preferred_services: Vec::new(),
         }
     }
 }

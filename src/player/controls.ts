@@ -18,6 +18,7 @@ export interface Controls {
   setPlaying: (playing: boolean) => void;
   setTime: (position: number, duration: number) => void;
   setFullscreen: (enabled: boolean) => void;
+  focus: () => void;
 }
 
 function control(name: IconName, label: string, onClick: (() => void) | null, extra: { class?: string; badge?: Child } = {}) {
@@ -133,6 +134,7 @@ export function createControls(title: string, handlers: ControlHandlers): Contro
         h("div", { class: "deck-end" }, h("div", { class: "volume" }, mute.el, volume), full.el),
       ),
     ),
+    focus: () => play.el.focus({ preventScroll: true }),
     setPlaying: (playing) => play.set(playing ? "pause" : "play", playing ? "Pause" : "Play"),
     setTime: (position, duration) => {
       const at = Math.max(0, Math.floor(position));

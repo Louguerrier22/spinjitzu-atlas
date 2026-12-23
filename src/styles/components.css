@@ -652,6 +652,11 @@ input[type="range"] {
   color: #ffffff;
 }
 
+.dialog-bar > .actions {
+  flex: none;
+  flex-wrap: nowrap;
+}
+
 .dialog-bar-red {
   background: var(--red-ink);
 }

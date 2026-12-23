@@ -831,6 +831,39 @@
   color: var(--red);
 }
 
+.services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.service {
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 16px 6px 12px;
+}
+
+.service[aria-pressed="true"] {
+  border-color: var(--green);
+  background: var(--green-tint);
+}
+
+.service.is-fixed {
+  border-style: dashed;
+}
+
+.service-place {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #ffffff;
+  font-size: var(--text-s);
+  font-weight: 700;
+}
+
 .check-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));

@@ -536,3 +536,13 @@ fn search_and_home_pages_are_not_episode_links() {
         assert!(resolve_provider_url(raw).is_err(), "{raw}");
     }
 }
+
+#[test]
+fn preferred_services_keep_their_order() {
+    let mut db = Database::open_in_memory().expect("db");
+    let mut prefs = db.get_preferences().expect("prefs");
+    assert!(prefs.preferred_services.is_empty());
+    prefs.preferred_services = vec!["tubi".into(), "netflix".into()];
+    db.save_preferences(&prefs).expect("save");
+    assert_eq!(db.get_preferences().expect("again").preferred_services, ["tubi", "netflix"]);
+}

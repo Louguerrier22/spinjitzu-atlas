@@ -129,6 +129,7 @@ let preferences: Preferences = {
   reduced_motion: false,
   remote_catalog_url: "",
   preferred_language: "en",
+  preferred_services: [],
 };
 
 function toSource(episodeId: string, video: CatalogVideo, priority: number): VideoSource {

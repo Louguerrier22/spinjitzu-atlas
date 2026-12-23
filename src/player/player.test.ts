@@ -67,10 +67,11 @@ it("captures progress once while the next episode is loading", async () => {
   const navigate = vi.fn(async () => {});
   const flush = vi.fn();
   const player = Object.assign(Object.create(EpisodePlayer.prototype), {
-    currentDetail: { episode: { watched: true }, next_episode_id: "next" },
+    currentDetail: { episode: { watched: true, platforms: ["youtube"], availability_status: "available" }, next_episode_id: "next" },
     app: { openEpisode: navigate },
     saveProgress: flush,
     cancelUpNext: vi.fn(),
+    service: "youtube",
     countdownTimer: null,
     upNextBar: { hidden: false },
     btnUpNextCancel: {},
@@ -85,7 +86,7 @@ it("captures progress once while the next episode is loading", async () => {
   expect(navigate).toHaveBeenCalledTimes(2);
 });
 
-it("shows only Play Next on hover, pause or credits and reserves Stay Here for autoplay", () => {
+it("offers the next episode only during the credits or the countdown", () => {
   const player = Object.assign(Object.create(EpisodePlayer.prototype), {
     currentDetail: { next_episode_id: "next" },
     countdownTimer: null,
@@ -94,30 +95,45 @@ it("shows only Play Next on hover, pause or credits and reserves Stay Here for a
   });
   player.updateCreditPrompt(100, 660);
   expect(player.upNextBar.hidden).toBe(true);
-  player.hovering = true;
-  player.updateCreditPrompt(100, 660);
-  expect(player.upNextBar.hidden).toBe(false);
-  expect(player.btnUpNextCancel.hidden).toBe(true);
-  player.hovering = false;
-  player.paused = true;
-  player.updateCreditPrompt(101, 660);
-  expect(player.upNextBar.hidden).toBe(false);
-  player.paused = false;
-  player.updateCreditPrompt(102, 660);
-  expect(player.upNextBar.hidden).toBe(true);
   player.updateCreditPrompt(648, 660);
   expect(player.upNextBar.hidden).toBe(false);
   expect(player.btnUpNextCancel.hidden).toBe(true);
   player.countdownTimer = 1;
   player.refreshUpNext();
   expect(player.btnUpNextCancel.hidden).toBe(false);
-  player.stayHere = true;
-  player.countdownTimer = null;
-  player.paused = true;
-  player.refreshUpNext();
-  expect(player.upNextBar.hidden).toBe(false);
-  expect(player.btnUpNextCancel.hidden).toBe(true);
   player.currentDetail.next_episode_id = null;
   player.refreshUpNext();
   expect(player.upNextBar.hidden).toBe(true);
+});
+
+describe("chapter inside a long video", () => {
+  const tick = (times: number[], state = 1) => {
+    vi.useFakeTimers();
+    window.YT = { PlayerState: { PLAYING: 1, PAUSED: 2, ENDED: 0 } } as unknown as Window["YT"];
+    const seekTo = vi.fn();
+    const player = Object.assign(Object.create(EpisodePlayer.prototype), {
+      session: 1,
+      yt: { getPlayerState: () => state, getCurrentTime: () => times.shift(), seekTo },
+      segment: { start: 1320, end: 2640, duration: 1320 },
+      source: { is_compilation: true, end_sec: 2640 },
+      position: () => 0,
+      updateCreditPrompt: vi.fn(),
+    });
+    player.startTicker(1, vi.fn());
+    vi.advanceTimersByTime(4000);
+    vi.useRealTimers();
+    return seekTo;
+  };
+
+  it("does not fight YouTube when it lands a few seconds early", () => {
+    expect(tick([1315, 1316, 1317, 1318])).not.toHaveBeenCalled();
+  });
+
+  it("corrects a wrong start once, never in a loop", () => {
+    expect(tick([0, 1, 2, 3])).toHaveBeenCalledOnce();
+  });
+
+  it("leaves the video alone while it is loading", () => {
+    expect(tick([0, 0, 0, 0], 3)).not.toHaveBeenCalled();
+  });
 });

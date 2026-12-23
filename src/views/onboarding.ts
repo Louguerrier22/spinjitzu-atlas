@@ -8,6 +8,7 @@ import type { Collection, Preferences } from "../types";
 import { button, createDialog, field, isComplete, meta, panel, segmented, toggleRow } from "../ui/components";
 import { fill, h } from "../ui/dom";
 import { notify } from "../ui/feedback";
+import { servicePicker } from "./servicePicker";
 
 const DONE_KEY = "spinjitzu_onboarding_v1_done";
 const STEPS = ["Welcome", "Your progress", "How you watch"];
@@ -188,6 +189,11 @@ export function createOnboarding(app: App) {
     }
 
     function style(): (HTMLElement | false)[] {
+      const services = panel(
+        "Where do you like to watch?",
+        {},
+        servicePicker(prefs.preferred_services, (keys) => (prefs.preferred_services = keys)),
+      );
       const volume = h("input", {
         type: "range",
         min: "0",
@@ -197,6 +203,7 @@ export function createOnboarding(app: App) {
         on: { input: () => (audio.volume = Number(volume.value)) },
       });
       return [
+        services,
         panel(
           null,
           {},

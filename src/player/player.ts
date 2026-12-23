@@ -1,18 +1,21 @@
 import { api, resolveLocalMediaSrc, setWindowFullscreen } from "../api";
-import type { App } from "../app";
-import { icon } from "../icons";
-import type { EpisodeDetail, VideoSource } from "../types";
+import type { App, WatchOptions } from "../app";
+import { platformMark, platformOf } from "../platforms";
+import { IN_APP, opensInBrowser, serviceFor } from "../services";
+import type { EpisodeDetail, StreamLink, VideoSource } from "../types";
 import { button, createDialog, meta, type DialogShell } from "../ui/components";
 import { fill, h } from "../ui/dom";
 import { attempt, notify } from "../ui/feedback";
+import { openStream } from "../views/episodeCard";
 import { GOLDEN, vortex } from "../ui/spinjitzu";
 import { loadAudio, saveAudio } from "./audio";
 import { createControls, type Controls } from "./controls";
 import { episodeDetails, streamButton } from "./details";
-import { CUED, UNSTARTED, loadYoutubeApi, mountYoutube, playableSources, segmentOf, type Segment, type YoutubePlayer } from "./youtube";
+import { CUED, UNSTARTED, PERMANENT_ERRORS, loadYoutubeApi, mountYoutube, playableSources, segmentOf, type Segment, type YoutubePlayer } from "./youtube";
 
 const COUNTDOWN_SECONDS = 5;
 const SAVE_EVERY_TICKS = 5;
+const EARLY_START_SECONDS = 20;
 const HIDE_CONTROLS_MS = 2600;
 const WAKE_GUARD_MS = 350;
 const AUTOPLAY_GRACE_MS = 2500;
@@ -43,11 +46,12 @@ export class EpisodePlayer {
   private controls: Controls | null = null;
   private ticker: number | null = null;
   private countdownTimer: number | null = null;
+  private switcher = h("div", { class: "switcher", role: "group", "aria-label": "Where to watch" });
+  private service: string | null = null;
   private session = 0;
   private started = false;
   private saveFailed = false;
   private advancing = false;
-  private hovering = false;
   private paused = false;
   private credits = false;
   private stayHere = false;
@@ -56,7 +60,7 @@ export class EpisodePlayer {
 
   constructor(app: App) {
     this.app = app;
-    this.shell = createDialog("player-dialog");
+    this.shell = createDialog("player-dialog", { actions: [this.switcher] });
     this.btnUpNextNow = button({ label: "Next episode", icon: "forward", tone: "gold", onClick: () => this.advanceToNextEpisode() });
     this.btnUpNextCancel = button({
       label: "Stay here",
@@ -79,30 +83,101 @@ export class EpisodePlayer {
       this.teardown();
       this.app.refresh();
     });
-    for (const type of ["pointerenter", "pointerleave"] as const) {
-      this.stage.addEventListener(type, (event) => {
-        if (event.pointerType === "touch") return;
-        this.hovering = type === "pointerenter";
-        this.refreshUpNext();
-      });
-    }
     for (const type of ["pointermove", "pointerdown", "pointerup", "keydown", "focusin"] as const) {
       this.shell.dialog.addEventListener(type, () => this.wake());
     }
     window.addEventListener("keydown", (event) => this.onKey(event));
   }
 
-  open(detail: EpisodeDetail): void {
+  open(detail: EpisodeDetail, options: WatchOptions = {}): void {
     this.teardown();
     this.currentDetail = detail;
+    this.service = options.service ?? serviceFor(detail.episode, this.app.dashboard.preferences.preferred_services);
     this.stayHere = false;
     this.paused = false;
     this.credits = false;
-    this.hovering = false;
     this.shell.setTitle(detail.episode.title, detail.episode.code);
     this.shell.open();
-    this.playFrom(playableSources(detail.sources));
+    this.drawSwitcher(detail);
+    const link = detail.official_links.find((l) => l.key === this.service);
+    if (link && opensInBrowser(detail.episode, this.service)) {
+      this.showHandoff(link, options.launch ?? false);
+      if (options.launch) attempt(() => openStream(link), `Could not open ${link.provider}`);
+    } else {
+      this.playFrom(playableSources(detail.sources));
+    }
     this.renderDetails(detail);
+  }
+
+  private drawSwitcher(detail: EpisodeDetail): void {
+    const keys = detail.episode.platforms;
+    fill(
+      this.switcher,
+      ...keys.map((key) =>
+        h(
+          "button",
+          {
+            type: "button",
+            "aria-pressed": String(key === this.service),
+            "aria-label": `Watch on ${platformOf(key).name}`,
+            title: `Watch on ${platformOf(key).name}`,
+            on: { click: () => this.open(this.currentDetail!, { service: key }) },
+          },
+          platformMark(key),
+        ),
+      ),
+    );
+    this.switcher.hidden = keys.length === 0;
+  }
+
+  private showHandoff(link: StreamLink, launched: boolean): void {
+    const detail = this.currentDetail!;
+    const canPlayHere = playableSources(detail.sources).length > 0;
+    const finished = async () => {
+      if (detail.next_episode_id) {
+        await this.advanceToNextEpisode();
+        return;
+      }
+      await api.setWatched(detail.episode.id, true);
+      this.close();
+    };
+    fill(
+      this.stage,
+      h(
+        "div",
+        { class: "elsewhere" },
+        h("h3", { class: "heading" }, launched ? `Now playing on ${link.provider}` : `Watch on ${link.provider}`),
+        meta(
+          launched
+            ? "It opened in your browser. Come back here when the episode is over."
+            : "This opens the exact episode in your browser. You may need to be signed in there.",
+        ),
+        link.note && meta(link.note),
+        h(
+          "div",
+          { class: "actions" },
+          button({
+            label: launched ? "Open it again" : `Open ${link.provider}`,
+            icon: "external",
+            tone: launched ? "plain" : "gold",
+            onClick: () => this.open(this.currentDetail!, { service: link.key, launch: true }),
+          }),
+          launched &&
+            button({
+              label: detail.next_episode_id ? "Finished, next episode" : "Finished",
+              icon: "check",
+              tone: "gold",
+              onClick: finished,
+            }),
+          canPlayHere &&
+            button({
+              label: "Play here with YouTube",
+              icon: "play",
+              onClick: () => this.open(this.currentDetail!, { service: IN_APP }),
+            }),
+        ),
+      ),
+    );
   }
 
   close(): void {
@@ -112,7 +187,7 @@ export class EpisodePlayer {
   private renderDetails(detail: EpisodeDetail): void {
     fill(
       this.details,
-      ...episodeDetails(this.app, detail, {
+      ...episodeDetails(this.app, detail, this.source !== null, {
         close: () => this.close(),
         next: () => this.advanceToNextEpisode(),
         reload: () => this.reloadDetails(detail.episode.id),
@@ -139,7 +214,7 @@ export class EpisodePlayer {
     else this.showWatchElsewhere();
   }
 
-  private playYoutube(source: VideoSource, fallbacks: VideoSource[]): void {
+  private playYoutube(source: VideoSource, fallbacks: VideoSource[], isRetry = false): void {
     const { episode, prev_episode_id: previousId, next_episode_id: nextId } = this.currentDetail!;
     this.source = source;
     this.segment = segmentOf(source.start_sec, source.end_sec, episode.duration_sec);
@@ -148,17 +223,17 @@ export class EpisodePlayer {
 
     const mount = h("div", {});
     const loading = h("div", { class: "stage-loading" }, vortex(GOLDEN), h("strong", {}, "Ninja, go!"));
-    const curtain = h(
-      "button",
-      { type: "button", class: "curtain", hidden: true, "aria-label": "Resume", on: { click: () => this.toggle() } },
-      icon("play", 44),
-      h("strong", {}, episode.title),
-    );
+    const shield = h("button", {
+      type: "button",
+      class: "stage-shield",
+      hidden: true,
+      "aria-label": "Pause",
+      on: { click: () => this.toggle() },
+    });
     fill(
       this.stage,
       h("div", { class: "stage-video" }, mount),
-      h("button", { type: "button", class: "stage-shield", "aria-label": "Play or pause", on: { click: () => this.toggle() } }),
-      curtain,
+      shield,
       loading,
       this.upNextBar,
     );
@@ -167,9 +242,8 @@ export class EpisodePlayer {
       window.setTimeout(() => loading.remove(), LOADING_FADE_MS);
     };
     const showPaused = () => {
-      revealVideo();
+      shield.hidden = true;
       this.setPaused(true);
-      curtain.hidden = false;
       this.controls?.setPlaying(false);
     };
     this.controls = createControls(episode.title, {
@@ -209,12 +283,21 @@ export class EpisodePlayer {
             if (session !== this.session) return;
             this.yt = player;
             this.applyAudio();
+            revealVideo();
             window.setTimeout(() => {
               const waiting = player.getPlayerState() === UNSTARTED || player.getPlayerState() === CUED;
               if (session === this.session && !this.started && waiting) showPaused();
             }, AUTOPLAY_GRACE_MS);
           },
-          onError: () => switchTo(fallbacks),
+          onError: ({ data }) => {
+            if (session !== this.session) return;
+            const canRetry = !isRetry && !PERMANENT_ERRORS.includes(data);
+            if (!canRetry) switchTo(fallbacks);
+            else {
+              this.teardown();
+              this.playYoutube(source, fallbacks, true);
+            }
+          },
           onStateChange: ({ data }) => {
             if (session !== this.session) return;
             if (data === yt.PlayerState.PLAYING) {
@@ -222,8 +305,8 @@ export class EpisodePlayer {
               if (this.ticker === null) this.startTicker(session, finish);
               this.useRealDuration(source, player);
               this.setPaused(false);
-              curtain.hidden = true;
-              revealVideo();
+              shield.hidden = false;
+              if (document.activeElement?.localName === "iframe") this.controls?.focus();
               this.controls?.setPlaying(true);
             } else if (data === yt.PlayerState.PAUSED) {
               showPaused();
@@ -246,12 +329,15 @@ export class EpisodePlayer {
 
   private startTicker(session: number, finish: () => void): void {
     let ticks = 0;
+    let corrected = false;
     this.ticker = window.setInterval(() => {
-      if (session !== this.session || !this.yt || !this.segment || this.paused) return;
+      if (session !== this.session || !this.yt || !this.segment) return;
+      if (this.yt.getPlayerState() !== window.YT?.PlayerState.PLAYING) return;
       const { start, end, duration } = this.segment;
       const current = this.yt.getCurrentTime();
       if (!Number.isFinite(current)) return;
-      if (this.source?.is_compilation && current < start - 2) {
+      if (!corrected && this.source?.is_compilation && current < start - EARLY_START_SECONDS) {
+        corrected = true;
         this.yt.seekTo(start, true);
         return;
       }
@@ -399,7 +485,7 @@ export class EpisodePlayer {
     this.cancelUpNext();
     try {
       if (!detail.episode.watched) await api.setWatched(detail.episode.id, true);
-      await this.app.openEpisode(nextId);
+      await this.app.openEpisode(nextId, { launch: opensInBrowser(detail.episode, this.service) });
     } finally {
       this.advancing = false;
       this.refreshUpNext();
@@ -431,7 +517,7 @@ export class EpisodePlayer {
 
   private refreshUpNext(): void {
     const counting = this.countdownTimer !== null;
-    const wanted = counting || this.hovering || this.paused || this.credits;
+    const wanted = counting || this.credits;
     this.btnUpNextCancel.hidden = !counting;
     this.upNextBar.hidden = this.advancing || !this.currentDetail?.next_episode_id || !wanted;
   }

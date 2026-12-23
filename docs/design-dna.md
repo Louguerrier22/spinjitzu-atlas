@@ -18,6 +18,7 @@ All generated artwork is resized and compressed (~780 KB total across 14 files) 
 - **Colour roles:** gold is the one main action on a screen, green means watched, red marks the selected item, blue opens something outside the app. Section colours only appear in the navigation.
 - **Icons:** one line set in `src/icons.ts`. No emoji in the interface.
 - **Phone:** five tabs at the bottom, the realm map becomes a grid, tables of filters stack.
+- **Player:** the deck sits under the video, with one gold play button and no second one on the picture. The badges at the top show which service is playing and switch between them.
 - **Lane:** reuse. New screens come from `src/ui/components.ts` before any new CSS.
 
 ## 4. Motion

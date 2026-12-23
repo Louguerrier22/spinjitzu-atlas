@@ -3,6 +3,7 @@ import type { App } from "../app";
 import { episodeCover } from "../covers";
 import { formatDuration, isPlayable, shortSeasonTitle } from "../format";
 import { platformMarks, platformOf } from "../platforms";
+import { opensInBrowser, serviceFor } from "../services";
 import type { EpisodeCard, StreamLink } from "../types";
 import { button, iconButton, listRow, pill } from "../ui/components";
 import { h } from "../ui/dom";
@@ -11,13 +12,6 @@ import { spinFrom } from "../ui/spinjitzu";
 
 export async function openStream(link: StreamLink): Promise<void> {
   await api.openOfficialSource(link.url);
-}
-
-async function openFirstStream(app: App, ep: EpisodeCard): Promise<void> {
-  const detail = await api.getEpisodeDetail(ep.id, app.query.order_mode);
-  const [link] = detail.official_links;
-  if (link) await openStream(link);
-  else await app.openEpisode(ep.id);
 }
 
 export async function toggleWatched(app: App, ep: EpisodeCard, origin: Element): Promise<void> {
@@ -30,8 +24,9 @@ export async function toggleWatched(app: App, ep: EpisodeCard, origin: Element):
 }
 
 export function watchButton(app: App, ep: EpisodeCard, small = false): HTMLButtonElement {
-  if (!isPlayable(ep) && ep.platforms.length > 0) {
-    const { name } = platformOf(ep.platforms[0]);
+  const service = serviceFor(ep, app.dashboard.preferences.preferred_services);
+  if (service && opensInBrowser(ep, service)) {
+    const { name } = platformOf(service);
     return button({
       label: `Watch on ${name}`,
       icon: "external",
@@ -39,7 +34,7 @@ export function watchButton(app: App, ep: EpisodeCard, small = false): HTMLButto
       small,
       grow: true,
       ariaLabel: `Watch ${ep.title} on ${name}, opens your browser`,
-      onClick: () => openFirstStream(app, ep),
+      onClick: () => app.openEpisode(ep.id, { service, launch: true }),
     });
   }
   const resume = ep.position_sec > 0 && !ep.watched;

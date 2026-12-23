@@ -28,30 +28,52 @@
   pointer-events: none;
 }
 
-.stage-shield,
-.curtain {
+.stage-shield {
   position: absolute;
   inset: 0;
   width: 100%;
   border: 0;
   background: transparent;
-  color: #ffffff;
 }
 
-.stage-shield:focus-visible,
-.curtain:focus-visible {
+.stage-shield:focus-visible {
   outline-color: var(--gold);
   outline-offset: -4px;
 }
 
-.curtain {
+.switcher {
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.switcher button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 38px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  opacity: 0.55;
+  transition: opacity var(--fast), background-color var(--fast);
+}
+
+.switcher button:hover,
+.switcher button:focus-visible {
+  opacity: 1;
+}
+
+.switcher button[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.2);
+  opacity: 1;
+}
+
+.elsewhere .actions {
   justify-content: center;
-  gap: 10px;
-  background: rgb(11 16 32 / 0.66);
-  font-size: var(--text-l);
 }
 
 .up-next {
@@ -465,8 +487,14 @@
     justify-content: center;
   }
 
-  .volume .control-volume {
+  .volume .control-volume,
+  #player-dialog .dialog-heading .pill {
     display: none;
+  }
+
+  .switcher button {
+    min-width: 38px;
+    padding: 0 3px;
   }
 }
 
