@@ -125,7 +125,7 @@ pub fn needs_daily_check(last_verified_at: Option<&str>) -> bool {
 }
 
 pub async fn fetch_capped_text(client: &reqwest::Client, url: &Url) -> Result<String, String> {
-    let resp = client
+    let mut resp = client
         .get(url.clone())
         .send()
         .await
@@ -138,14 +138,18 @@ pub async fn fetch_capped_text(client: &reqwest::Client, url: &Url) -> Result<St
             return Err("Remote payload exceeds the 5 MB safety limit.".to_string());
         }
     }
-    let bytes = resp
-        .bytes()
+    let mut bytes = Vec::new();
+    while let Some(chunk) = resp
+        .chunk()
         .await
-        .map_err(|e| format!("Failed reading response body: {e}"))?;
-    if bytes.len() > MAX_REMOTE_BYTES {
-        return Err("Remote payload exceeds the 5 MB safety limit.".to_string());
+        .map_err(|e| format!("Failed reading response body: {e}"))?
+    {
+        if bytes.len() + chunk.len() > MAX_REMOTE_BYTES {
+            return Err("Remote payload exceeds the 5 MB safety limit.".to_string());
+        }
+        bytes.extend_from_slice(&chunk);
     }
-    String::from_utf8(bytes.to_vec()).map_err(|_| "Remote payload is not valid UTF-8.".to_string())
+    String::from_utf8(bytes).map_err(|_| "Remote payload is not valid UTF-8.".to_string())
 }
 
 pub async fn run_maintenance(db: Arc<Mutex<Database>>) -> Result<MaintenanceReport, String> {
@@ -346,7 +350,9 @@ pub fn apply_feed(db: &mut Database, text: &str) -> Result<usize, String> {
                 && is_valid_youtube_id(&s.youtube_id)
                 && is_official_channel(&s.channel_name)
         }) {
-            count += usize::from(db.upsert_video_source(src).map_err(|e| e.to_string())?);
+            let mut src = src.clone();
+            src.priority = src.priority.max(0);
+            count += usize::from(db.upsert_video_source(&src).map_err(|e| e.to_string())?);
         }
         return Ok(count);
     }

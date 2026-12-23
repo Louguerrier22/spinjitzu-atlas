@@ -189,6 +189,13 @@ impl Database {
                 updated_at TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS archived_links (
+                episode_id TEXT PRIMARY KEY,
+                links_json TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS archived_sources AS SELECT * FROM video_sources WHERE 0;
+
             CREATE INDEX IF NOT EXISTS idx_episodes_chrono ON episodes(chronological_order);
             CREATE INDEX IF NOT EXISTS idx_episodes_release ON episodes(release_order);
             CREATE INDEX IF NOT EXISTS idx_episodes_era ON episodes(era_id);
@@ -201,8 +208,14 @@ impl Database {
         )?;
 
         let mut db = Self { conn };
-        if db.apply_catalog(bundled_catalog())? {
+        let updated = db.apply_catalog(bundled_catalog())?;
+        let release = format!("{}-{}", env!("CARGO_PKG_VERSION"), bundled_catalog().revision);
+        if updated || db.meta("encyclopedia_release")?.as_deref() != Some(release.as_str()) {
             db.apply_seed_encyclopedia(&build_seed_encyclopedia())?;
+            db.conn.execute(
+                "INSERT OR REPLACE INTO maintenance_meta (key, value) VALUES ('encyclopedia_release', ?1)",
+                params![release],
+            )?;
         }
         Ok(db)
     }
@@ -371,6 +384,16 @@ impl Database {
              WHERE episode_id NOT IN (SELECT value FROM json_each(?1))",
             params![episode_ids],
         )?;
+        conn.execute(
+            "INSERT OR REPLACE INTO archived_links SELECT episode_id, links_json, updated_at FROM user_links
+             WHERE episode_id NOT IN (SELECT value FROM json_each(?1))",
+            params![episode_ids],
+        )?;
+        conn.execute(
+            "INSERT INTO archived_sources SELECT * FROM video_sources
+             WHERE id LIKE ?2 || '%' AND episode_id NOT IN (SELECT value FROM json_each(?1))",
+            params![episode_ids, USER_SOURCE_PREFIX],
+        )?;
         conn.execute("DELETE FROM episodes WHERE id NOT IN (SELECT value FROM json_each(?1))", params![episode_ids])?;
         conn.execute("DELETE FROM arc_connections", [])?;
         conn.execute(
@@ -382,7 +405,17 @@ impl Database {
              SELECT * FROM archived_progress WHERE episode_id IN (SELECT id FROM episodes)",
             [],
         )?;
-        conn.execute("DELETE FROM archived_progress WHERE episode_id IN (SELECT id FROM episodes)", [])?;
+        conn.execute(
+            "INSERT OR IGNORE INTO user_links SELECT * FROM archived_links WHERE episode_id IN (SELECT id FROM episodes)",
+            [],
+        )?;
+        conn.execute(
+            "INSERT OR IGNORE INTO video_sources SELECT * FROM archived_sources WHERE episode_id IN (SELECT id FROM episodes)",
+            [],
+        )?;
+        for table in ["archived_progress", "archived_links", "archived_sources"] {
+            conn.execute(&format!("DELETE FROM {table} WHERE episode_id IN (SELECT id FROM episodes)"), [])?;
+        }
         Ok(())
     }
 

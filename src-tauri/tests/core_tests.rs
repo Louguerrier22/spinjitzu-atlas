@@ -490,6 +490,8 @@ fn progress_follows_an_episode_when_a_new_catalog_reorders_the_season() {
 fn removed_episodes_disappear_and_get_their_progress_back_if_they_return() {
     let mut db = Database::open_in_memory().expect("db");
     db.set_watched("s01-e13", true).expect("watch");
+    let own = UserVideo { youtube_id: "abcdefghijk".into(), channel_name: "LEGO".into(), start_sec: 0, end_sec: None };
+    db.save_user_links("s01-e13", &UserLinkEdit { youtube: Some(own), streams: vec![netflix("123")] }).expect("edit");
     let removed = next_revision(|v| {
         let season = v["collections"].as_array_mut().unwrap().iter_mut().find(|c| c["id"] == "s01").unwrap();
         season["episodes"].as_array_mut().unwrap().pop();
@@ -500,7 +502,11 @@ fn removed_episodes_disappear_and_get_their_progress_back_if_they_return() {
 
     let returned = next_revision(|v| v["revision"] = (bundled_catalog().revision + 2).into());
     apply_feed(&mut db, &returned).expect("return");
-    assert!(db.get_episode_detail("s01-e13", OrderMode::Chronological).expect("back").episode.watched);
+    let back = db.get_episode_detail("s01-e13", OrderMode::Chronological).expect("back");
+    assert!(back.episode.watched);
+    assert_eq!(back.episode.primary_youtube_id.as_deref(), Some("abcdefghijk"));
+    assert_eq!(back.official_links.len(), 1);
+    assert_eq!(db.get_dashboard().expect("dash").edited_links, 1);
 }
 
 #[test]
@@ -508,6 +514,16 @@ fn feeds_cannot_replace_personal_videos_or_block_future_updates() {
     let mut db = Database::open_in_memory().expect("db");
     let bundle = r#"{"schema_version":1,"updated_at":null,"sources":[{"id":"user-s01-e01","episode_id":"s01-e01","youtube_id":"abcdefghijk","channel_name":"LEGO","language":"en","is_official":true,"is_compilation":false,"start_sec":0,"end_sec":null,"status":"available","last_verified_at":null,"priority":1}]}"#;
     assert_eq!(apply_feed(&mut db, bundle).expect("bundle"), 0);
+    let own = UserVideo { youtube_id: "abcdefghijk".into(), channel_name: "LEGO".into(), start_sec: 0, end_sec: None };
+    db.save_user_links("s01-e02", &UserLinkEdit { youtube: Some(own), streams: vec![] }).expect("edit");
+    let pushy = bundle
+        .replace("user-s01-e01", "x")
+        .replace("s01-e01", "s01-e02")
+        .replace("abcdefghijk", "zzzzzzzzzzz")
+        .replace("\"priority\":1", "\"priority\":-100000");
+    assert_eq!(apply_feed(&mut db, &pushy).expect("pushy"), 1);
+    let ep = db.get_episode_detail("s01-e02", OrderMode::Release).expect("ep").episode;
+    assert_eq!(ep.primary_youtube_id.as_deref(), Some("abcdefghijk"));
     let far_future = next_revision(|v| v["revision"] = 9_999_999_999i64.into());
     assert!(apply_feed(&mut db, &far_future).is_err());
 }

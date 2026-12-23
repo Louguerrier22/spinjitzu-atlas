@@ -26,3 +26,7 @@ All of these were released under [CC0](https://creativecommons.org/publicdomain/
 ## Minifigure list
 
 Names, sets and pictures in the Toybox come from [Rebrickable](https://rebrickable.com).
+
+## Font
+
+[Rubik](https://github.com/googlefonts/rubik), under the SIL Open Font License. The licence text is in `public/assets/brand/rubik-OFL.txt`.
