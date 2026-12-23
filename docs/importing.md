@@ -1,8 +1,8 @@
 # Importing & Backing Up Your Watch Progress
 
-Open **Settings (⚙️)** in the top-right corner of Spinjitzu Atlas to import progress from the Ninjago Timeline site, paste a JSON/CSV backup, or export your current history.
+Open **Settings** in the top-right corner of Spinjitzu Atlas, then **Back up or import watch history**, to import progress from the Ninjago Timeline site, paste a JSON/CSV backup, or export your current history.
 
-> **Tip:** If you are just catching up manually, use **Settings (⚙️) → Run Welcome Walkthrough Again** to pick your exact Season and Episode from a dropdown instead of formatting a file.
+> **Tip:** If you are just catching up manually, use **Settings → Run the tour again → Pick my spot** to pick your exact Season and Episode from a dropdown instead of formatting a file.
 
 ## Supported Import Formats
 
