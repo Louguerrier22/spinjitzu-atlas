@@ -283,6 +283,7 @@ export interface MaintenanceReport {
   healthy_sources: number;
   broken_sources: number;
   catalog_updated_count: number;
+  catalog_reachable: boolean;
   checked_at: string;
   notes: string[];
 }

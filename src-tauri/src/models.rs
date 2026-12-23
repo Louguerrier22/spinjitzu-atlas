@@ -459,6 +459,7 @@ pub struct MaintenanceReport {
     pub healthy_sources: usize,
     pub broken_sources: usize,
     pub catalog_updated_count: usize,
+    pub catalog_reachable: bool,
     pub checked_at: String,
     pub notes: Vec<String>,
 }

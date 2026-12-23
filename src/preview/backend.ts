@@ -399,6 +399,7 @@ const COMMANDS: Record<string, (args: Args) => unknown> = {
     healthy_sources: episodes.length,
     broken_sources: 0,
     catalog_updated_count: 0,
+    catalog_reachable: true,
     checked_at: new Date().toISOString(),
     notes: [],
   }),

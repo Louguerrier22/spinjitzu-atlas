@@ -1,7 +1,7 @@
 import { api } from "../api";
 import { seasonQuery, type App } from "../app";
 import { seasonBackdrop } from "../assets";
-import { BONUS_ISLANDS, PORTALS, REALM_CHARACTERS, STORYLINE_HOPS, type PortalPlace } from "../data/realms";
+import { BONUS_ISLANDS, mergedPlace, PORTALS, REALM_CHARACTERS, STORYLINE_HOPS } from "../data/realms";
 import { icon } from "../icons";
 import type { Collection, EpisodeCard, MindMapPayload, RealmEntry, UniverseCodex } from "../types";
 import { actions, button, isComplete, meta, panel, pill, portrait, segmented, toggleRow } from "../ui/components";
@@ -13,7 +13,7 @@ import { renderTimeline } from "./timeline";
 
 type MapMode = "portals" | "timeline" | "heroes";
 
-const FALLBACK_PLACE: PortalPlace = { x: 50, y: 50, mx: 50, my: 50, order: 99 };
+const FALLBACK_PLACE = { x: 50, y: 50, order: 99 };
 const MERGE_ART = "/assets/codex/the-merge.jpg";
 
 const view = {
@@ -23,13 +23,17 @@ const view = {
   realmId: null as string | null,
 };
 
-function placeStyle(from: PortalPlace, offset = { dx: 0, dy: 0 }): Record<string, string | number> {
+const placeOf = (realmId: string) => PORTALS[realmId] ?? FALLBACK_PLACE;
+
+function placeStyle(realmId: string, offset = { dx: 0, dy: 0 }): Record<string, number> {
   const within = (value: number) => Math.max(8, Math.min(92, value));
+  const from = placeOf(realmId);
+  const to = mergedPlace(realmId);
   return {
     "--x": within(from.x + offset.dx),
     "--y": within(from.y + offset.dy),
-    "--dx": from.mx - from.x,
-    "--dy": from.my - from.y,
+    "--dx": to.x - from.x,
+    "--dy": to.y - from.y,
   };
 }
 
@@ -53,20 +57,14 @@ export function renderRealms(host: HTMLElement, app: App, codex: UniverseCodex, 
   }
 
   function drawSky(): void {
-    const places = (id: string) => PORTALS[id] ?? FALLBACK_PLACE;
-    const lines = STORYLINE_HOPS.map(([a, b]) => ({ a: places(a), b: places(b), line: svg("line") }));
-    const placeLines = () => {
-      for (const { a, b, line } of lines) {
-        line.setAttribute("x1", String(view.merged ? a.mx : a.x));
-        line.setAttribute("y1", String(view.merged ? a.my : a.y));
-        line.setAttribute("x2", String(view.merged ? b.mx : b.x));
-        line.setAttribute("y2", String(view.merged ? b.my : b.y));
-      }
-    };
-    placeLines();
+    const lines = STORYLINE_HOPS.map(([a, b]) => {
+      const from = placeOf(a);
+      const to = placeOf(b);
+      return svg("line", { x1: from.x, y1: from.y, x2: to.x, y2: to.y });
+    });
 
     const portals = [...codex.realms]
-      .sort((a, b) => places(a.id).order - places(b.id).order)
+      .sort((a, b) => placeOf(a.id).order - placeOf(b.id).order)
       .map((realm) => {
         const own = featured(realm);
         const done = own.length > 0 && own.every(isComplete);
@@ -75,14 +73,14 @@ export function renderRealms(host: HTMLElement, app: App, codex: UniverseCodex, 
           {
             type: "button",
             class: `portal${done ? " is-done" : ""}`,
-            style: { ...placeStyle(places(realm.id)), "--accent": realm.accent },
+            style: { ...placeStyle(realm.id), "--accent": realm.accent },
             on: { click: () => openRealm(realm.id) },
           },
           h(
             "span",
             { class: "portal-orb" },
             h("img", { src: realmArt(realm), alt: "" }),
-            h("span", { class: "portal-order" }, done ? icon("check", 14) : places(realm.id).order),
+            h("span", { class: "portal-order" }, done ? icon("check", 14) : placeOf(realm.id).order),
           ),
           h("span", { class: "portal-name" }, realm.name.replace(/^(The|Kingdom of|Realm of) /i, "")),
         );
@@ -94,7 +92,7 @@ export function renderRealms(host: HTMLElement, app: App, codex: UniverseCodex, 
         {
           type: "button",
           class: "bonus-island",
-          style: placeStyle(places(b.realmId), b),
+          style: placeStyle(b.realmId, b),
           title: collections.get(b.collectionId)!.title,
           on: { click: () => app.openCollection(b.collectionId) },
         },
@@ -107,14 +105,13 @@ export function renderRealms(host: HTMLElement, app: App, codex: UniverseCodex, 
       "div",
       { class: "sky" },
       h("span", { class: "merge-ring", "aria-hidden": "true" }),
-      svg("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" }, ...lines.map((l) => l.line)),
+      svg("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" }, ...lines),
       ...portals,
       ...islands,
     );
     const sync = () => {
       sky.classList.toggle("is-merged", view.merged);
       sky.classList.toggle("no-bonus", !view.bonus);
-      placeLines();
     };
     sync();
 

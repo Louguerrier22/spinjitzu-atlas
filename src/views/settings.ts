@@ -57,7 +57,12 @@ export function createSettings(app: App) {
           onClick: async () => {
             const report = await api.runCatalogMaintenance();
             await app.refresh();
-            result.textContent = `${report.healthy_sources} of ${report.checked_sources} videos work. ${report.catalog_updated_count > 0 ? "New links were added." : "Links are up to date."}`;
+            const list = !report.catalog_reachable
+              ? "The newest link list could not be reached."
+              : report.catalog_updated_count > 0
+                ? "New links were added."
+                : "Links are up to date.";
+            result.textContent = `${report.healthy_sources} of ${report.checked_sources} videos work. ${list}`;
           },
         }),
         result,

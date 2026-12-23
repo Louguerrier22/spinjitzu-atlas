@@ -10,6 +10,10 @@ Contributions are welcome for catalog corrections, verified official YouTube sou
    - `npm run build && npm test`
    - `cargo test --manifest-path src-tauri/Cargo.toml`
 
+## Fixing or Adding Episode Links
+
+Follow [the catalog guide](docs/catalog-schema.md).
+
 ## Adding Characters or Minifigures
 
 Update `src-tauri/src/encyclopedia.rs` with verified English voice actors, official LEGO minifigure catalog codes (`njo...`), and official LEGO set references, then add or update tests in `src-tauri/tests/core_tests.rs`.

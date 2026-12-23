@@ -1,44 +1,51 @@
-# Catalog & Official Source Schema
+# The Episode Catalog
 
-## Built-In Universe Data
+Every era, season, episode and link lives in one file: [`catalog/atlas-catalog.json`](../catalog/atlas-catalog.json).
 
-On first launch, `src-tauri/src/catalog.rs` seeds your local SQLite database with:
+- The app is built with a copy of it, so it works offline.
+- Once a day the app reads the newest copy from the `main` branch on GitHub. A copy with a higher `revision` replaces the built-in one.
+- Watch progress, local video files and links people changed themselves are kept.
 
-- **4 Eras:** Classic (*Masters of Spinjitzu*), The Oni Trilogy, WildBrain Era (*Ninjago*), and *Dragons Rising*.
-- **31 Collections & 343 Episodes:** Pilots, Seasons 1–15, *Dragons Rising* Seasons 1–3, specials (*Day of the Departed*, *The Island*), miniseries (*Decoded*), and shorts (*2011 Mini-Movies*, *Chen's Chair*, *Tall Tales*, *Wu's Teas*, *Tales from the Monastery of Spinjitzu*, *Prime Empire Original Shorts*, *The Virtues of Spinjitzu*, *The Elemental Mechs*).
-- **200+ Live-Verified Official LEGO YouTube Sources:** Pre-seeded with exact `[start_sec, end_sec]` chapter splits for full-season compilations and standalone full episodes.
-- **Dual Ordering:** Every episode stores both `chronological_order` (story order) and `release_order` (original TV air date).
+## Update the Links for Everyone
 
-## Optional Remote Catalog Feed
+**From the app.** Fix links in **Settings → Open link library**, click **Copy my changes**, save the text as a file, then run:
 
-In **Settings (⚙️)**, you can add an optional HTTPS JSON feed URL to pull newly verified official YouTube sources during daily maintenance:
+```bash
+npm run catalog:apply -- my-changes.json
+```
+
+This merges the changes and raises `revision`. Check the diff, run the tests and push to `main`.
+
+**By hand.** Edit the file, then raise `revision` (the format is `YYYYMMDDNN`). Without a higher number, no app picks up the change.
+
+## Episode Format
 
 ```json
 {
-  "schema_version": 1,
-  "updated_at": "2026-12-20T00:00:00Z",
-  "sources": [
-    {
-      "id": "official-pilots-e01-caQEkGE7w4Y",
-      "episode_id": "pilots-e01",
-      "youtube_id": "caQEkGE7w4Y",
-      "channel_name": "LEGO",
-      "language": "en",
-      "is_official": true,
-      "is_compilation": true,
-      "start_sec": 0,
-      "end_sec": 660,
-      "status": "available",
-      "last_verified_at": null,
-      "priority": 100
-    }
+  "title": "The Merge: Part 1",
+  "aired": "2023-06-01",
+  "youtube": [{ "id": "caQEkGE7w4Y", "start": 660, "end": 1320 }],
+  "streams": [
+    { "on": "netflix", "id": "81610718" },
+    { "on": "tubi", "id": "200326811", "note": "First half of this double episode" }
   ]
 }
 ```
 
-## Official Source Rules
+| Field | Meaning |
+|---|---|
+| `duration_sec` | Only when it differs from the season's usual length |
+| `youtube` | Plays inside the app. `start` and `end` cut one episode out of a long video. Add `"regional": true` when the video is missing in many countries |
+| `streams` | Opens in the browser. `netflix`, `tubi` and `youtube` take an `id`. `prime`, `peacock`, `apple`, `pluto`, `crave`, `roku`, `itvx` and `lego` take a full `url` |
 
-1. `youtube_id` must match `^[A-Za-z0-9_-]{11}$`.
-2. `channel_name` must match the official allowlist (`LEGO`, `WildBrain`, `WildBrain Kids`, `Cartoon Network`, `Netflix After School`, `Peacock Kids`, `Ninjago`).
-3. Daily checks query `https://www.youtube.com/oembed` and mark removed, private, or unofficial videos as `broken`.
-4. English (`language: "en"`) official uploads always take priority over other languages.
+The episode ID comes from the season ID and its position (`dr_s01-e01`). Add new episodes at the end of a season so existing progress stays on the right episode. `story_rank` sets a season's place in story order. Release order comes from the `aired` dates.
+
+## Rules the App Enforces
+
+1. YouTube IDs match `^[A-Za-z0-9_-]{11}$`, and the daily check marks a video as broken when it is gone or not on an official channel (`LEGO`, `WildBrain`, `Cartoon Network`, `Netflix After School`, `Peacock Kids`, `Ninjago`).
+2. Streaming links must be `https://` pages on the services listed above. One bad entry rejects the whole update, and the app keeps the catalog it has.
+3. Every episode needs at least one link, and two episodes never share a page. The tests check both.
+
+## Extra Catalog Address
+
+**Settings → Use another catalog as well** reads a second file in this format after the main one. The older `schema_version: 1` source list still works there.

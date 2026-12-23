@@ -166,6 +166,7 @@ pub async fn run_maintenance(db: Arc<Mutex<Database>>) -> Result<MaintenanceRepo
     let mut notes: Vec<String> = Vec::new();
     let mut catalog_updated_count = 0usize;
 
+    let mut catalog_reachable = true;
     let custom_feed = Some(remote_url.trim()).filter(|u| !u.is_empty() && *u != DEFAULT_CATALOG_URL);
     for feed in std::iter::once(DEFAULT_CATALOG_URL).chain(custom_feed) {
         match sync_feed(&client, &db, feed).await {
@@ -174,7 +175,10 @@ pub async fn run_maintenance(db: Arc<Mutex<Database>>) -> Result<MaintenanceRepo
                 catalog_updated_count += updated;
                 notes.push(format!("Updated {updated} catalog entries from {feed}."));
             }
-            Err(e) => notes.push(format!("Catalog update skipped ({feed}): {e}")),
+            Err(e) => {
+                catalog_reachable = false;
+                notes.push(format!("Catalog update skipped ({feed}): {e}"));
+            }
         }
     }
 
@@ -263,6 +267,7 @@ pub async fn run_maintenance(db: Arc<Mutex<Database>>) -> Result<MaintenanceRepo
         healthy_sources,
         broken_sources,
         catalog_updated_count,
+        catalog_reachable,
         checked_at,
         notes,
     })

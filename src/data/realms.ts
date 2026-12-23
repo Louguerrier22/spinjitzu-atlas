@@ -1,8 +1,6 @@
 export interface PortalPlace {
   x: number;
   y: number;
-  mx: number;
-  my: number;
   order: number;
 }
 
@@ -15,23 +13,38 @@ export interface BonusIsland {
 }
 
 export const PORTALS: Record<string, PortalPlace> = {
-  underworld: { x: 12, y: 20, mx: 38, my: 36, order: 1 },
-  ninjago: { x: 26, y: 44, mx: 50, my: 50, order: 2 },
-  madness: { x: 14, y: 68, mx: 36, my: 56, order: 3 },
-  cursed_realm: { x: 38, y: 20, mx: 45, my: 32, order: 4 },
-  cloud_kingdom: { x: 46, y: 42, mx: 56, my: 34, order: 5 },
-  djinjago: { x: 36, y: 74, mx: 44, my: 64, order: 6 },
-  departed_realm: { x: 54, y: 68, mx: 56, my: 64, order: 7 },
-  first_realm: { x: 60, y: 18, mx: 50, my: 26, order: 8 },
-  never_realm: { x: 68, y: 44, mx: 63, my: 44, order: 9 },
-  chima: { x: 70, y: 72, mx: 64, my: 62, order: 10 },
-  imperium: { x: 82, y: 22, mx: 60, my: 36, order: 11 },
-  land_of_lost_things: { x: 84, y: 44, mx: 66, my: 52, order: 12 },
-  administration: { x: 84, y: 68, mx: 58, my: 72, order: 13 },
-  mysterium: { x: 22, y: 86, mx: 42, my: 72, order: 14 },
-  city_of_temples: { x: 50, y: 86, mx: 50, my: 76, order: 15 },
-  spectral_lands: { x: 82, y: 89, mx: 68, my: 70, order: 16 },
+  underworld: { x: 12, y: 20, order: 1 },
+  ninjago: { x: 26, y: 44, order: 2 },
+  madness: { x: 14, y: 68, order: 3 },
+  cursed_realm: { x: 38, y: 20, order: 4 },
+  cloud_kingdom: { x: 46, y: 42, order: 5 },
+  djinjago: { x: 36, y: 74, order: 6 },
+  departed_realm: { x: 54, y: 68, order: 7 },
+  first_realm: { x: 60, y: 18, order: 8 },
+  never_realm: { x: 68, y: 44, order: 9 },
+  chima: { x: 70, y: 72, order: 10 },
+  imperium: { x: 82, y: 22, order: 11 },
+  land_of_lost_things: { x: 84, y: 44, order: 12 },
+  administration: { x: 84, y: 68, order: 13 },
+  mysterium: { x: 22, y: 86, order: 14 },
+  city_of_temples: { x: 50, y: 86, order: 15 },
+  spectral_lands: { x: 82, y: 89, order: 16 },
 };
+
+const MERGE_CENTER = "ninjago";
+const INNER_RING = { size: 5, rx: 15, ry: 20 };
+const OUTER_RING = { rx: 32, ry: 38 };
+
+export function mergedPlace(realmId: string): { x: number; y: number } {
+  const others = Object.keys(PORTALS).filter((id) => id !== MERGE_CENTER);
+  const index = others.indexOf(realmId);
+  if (index < 0) return { x: 50, y: 50 };
+  const inner = index < INNER_RING.size;
+  const ring = inner ? INNER_RING : OUTER_RING;
+  const count = inner ? INNER_RING.size : others.length - INNER_RING.size;
+  const angle = ((inner ? index : index - INNER_RING.size) / count) * Math.PI * 2 - Math.PI / 2;
+  return { x: 50 + Math.cos(angle) * ring.rx, y: 48 + Math.sin(angle) * ring.ry };
+}
 
 export const STORYLINE_HOPS: [string, string][] = [
   ["underworld", "ninjago"],

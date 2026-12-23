@@ -910,7 +910,7 @@
     width: max-content;
     max-width: 150px;
     transform: translate(-50%, -50%);
-    transition: transform 700ms var(--ease);
+    transition: transform var(--slow) var(--ease), opacity var(--slow);
   }
 
   .portal {
@@ -926,6 +926,14 @@
     transform: translate(calc(-50% + var(--dx) * 1cqw), calc(-50% + var(--dy) * 1cqh));
   }
 
+  .sky > svg {
+    transition: opacity var(--slow);
+  }
+
+  .is-merged > svg {
+    opacity: 0;
+  }
+
   .is-merged .bonus-island {
     opacity: 0;
     pointer-events: none;
@@ -936,13 +944,13 @@
     top: 50%;
     left: 50%;
     display: block;
-    width: 440px;
-    height: 440px;
+    width: 78cqw;
+    height: 94cqh;
     border: 4px dashed rgb(250 204 21 / 0.7);
     border-radius: 50%;
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.6);
-    transition: opacity 500ms, transform 700ms var(--ease);
+    transition: opacity var(--slow), transform var(--slow) var(--ease);
   }
 
   .is-merged .merge-ring {

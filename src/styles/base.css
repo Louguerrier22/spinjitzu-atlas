@@ -183,6 +183,10 @@ main:focus {
   transition: background-color var(--fast), transform var(--fast) var(--ease);
 }
 
+.tab span {
+  flex: none;
+}
+
 .tab[aria-current] {
   background: var(--tone);
   color: var(--on-tone);
@@ -253,6 +257,18 @@ main:focus {
 
   .view {
     padding: 24px 24px 64px;
+  }
+}
+
+@media (min-width: 820px) and (max-width: 979px) {
+  .tab span {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .brand small {
+    display: none;
   }
 }
 

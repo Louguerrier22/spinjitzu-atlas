@@ -11,7 +11,7 @@ Built with Rust, Tauri v2, SQLite, and vanilla TypeScript. Everything stays on y
 ![Rust](https://img.shields.io/badge/Rust-Tauri%20v2-orange?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=flat-square)
-![Catalog](https://img.shields.io/badge/Catalog-343%20Episodes%20%7C%2016%20Realms-gold?style=flat-square)
+![Catalog](https://img.shields.io/badge/Catalog-363%20Episodes%20%7C%2016%20Realms-gold?style=flat-square)
 
 <br />
 
@@ -27,12 +27,14 @@ Spinjitzu Atlas puts every Ninjago season, special, and short into one local app
 
 | Feature | How It Works |
 |---|---|
-| **343 Episodes in Order** | Covers all 4 eras and 31 collections from the 2011 Pilots through *Dragons Rising* Season 3. Switch between **Story Order** and **TV Release Order** anytime. |
-| **200+ Official LEGO YouTube Episodes** | Plays verified official English uploads from LEGO's YouTube channel (`youtube-nocookie.com`). Long season compilations are split cleanly by exact chapter timestamps so each episode plays like a standalone video. |
+| **363 Episodes in Order** | Covers all 4 eras and 32 collections from the 2011 Pilots through *Dragons Rising* Season 4. Switch between **Story Order** and **TV Release Order** anytime. |
+| **315 Episodes Play in the App** | Plays official English uploads from LEGO's YouTube channel (`youtube-nocookie.com`). Long season compilations are split cleanly by exact chapter timestamps so each episode plays like a standalone video. |
+| **Exact Streaming Links** | The other episodes open on their own Netflix or Tubi page, never on a search page. Netflix and Tubi libraries differ by country, and some links need an account. |
+| **Link Library** | See and change the links of any episode in **Settings**. Your changes are kept when the built-in list updates, and one click brings the built-in links back. |
 | **App-Controlled Theater Player** | Handles Play/Pause, `-10s / +10s` skip, episode-only timeline scrubbing, saved volume and mute, edge-to-edge video fullscreen, and a 5-second Up Next countdown. |
 | **First-Start Welcome Walkthrough** | Opens on first launch to let you pick your exact Season and Episode (or check off seasons you already saw) and set your watch style. Replay it anytime from **Settings**. |
-| **16 Realms Floating Portals Map** | Explore all 16 Realms across a cosmic sky connected by storyline paths, trigger **The Merge** to watch the realms snap together, toggle optional **Bonus Side-Quest Islands**, and zoom into any realm's stepping-stone episode path. |
-| **Official Timeline Tree** | Follow the golden Main Story trunk with separate `Canon Bridge` and `Optional Bonus` branches, collapsible eras, and 1-click **Mark Whole Season** or **Mark This & Earlier Watched** buttons. |
+| **16 Realms Floating Portals Map** | Explore all 16 Realms across a cosmic sky connected by storyline paths, trigger **The Merge** to watch the realms snap together, show or hide side quests, and zoom into any realm's stepping-stone episode path. |
+| **Official Timeline Tree** | Follow the golden Main Story trunk with side quests branching off it, collapsible eras, and one-click buttons to mark a season, or everything up to it, as watched. The **Hero Web** next to it shows who is family, friend or rival. |
 | **Minifigure Toybox** | Unlock and level up 23 characters as you watch their episodes, browse voice actors and 28 official LEGO minifigure variants (`njo...` codes and set numbers), and check off minifigures you own in real life. |
 | **Picture-Book Universe Codex** | Explore the visual **How Ninjago Works** story tree, illustrated **Big Ideas** cards, Elemental Powers, Legendary Artifacts, and Hero/Villain Teams. |
 
@@ -44,13 +46,13 @@ Spinjitzu Atlas puts every Ninjago season, special, and short into one local app
   <tr>
     <td width="50%" align="center">
       <img src="docs/screenshots/adventure-hub.png" alt="Spinjitzu Atlas Adventure Hub desktop screenshot" width="420" /><br />
-      <strong>Adventure Hub</strong><br />
-      <sub>Instant Resume / Next Up spotlight, Studs rank tracker, and Era progress overview.</sub>
+      <strong>Home</strong><br />
+      <sub>Resume where you stopped, see what is next, and watch your squad level up.</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/screenshots/walkthrough.png" alt="Spinjitzu Atlas First-Start Welcome Walkthrough screenshot" width="420" /><br />
-      <strong>First-Start Welcome Walkthrough</strong><br />
-      <sub>Pick your exact Season &amp; Episode, check off watched seasons, and set your watch style in 30 seconds.</sub>
+      <img src="docs/screenshots/episodes.png" alt="Spinjitzu Atlas episode browser with the season rail" width="420" /><br />
+      <strong>Episodes</strong><br />
+      <sub>Pick a season from the rail. Badges show where each episode plays.</sub>
     </td>
   </tr>
 </table>
@@ -81,7 +83,7 @@ Spinjitzu Atlas puts every Ninjago season, special, and short into one local app
     <td width="50%" align="center">
       <img src="public/assets/codex/mechs-and-bounty.jpg" alt="Flying wooden ship and colorful elemental mechs in the clouds" width="420" /><br />
       <strong>Fast &amp; Private Desktop App</strong><br />
-      <sub>Runs on your OS WebView with local SQLite storage and a ~46 KB gzipped frontend bundle.</sub>
+      <sub>Runs on your OS WebView with local SQLite storage and a ~40 KB gzipped frontend bundle.</sub>
     </td>
   </tr>
 </table>
@@ -149,7 +151,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 ## Guides & Docs
 
 - [How It's Built (Architecture & Speed)](docs/architecture.md)
-- [Catalog & Official Source Schema](docs/catalog-schema.md)
+- [Catalog: Fixing and Adding Episode Links](docs/catalog-schema.md)
 - [Importing Your Watch Progress](docs/importing.md)
 - [Design DNA & Security](docs/design-dna.md)
 - [Contributing Guide](CONTRIBUTING.md)
