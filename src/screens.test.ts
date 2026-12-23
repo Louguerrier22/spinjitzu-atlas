@@ -145,10 +145,9 @@ describe("every screen works on the real catalog", () => {
     it("holds the episode while the team joins, then starts it", async () => {
       await vi.waitFor(() => expect(calls).toEqual(["loaded", "pause"]));
       expect(document.querySelectorAll(".swarm .vortex:not(.creation)")).toHaveLength(8);
-      expect(document.querySelectorAll(".swarm .creation")).toHaveLength(1);
       expect(playLabel()).toBe("Pause");
-      await vi.waitFor(() => expect(calls).toEqual(["loaded", "pause", "play"]), { timeout: 3000 });
-      expect(document.querySelector(".explosion")).not.toBeNull();
+      await vi.waitFor(() => expect(calls).toEqual(["loaded", "pause", "play"]), { timeout: 3500 });
+      expect(document.querySelector(".stage-loading.is-gone .explosion")).not.toBeNull();
       await settled();
       expect(document.querySelector<HTMLElement>(".stage-shield")!.hidden).toBe(false);
     });
@@ -157,7 +156,7 @@ describe("every screen works on the real catalog", () => {
       await vi.waitFor(() => expect(calls).toEqual(["loaded", "pause"]));
       pressPlay();
       expect(playLabel()).toBe("Play");
-      await vi.waitFor(() => expect(document.querySelector(".explosion")).not.toBeNull(), { timeout: 3000 });
+      await vi.waitFor(() => expect(document.querySelector(".stage-loading.is-gone")).not.toBeNull(), { timeout: 3500 });
       await settled();
       expect(calls).toEqual(["loaded", "pause"]);
       expect(playLabel()).toBe("Play");

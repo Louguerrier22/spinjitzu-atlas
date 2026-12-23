@@ -1,6 +1,7 @@
 const CRY_KEY = "spinjitzu_battle_cry";
 const NAME_KEY = "spinjitzu_battle_cry_name";
 const LONGEST_SECONDS = 6;
+export const RECORD_MS = 2500;
 const LARGEST_BYTES = 1_500_000;
 
 export function cryName(): string | null {
@@ -30,6 +31,24 @@ export async function loadCry(ctx: AudioContext): Promise<AudioBuffer | null> {
   } catch {
     return null;
   }
+}
+
+export async function recordCry(ctx: AudioContext): Promise<void> {
+  if (!navigator.mediaDevices) throw new Error("This computer has no microphone the app can use.");
+  const microphone = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => {
+    throw new Error("The app could not use your microphone.");
+  });
+  const recorder = new MediaRecorder(microphone);
+  const parts: Blob[] = [];
+  recorder.ondataavailable = ({ data }) => parts.push(data);
+  const finished = new Promise((done) => {
+    recorder.onstop = done;
+  });
+  recorder.start();
+  window.setTimeout(() => recorder.stop(), RECORD_MS);
+  await finished;
+  microphone.getTracks().forEach((track) => track.stop());
+  await saveCry(ctx, new File(parts, "Your voice"));
 }
 
 export async function saveCry(ctx: AudioContext, file: File): Promise<void> {

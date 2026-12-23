@@ -7,8 +7,8 @@ import type { CharacterSummary, EpisodeCard, EraSummary } from "../types";
 import { actions, button, meta, panel, portrait, progressBar } from "../ui/components";
 import { fill, h } from "../ui/dom";
 import { attempt } from "../ui/feedback";
-import { GOLDEN, vortex } from "../ui/spinjitzu";
 import { episodeRow, watchButton } from "./episodeCard";
+import { monasteryScene } from "./monastery";
 
 const UP_NEXT_COUNT = 5;
 
@@ -45,7 +45,7 @@ function hero(app: App, spotlight: EpisodeCard | null): HTMLElement {
         "div",
         { class: "hero-scene" },
         h("img", { src: HERO_MONASTERY_ART, alt: "", fetchpriority: "high" }),
-        vortex(GOLDEN, "hero-vortex"),
+        monasteryScene(),
       ),
     ),
     h("div", { class: "hero-content" }, ...content),

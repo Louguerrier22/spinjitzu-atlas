@@ -979,7 +979,7 @@
 
 @media (min-width: 820px) {
   .hero {
-    min-height: 380px;
+    min-height: 470px;
   }
 
   .hero-small {
@@ -993,7 +993,7 @@
   .hero-content {
     justify-content: center;
     padding: 32px 40px;
-    background: linear-gradient(90deg, rgb(13 38 82 / 0.95) 30%, rgb(13 38 82 / 0.7) 52%, transparent 78%);
+    background: linear-gradient(90deg, rgb(13 38 82 / 0.95) 26%, rgb(13 38 82 / 0.6) 42%, transparent 58%);
   }
 
   .season-rail {

@@ -1,7 +1,7 @@
 import { api } from "../api";
 import type { App } from "../app";
 import { formatDate } from "../format";
-import { cryName, forgetCry, loadCry, saveCry } from "../player/battleCry";
+import { cryName, forgetCry, loadCry, recordCry, saveCry } from "../player/battleCry";
 import { audioContext, entranceSoundOn, setEntranceSound } from "../player/entranceSound";
 import type { Preferences } from "../types";
 import { actions, button, createDialog, field, meta, panel, segmented, textInput, toggleRow } from "../ui/components";
@@ -81,12 +81,24 @@ export function createSettings(app: App) {
         field("battle-cry", "Your own battle cry", picker),
         meta(
           name
-            ? `${name} plays when the tornadoes join.`
+            ? `${name} plays when the tornadoes crash together.`
             : "Record yourself shouting “Ninja, go!” or pick a short sound. It stays on this computer.",
         ),
-        name &&
-          actions(
-            button({ label: "Listen", icon: "play", onClick: play }),
+        actions(
+          button({
+            label: name ? "Record again" : "Record “Ninja, go!”",
+            busyLabel: "Shout now!",
+            tone: "gold",
+            onClick: async () => {
+              const ctx = audioContext();
+              if (!ctx) return;
+              await recordCry(ctx);
+              draw();
+              notify("Your battle cry is ready.");
+            },
+          }),
+          name && button({ label: "Listen", icon: "play", onClick: play }),
+          name &&
             button({
               label: "Remove",
               onClick: () => {
@@ -94,7 +106,7 @@ export function createSettings(app: App) {
                 draw();
               },
             }),
-          ),
+        ),
       );
     };
     draw();

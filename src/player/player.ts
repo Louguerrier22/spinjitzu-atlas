@@ -12,7 +12,7 @@ import { ENTRANCE, EXPLOSION_MS, swarm } from "../ui/spinjitzu";
 import { loadAudio } from "./audio";
 import { createControls, type Controls } from "./controls";
 import { episodeDetails, streamButton } from "./details";
-import { startEntranceSound, type EntranceSound } from "./entranceSound";
+import { preloadEntranceSound, startEntranceSound, type EntranceSound } from "./entranceSound";
 import { actionFor, placeOf, SHORTCUTS, type PlayerAction } from "./keyboard";
 import { CUED, UNSTARTED, PERMANENT_ERRORS, loadYoutubeApi, mountYoutube, playableSources, segmentOf, type Segment, type YoutubeApi, type YoutubePlayer } from "./youtube";
 
@@ -23,6 +23,7 @@ const HIDE_CONTROLS_MS = 2600;
 const WAKE_GUARD_MS = 350;
 const AUTOPLAY_GRACE_MS = 4000;
 const LOADING_LIMIT_MS = 12000;
+const SOUND_PRELOAD_MS = 1500;
 const SOUND_FADE_STEPS = 12;
 const SOUND_FADE_STEP_MS = 90;
 
@@ -105,6 +106,7 @@ export class EpisodePlayer {
       this.shell.dialog.addEventListener(type, () => this.wake());
     }
     window.addEventListener("keydown", (event) => this.onKey(event));
+    window.setTimeout(() => void preloadEntranceSound(), SOUND_PRELOAD_MS);
   }
 
   open(detail: EpisodeDetail, options: WatchOptions = {}): void {

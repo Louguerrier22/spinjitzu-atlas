@@ -22,7 +22,8 @@ All generated artwork is resized and compressed (~780 KB total across 14 files) 
 - **Lane:** reuse. New screens come from `src/ui/components.ts` before any new CSS.
 
 ## 4. Motion
-- **Episode entrance:** eight tornadoes roam while the video loads, one for each hero: Kai, Jay, Nya, Zane, Cole, Lloyd, Master Wu and Lord Garmadon. Once it is ready they rush to the edges, spiral together into one Tornado of Creation, which rushes at you and bursts into the episode, which waits paused until then. Wind, a boom and an optional battle cry of your own follow the same timing (`src/player/entranceSound.ts`), and the episode's sound fades in after them. With reduced motion on, the cover only fades.
+- **Episode entrance:** eight tornadoes, one for each hero (Kai, Jay, Nya, Zane, Cole, Lloyd, Master Wu, Lord Garmadon), race around and bounce off each other while the video loads. Once it is ready they pull back to the edges, aim at the centre, charge towards the viewer and crash. The Tornado of Creation, a white-gold cone as in the show, erupts and bursts into the episode, which waits paused until then. Sounds follow the same timing (`src/player/entranceSound.ts`). With reduced motion on, the cover only fades.
+- **Home scene:** `src/views/monastery.ts` moves real minifigure pictures (`src/ui/ninja.ts`) through short routines. It draws 40 times a second and stops when it is off screen or behind a dialog.
 - **Signature: the Spinjitzu tornado** (`src/ui/spinjitzu.ts`), drawn live on the graphics card in any set of colours (`src/ui/spinjitzuShader.ts`). It always means something: a video is loading, a hero arrives in the colour of their element, an episode is marked watched, a season is finished (all five elements, full screen), the realms merge.
 - Register: brand. The tornado and page entrances may run up to a second. They never block a click, except that a video loads behind one.
 - Presses, hovers and dialogs stay at 150 to 240 ms.

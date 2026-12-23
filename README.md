@@ -8,7 +8,7 @@
 
 Pick up where you left off. Watch your heroes level up. Never lose your place again.
 
-<img src="docs/screenshots/home.gif" alt="The home screen, with a golden Spinjitzu tornado spinning beside the monastery" width="760" />
+<img src="docs/screenshots/home.gif" alt="The home screen: minifigure ninjas training around the monastery beside the Tornado of Creation" width="760" />
 
 ![Episodes](https://img.shields.io/badge/episodes-363-f59e0b?style=for-the-badge)
 ![Realms](https://img.shields.io/badge/realms-16-7c3aed?style=for-the-badge)
@@ -76,7 +76,7 @@ Spinjitzu Atlas puts all of it in one place, from the 2011 pilots to *Dragons Ri
   </tr>
 </table>
 
-**Make the entrance yours.** Wind and thunder play as an episode opens. In Settings you can add your own battle cry, or turn the sounds off.
+**Make the entrance yours.** Wind, a crash and thunder play as an episode opens. In Settings you can record your own “Ninja, go!”, pick a sound, or turn them off.
 
 **Track your LEGO too.** The Toybox lists all 1,075 Ninjago minifigures from 2011 to 2026, with pictures and the sets they came in. Star the ones you own and see what is missing.
 
@@ -158,3 +158,5 @@ It is made with Rust, Tauri, SQLite and plain TypeScript. Even the tornado is dr
 ## The small print
 
 Spinjitzu Atlas is an unofficial, free, [MIT-licensed](LICENSE) fan project. LEGO®, NINJAGO®, the Minifigure and SPINJITZU® are trademarks of the LEGO Group, which does not sponsor, authorize or endorse it. The app hosts and downloads no episodes. Minifigure data comes from [Rebrickable](https://rebrickable.com/downloads/). More in [LEGAL.md](LEGAL.md).
+
+The home page minifigures are built from [LDraw](https://library.ldraw.org) parts. See [Credits](docs/credits.md) for them and for the sounds.

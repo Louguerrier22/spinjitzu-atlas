@@ -175,6 +175,7 @@
 }
 
 .stage-loading strong {
+  z-index: 1;
   position: absolute;
   bottom: 9%;
   opacity: 0;
