@@ -133,10 +133,7 @@ export class EpisodePlayer {
 
   private returnFocus(): void {
     if (this.shell.dialog.open || (document.activeElement && document.activeElement !== document.body)) return;
-    const title = this.currentDetail?.episode.title ?? "";
-    const card = [...document.querySelectorAll<HTMLElement>("main .cover-btn, main button")].find((el) =>
-      (el.getAttribute("aria-label") ?? "").endsWith(title),
-    );
+    const card = document.querySelector<HTMLElement>(`main [data-episode="${this.currentDetail?.episode.id}"]`);
     (card ?? document.querySelector<HTMLElement>("main"))?.focus({ preventScroll: !card });
   }
 

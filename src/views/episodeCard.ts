@@ -70,6 +70,7 @@ export function episodeTile(app: App, ep: EpisodeCard): HTMLElement {
       {
         type: "button",
         class: "cover-btn",
+        "data-episode": ep.id,
         "aria-label": `Open ${ep.title}`,
         on: { click: () => app.openEpisode(ep.id) },
       },
