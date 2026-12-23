@@ -16,7 +16,7 @@ import {
   staggered,
 } from "../ui/components";
 import { fill, h } from "../ui/dom";
-import { attempt, playEntrance, prefersCalm } from "../ui/feedback";
+import { attempt, endEntrance, playEntrance, prefersCalm } from "../ui/feedback";
 import { createCollectionView, figureCard } from "./collection";
 import { shades, spinIn, vortex } from "../ui/spinjitzu";
 
@@ -92,6 +92,7 @@ export function createToyboxView(host: HTMLElement, app: App) {
       { class: "toolbar-row" },
       searchInput("Search heroes, elements or voice actors", "", (value) => {
         text = value.trim();
+        endEntrance(host);
         load();
       }),
       segmented("Team", FACTIONS, faction, (id) => {

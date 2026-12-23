@@ -7,12 +7,43 @@
   transform: translateY(2px);
 }
 
+.dialog {
+  opacity: 0;
+  translate: 0 12px;
+  transition:
+    opacity 160ms var(--ease),
+    translate 160ms var(--ease),
+    display 160ms allow-discrete,
+    overlay 160ms allow-discrete;
+}
+
+.dialog:not([open]) {
+  pointer-events: none;
+}
+
 .dialog[open] {
+  opacity: 1;
+  translate: 0 0;
   animation: rise var(--slow) var(--ease);
 }
 
+.dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity 160ms var(--ease),
+    display 160ms allow-discrete,
+    overlay 160ms allow-discrete;
+}
+
 .dialog[open]::backdrop {
+  opacity: 1;
   animation: fade var(--slow);
+}
+
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
 }
 
 .toast {
@@ -20,7 +51,7 @@
 }
 
 .is-entering > * {
-  animation: rise var(--slow) var(--ease) backwards;
+  animation: page-rise var(--slow) var(--ease) backwards;
 }
 
 .is-entering > :nth-child(2) {
@@ -42,6 +73,13 @@
 @keyframes rise {
   from {
     opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes page-rise {
+  from {
+    opacity: 0.4;
     transform: translateY(12px);
   }
 }

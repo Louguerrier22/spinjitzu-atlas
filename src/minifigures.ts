@@ -92,3 +92,10 @@ export function filterFigures(all: MinifigureCollection, filter: FigureFilter, o
     return words.every((word) => about.includes(word));
   });
 }
+
+export function figureThumbnail(url: string): string {
+  return url.replace(
+    /^(https:\/\/cdn\.rebrickable\.com\/media)\/(sets\/[^/]+\/[^/]+\.jpg)$/,
+    "$1/thumbs/$2/250x250p.jpg",
+  );
+}

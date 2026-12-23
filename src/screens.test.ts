@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import html from "../index.html?raw";
+import { api } from "./api";
 import { coverStyle, CRESTS } from "./covers";
 
 const click = (selector: string, text = "") => {
@@ -12,6 +13,8 @@ const click = (selector: string, text = "") => {
 };
 const see = (text: string) => vi.waitFor(() => expect(document.body.textContent).toContain(text));
 const openTab = (view: string) => click(`.tab[data-view="${view}"]`);
+
+let codexReads = 0;
 
 beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf("<body>") + 6, html.indexOf("<script"));
@@ -28,12 +31,21 @@ beforeAll(async () => {
   window.scrollTo = () => {};
   window.matchMedia = vi.fn(() => ({ matches: false }) as MediaQueryList);
   window.open = vi.fn();
+  const readCodex = api.getUniverseCodex;
+  api.getUniverseCodex = () => {
+    codexReads += 1;
+    return readCodex();
+  };
   localStorage.setItem("spinjitzu_onboarding_v1_done", "true");
   await import("./main");
   await see("Pick up where you left off");
 });
 
 describe("every screen works on the real catalog", () => {
+  it("loads the lore while idle, before Realms or Codex is opened", async () => {
+    await vi.waitFor(() => expect(codexReads).toBe(1));
+  });
+
   it("opens Episodes on the season you are watching", async () => {
     openTab("browse");
     await see("1 of 6 watched");
@@ -256,6 +268,49 @@ describe("every screen works on the real catalog", () => {
     await see("Where Everything Came From");
     click("#open-settings");
     await see("Open link library");
+  });
+  it("crossfades between tabs instead of replaying the entrance", async () => {
+    const start = vi.fn((update: () => unknown) => {
+      update();
+      return { ready: Promise.resolve() };
+    });
+    Object.assign(document, { startViewTransition: start });
+    openTab("home");
+    openTab("browse");
+    await see("The Merge: Part 1");
+    expect(start).toHaveBeenCalledTimes(2);
+    expect(document.querySelector(".is-entering")).toBeNull();
+    delete (document as { startViewTransition?: unknown }).startViewTransition;
+  });
+
+  it("falls back to the original picture, then to the placeholder", async () => {
+    openTab("characters");
+    click(".segmented button, button", "Minifigures");
+    await vi.waitFor(() => expect(document.querySelector(".figure-art img")).not.toBeNull());
+    const image = document.querySelector<HTMLImageElement>(".figure-art img")!;
+    const art = image.parentElement!;
+    expect(image.getAttribute("src")).toMatch(/\/media\/thumbs\/sets\/.+\.jpg\/250x250p\.jpg$/);
+    image.dispatchEvent(new Event("error"));
+    expect(image.getAttribute("src")).toMatch(/\/media\/sets\/.+\.jpg$/);
+    image.dispatchEvent(new Event("error"));
+    expect(art.querySelector(".figure-missing")).not.toBeNull();
+    click("button", "Heroes");
+  });
+
+  it("does not replay the entrance while you search", async () => {
+    for (const [tab, label, expected] of [
+      ["browse", "Search episodes and seasons", "Merge"],
+      ["characters", "Search heroes, elements or voice actors", "Kai"],
+    ]) {
+      openTab(tab);
+      await vi.waitFor(() => expect(document.querySelector(`input[aria-label="${label}"]`)).not.toBeNull());
+      const input = document.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
+      input.value = expected;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await vi.waitFor(() => expect(document.querySelector(".is-entering")).toBeNull(), { timeout: 600 });
+      input.value = "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
   });
 });
 

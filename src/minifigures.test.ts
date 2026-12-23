@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { countOwned, filterFigures, loadMinifigures, OTHERS, ownedFigures, RENAMED, toggleOwned } from "./minifigures";
+import { countOwned, figureThumbnail, filterFigures, loadMinifigures, OTHERS, ownedFigures, RENAMED, toggleOwned } from "./minifigures";
 
 const everything = { text: "", hero: "all", owned: "all" } as const;
 
@@ -37,5 +37,14 @@ describe("minifigure collection", () => {
       const hero = all.figures.find((f) => f.id === now)?.hero;
       expect(old.startsWith(`fig-${hero}-`), `${old} became a ${hero} figure`).toBe(true);
     }
+  });
+});
+
+describe("figure pictures", () => {
+  it("asks Rebrickable for the small thumbnail and leaves other addresses alone", () => {
+    expect(figureThumbnail("https://cdn.rebrickable.com/media/sets/fig-000123/45678.jpg")).toBe(
+      "https://cdn.rebrickable.com/media/thumbs/sets/fig-000123/45678.jpg/250x250p.jpg",
+    );
+    expect(figureThumbnail("https://example.com/media/sets/a/b.jpg")).toBe("https://example.com/media/sets/a/b.jpg");
   });
 });
