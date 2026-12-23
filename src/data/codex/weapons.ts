@@ -184,7 +184,7 @@ export const WEAPONS: CodexSection = {
           detail: "Gold",
           text: "Runs time backwards, so you can undo what just happened.",
           accent: "#d97706",
-          facts: [["Fate", "Kai uses it to heal his father, then the ninja put it back where nobody can use it"]],
+          facts: [["Fate", "Kai uses it to heal his father, then he and Nya return it to the Boiling Sea"]],
           also: "time blade",
           episode: "s07-e09",
         },
